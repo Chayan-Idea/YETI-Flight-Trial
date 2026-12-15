@@ -40,7 +40,7 @@ assert.match(html, /id="qcDomainWorkspace"/, 'QC must have its own separate work
 assert.match(html, /yeti-work-domain\.js\?v=1/, 'domain routing script must be loaded');
 
 assert.match(domainJs, /form\.addEventListener\('submit'/, 'domain selection must be validated before existing authentication');
-assert.match(domainJs, /session\.domain=domain/, 'selected domain must persist in the existing tab session');
+assert.match(domainJs, /sessionStorage\.setItem\(DOMAIN_KEY,domain\)/, 'selected domain must persist in the existing tab session');
 assert.match(domainJs, /yeti:work-domain-changed/, 'domain selection must publish a workspace change event');
 assert.match(navigationJs, /activeWorkDomain!=='vv'/, 'V&V module navigation must be blocked outside the V&V domain');
 assert.match(navigationJs, /if\(isQc\)[\s\S]*?panel\.hidden=true/, 'QC domain must hide all V&V module panels');
