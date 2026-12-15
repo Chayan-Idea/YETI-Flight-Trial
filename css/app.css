@@ -283,3 +283,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 .flight-trial-sop-admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .flight-trial-sop-export-btn{margin-left:auto;white-space:nowrap}
 @media(max-width:560px){.flight-trial-sop-admin-topbar{align-items:stretch}.flight-trial-sop-mode-switch{display:flex;flex-wrap:wrap}.flight-trial-sop-export-btn{margin-left:0;width:100%}}
+
+/* Keep header session actions together at the far right: Refresh, then Logout. */
+.top-inner{width:100%}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;margin-left:auto}.top-actions #refreshPageBtn{margin-left:0;flex:0 0 auto}.top-actions #yetiLogoutBtn{flex:0 0 auto}@media(max-width:480px){.top-actions{margin-left:auto;gap:8px;flex:0 0 auto}.top-actions #refreshPageBtn{margin-top:0}}
