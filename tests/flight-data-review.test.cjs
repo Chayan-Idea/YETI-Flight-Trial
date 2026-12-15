@@ -20,6 +20,8 @@ for(const name of ['plotly-basic-2.35.2.min.js','papaparse-5.4.1.min.js','jspdf-
 }
 assert.ok(page.includes('Upload a Veronte CSV to begin.'));
 assert.ok(sw.includes('yeti-flight-trial-shell-v235'));
+assert.ok(sw.includes('cache.put(cacheKey,copy)'),'nested iframe documents must be cached at their own URL');
+assert.ok(sw.includes('caches.match(cacheKey)'),'nested iframe documents must have an exact offline fallback');
 const start=page.indexOf('<script>')+8,end=page.lastIndexOf('</script>');
 assert.ok(start>=8&&end>start,'inline dashboard script must exist');
 new vm.Script(page.slice(start,end),{filename:'flight-data-review inline script'});
