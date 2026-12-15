@@ -59,3 +59,6 @@
 .flight-trial-reading-document.is-editing [contenteditable="true"]{outline:1px dashed #8ab7dc;outline-offset:2px;border-radius:3px;cursor:text}
 .flight-trial-reading-document.is-editing [contenteditable="true"]:focus{outline:2px solid #1769aa;background:#f4f9ff}
 @media(max-width:600px){.flight-trial-sop-admin-tools{padding:12px}.flight-trial-sop-mode-switch>*{flex:1}.flight-trial-sop-edit-actions .btn{flex:1}}
+
+/* Session label stays between Refresh and Logout in the shared header action group. */
+.top-actions #yetiSessionRole{order:1;width:auto;align-self:center}.top-actions #yetiLogoutBtn{order:2;margin-left:0}
