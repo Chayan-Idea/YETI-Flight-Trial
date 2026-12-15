@@ -26,7 +26,7 @@ assert.match(html,/id="flightTrialSopProceedBtn"/,'Proceed and Update action mus
 assert.match(html,/Proceed and Update in the Webpage/,'Proceed button label must match the approved wording');
 assert.doesNotMatch(html,/flightTrialSopSaveBtn|flightTrialSopCancelBtn|flightTrialSopDownloadBtn|flightTrialSopGithubUploadBtn/,'Old direct-edit, cancel and JSON-download controls must be removed');
 assert.match(html,/flight-trial-sop-editor\.js\?v=26/,'Current SOP script cache version must be loaded');
-assert.match(html,/yeti-auth\.js\?v=2/,'Current authentication script cache version must be loaded');
+assert.match(html,/yeti-auth\.js\?v=3/,'Current authentication script cache version must be loaded');
 
 assert.match(editor,/doc\.schemaVersion===2&&doc\.pdfUrl&&doc\.revision/,'Shared reader must load a published PDF manifest');
 assert.match(editor,/new URL\(doc\.pdfUrl,BASE\)/,'PDF path must resolve relative to the GitHub Pages application');
@@ -87,7 +87,7 @@ assert.match(workflow,/state:'published'/,'Workflow exposes published status');
 assert.match(workflow,/state:'failed'/,'Workflow exposes failed status');
 assert.match(workflow,/contents: write/,'Workflow has the repository write permission needed for publication');
 
-assert.match(sw,/yeti-flight-trial-shell-v232/,'Service-worker shell cache is versioned for this release');
+assert.match(sw,/yeti-flight-trial-shell-v233/,'Service-worker shell cache is versioned for this release');
 assert.match(sw,/pdfjs-dist@4\.10\.38/,'Pinned PDF.js runtime is cached for repeat and offline reader loads');
 assert.match(sw,/unpkg\.com/,'Fallback PDF.js CDN is supported by the service worker');
 assert.match(sw,/SOP data is always network-first/,'SOP manifest and status use network-first fetching');

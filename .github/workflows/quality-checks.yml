@@ -8,6 +8,11 @@ on:
       - 'js/flight-trial-sop-editor.js'
       - 'css/flight-trial-sop-reader.css'
       - 'js/yeti-auth.js'
+      - 'js/yeti-work-domain.js'
+      - 'js/main-navigation.js'
+      - 'css/yeti-auth.css'
+      - 'tests/yeti-auth.test.js'
+      - 'tests/helpers/yeti-login.cjs'
       - 'data/flight-trial-sop.json'
       - 'data/sop-publication-status.json'
       - 'service-worker.js'
@@ -23,6 +28,11 @@ on:
       - 'js/flight-trial-sop-editor.js'
       - 'css/flight-trial-sop-reader.css'
       - 'js/yeti-auth.js'
+      - 'js/yeti-work-domain.js'
+      - 'js/main-navigation.js'
+      - 'css/yeti-auth.css'
+      - 'tests/yeti-auth.test.js'
+      - 'tests/helpers/yeti-login.cjs'
       - 'data/flight-trial-sop.json'
       - 'data/sop-publication-status.json'
       - 'service-worker.js'
@@ -55,8 +65,12 @@ jobs:
           node --check js/flight-trial-sop-editor.js
           node --check js/page-zoom-lock.js
           node --check js/yeti-auth.js
+          node --check js/yeti-work-domain.js
+          node --check js/main-navigation.js
           node --check service-worker.js
           node --check tests/flight-trial-sop.test.cjs
+          node --check tests/yeti-auth.test.js
+          node --check tests/helpers/yeti-login.cjs
       - name: Confirm required SOP interface and publication assets are present
         run: |
           set -euo pipefail
@@ -65,6 +79,10 @@ jobs:
           grep -q 'id="flightTrialSopPdfInput"' index.html
           grep -q 'id="flightTrialSopProceedBtn"' index.html
           grep -q 'flight-trial-sop-editor.js?v=26' index.html
+          grep -q 'yeti-auth.js?v=3' index.html
+          grep -q 'yeti-work-domain.js?v=1' index.html
+          grep -q 'main-navigation.js?v=8' index.html
+          grep -q 'id="yetiAuthDomain"' index.html
           echo "Stage 1 PASS — implementation syntax and integration points are valid."
 
   stage-2:
@@ -77,7 +95,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run focused SOP PDF workflow checks only
+      - name: Run focused authentication and domain checks
+        run: node tests/yeti-auth.test.js
+      - name: Run focused SOP PDF workflow checks
         run: node tests/flight-trial-sop.test.cjs
       - name: Record focused validation result
         run: |
@@ -100,6 +120,8 @@ jobs:
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --location "$SITE_URL" -o /tmp/yeti-live-index.html 2>/dev/null \
               && grep -q 'flight-trial-sop-editor.js?v=26' /tmp/yeti-live-index.html \
+              && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
+              && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
               && grep -q 'flight-trial-sop-reader.css?v=4' /tmp/yeti-live-index.html; then
               ready=true
               break
@@ -111,12 +133,15 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-trial-sop-editor.js?v=26" -o /tmp/yeti-sop-editor.js
           curl --fail --silent --show-error --location "${SITE_URL}css/flight-trial-sop-reader.css?v=4" -o /tmp/yeti-sop-reader.css
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
+          grep -q "publishDomain" /tmp/yeti-work-domain.js
+          grep -q "yeti-flight-trial-shell-v233" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
           grep -q 'pdfjs.getDocument' /tmp/yeti-sop-editor.js
           grep -q 'yeti-sop-pdf-canvas' /tmp/yeti-sop-reader.css
-          grep -q 'yeti-flight-trial-shell-v232' /tmp/yeti-service-worker.js
+          grep -q 'yeti-flight-trial-shell-v233' /tmp/yeti-service-worker.js
           grep -q 'pdfjs-dist@4.10.38' /tmp/yeti-service-worker.js
           echo "Stage 3 PASS — the standard GitHub Pages deployment is live and serves the PDF.js SOP reader, stylesheet and pinned runtime cache."
           echo "- Live URL: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
