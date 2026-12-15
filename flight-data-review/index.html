@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YETI Flight Data Review</title>
+<script src="../vendor/flight-data-review/plotly-basic-2.35.2.min.js"></script>
+<script src="../vendor/flight-data-review/papaparse-5.4.1.min.js"></script>
+<script src="../vendor/flight-data-review/jspdf-4.2.1.umd.min.js"></script>
+<style>
+:root{--navy:#12365e;--blue:#1768a5;--bg:#f2f6fb;--ink:#163e65;--muted:#6d8298;--line:#d9e5f1}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font:14px/1.45 Inter,"Segoe UI",Arial,sans-serif;color:#233e58}
+header{background:linear-gradient(105deg,var(--navy),var(--blue));color:#fff;padding:16px max(22px,calc((100% - 1316px)/2))}
+h1{margin:0 0 10px;font-size:26px}h2{margin:26px 0 2px;font-size:20px;color:var(--ink)}h3{margin:0 0 6px;font-size:14px;color:var(--ink)}
+details.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:'\25B8';color:var(--muted);transition:transform .15s}details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>summary h2{margin:18px 0 6px}
+main{max-width:1360px;margin:0 auto;padding:18px 22px 40px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#status{margin-left:auto;font-size:12px;color:#cfe4f8}
+button,select,input,.btn{font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:7px 12px}
+button,.btn{cursor:pointer;font-weight:600}input[type=range]{flex:1;min-width:140px;padding:0}input[type=checkbox]{padding:0}
+.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.tabs .on,.seg .on{background:var(--blue);border-color:var(--blue);color:#fff}
+.panel,.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}.panel{margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.card span{font-size:12px;color:var(--muted)}.card b{display:block;font-size:22px;color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ex{display:grid;grid-template-columns:300px 1fr;gap:14px}
+.small{font-size:12px;color:var(--muted)}.small b{color:var(--ink)}
+.note{background:#fff8e8;border:1px solid #f0dfb8;border-radius:10px;padding:10px 14px;color:#735a24;font-size:13px;margin:12px 0}
+.note.info{background:#edf6fd;border-color:#d3e8f8;color:#315c7d}
+#ey{height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;margin:8px 0}
+#ey label{display:block;font-size:12px;white-space:nowrap;padding:1px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e8eef5}th{background:#f7fafd;color:#59728a}
+a{color:var(--blue)}tr[data-v]{cursor:pointer}tr[data-v]:hover td{background:#f4f9fe}tr.sel td{background:#e3f0fb}
+.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+#sel div{display:flex;gap:6px;align-items:center;margin:3px 0}#sel select{padding:2px 4px;width:52px}#sel span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}#sel button{padding:0 8px}
+#pages{background:#dfe7f0;border-radius:12px;padding:14px}.pg{margin:0 auto 14px;box-shadow:0 2px 10px #0003}
+.sheet{position:relative;width:210mm;height:297mm;background:#fff;transform-origin:0 0;overflow:hidden}
+.sheet>*{position:absolute;margin:0}.sheet .t{white-space:pre;line-height:1;font-family:Helvetica,Arial,sans-serif}
+.col{display:grid;gap:8px;margin:8px 0}.col input{width:100%}
+.fig{display:grid;grid-template-columns:72px 1fr auto;gap:8px;margin:8px 0;align-items:start}.fig img{width:72px;border:1px solid var(--line);border-radius:4px}
+.fig textarea{width:100%;font:12px/1.3 inherit;font-family:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:var(--ink);resize:vertical}
+.fig div{display:flex;flex-direction:column;gap:3px}.fig button{padding:0 8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:9}
+.ex>*{min-width:0}select{max-width:100%}#exstats,#btab{overflow-x:auto}
+@media(max-width:900px){.g2,.ex{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header>
+  <h1>YETI Flight Data Review</h1>
+  <div class="row">
+    <label class="btn">Upload Veronte CSV <input id="file" type="file" accept=".csv,.txt" hidden></label>
+    <span id="status">Loading…</span>
+  </div>
+</header>
+<main>
+  <div class="panel">
+    <div class="row"><b>View</b><div class="row seg" id="views"></div><span id="vinfo" class="small"></span></div>
+    <div class="row" style="margin-top:10px"><b>Window</b><input id="lo" type="range" min="0" step="any"><span id="win" class="small"></span><input id="hi" type="range" min="0" step="any"><button id="all">Reset window</button></div>
+  </div>
+  <nav class="tabs"><button class="on" data-t="sum">Summary</button><button data-t="ctl">Control loops</button><button data-t="bms">BMS</button><button data-t="rep" id="tabrep">PDF preview</button></nav>
+
+  <section class="view" id="sum">
+    <div class="cards" id="cards"></div>
+    <div class="panel"><h3>Flights</h3><div id="ftab" style="overflow-x:auto"></div><p class="small" id="fnote"></p>
+      <details><summary class="small" style="cursor:pointer">Detection settings</summary>
+        <div class="row" style="margin-top:8px"><label class="small">Thrust threshold <input id="dthr" type="number" step="0.01" min="0" style="width:84px"></label>
+          <label class="small">Merge gaps under (s) <input id="dgap" type="number" min="0" style="width:72px"></label>
+          <label class="small">Padding (s) <input id="dpad" type="number" min="0" style="width:72px"></label>
+          <label class="small" title="A thrust segment is kept only if the median pack current inside it is at least this. 0 disables the check.">Min. pack current (A) <input id="dcur" type="number" step="any" min="0" style="width:72px"></label><span class="small" id="dsrc"></span></div></details></div>
+    <div class="g2"><div class="panel"><h3>Aircraft attitude</h3><div id="att"></div></div><div class="panel"><h3 id="rpmh">Motor RPM feedback</h3><div id="rpm"></div></div></div>
+    <div class="panel"><h3>Automated observations</h3><div id="obs" class="small"></div></div>
+    <div class="note">Automated observations are signal-based screening only. They do not establish flight phase, control stability, safety or root cause. Confirm against flight procedures, pilot notes and complete telemetry.</div>
+    <h2>Plot explorer</h2>
+    <p class="small">Tick channels, then give each curve a panel number: curves sharing a number are overlaid on one axis, different numbers stack. "Desired" curves are dashed and join their measured channel automatically. Time is the default X axis; pick another channel for an XY plot. Values are as logged (rad, rad/s).</p>
+    <div class="panel ex">
+      <div><div class="row"><label>X</label><select id="ex" style="flex:1;min-width:0"></select></div>
+        <div id="ey"></div><input id="yf" placeholder="Filter Y channels…" style="width:100%">
+        <h3 style="margin:12px 0 4px">Curves · panel number</h3><div id="sel"></div>
+        <div class="row" style="margin:8px 0"><button id="one">All on one axis</button><button id="each">One panel each</button></div>
+        <input id="ttl" placeholder="Figure title (optional)" style="width:100%;margin-bottom:8px">
+        <button id="add" class="primary" style="width:100%">Add to report</button></div>
+      <div><div id="explot"></div><div id="exstats"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="ctl" hidden>
+    <div class="row small" id="jump"></div>
+    <div class="note info">Each axis follows the chain pilot / guidance → 1 angle loop → 2 rate loop → 3 PID terms → 4 mixer demand → motors. The rate-demand line shows which stage the desired rate follows in the selected window: tracking the angle error means the pilot command enters at the angle loop; tracking the stick means it enters at the rate loop (Veronte's mix mode selects that entry stage: <a href="https://manuals.embention.com/veronte-autopilot/en/latest/veronte-configuration/setup-toolbar/control/modes/index.html" target="_blank" rel="noopener">Embention · Control modes</a>). Correlation is descriptive, not proof of causation.</div>
+    <div id="axes"></div>
+    <div class="note">Gains are the incident-day values from the gain sheet supplied earlier (pitch angle Kp 2.0, reduced from 4.0); outer-loop gains were not available. Verify against the saved Veronte parameter set. Mixer "before saturation" and "(Q)" channels are plotted as logged; their exact definitions were not confirmed from the Embention manuals, so differences between them are not interpreted here. Dotted lines mark the logged Max Rate limits.</div>
+    <details class="sec" id="ax-Stick" open><summary><h2>Stick correlation</h2></summary>
+    <div class="row" style="margin:8px 0"><label>Stick</label><select id="ss"></select><label>Response</label><select id="sr"></select></div>
+    <div class="cards" id="scards"></div>
+    <div class="g2"><div class="panel"><h3>Input vs response</h3><div id="scat"></div></div><div class="panel"><h3>Time-aligned signals</h3><div id="stime"></div></div></div>
+    <p class="small">Zero-lag Pearson correlation can miss delayed response and is affected by flight phase, saturation, deadband and coupled axes. Use the time-aligned plot to inspect lag.</p></details>
+  </section>
+
+  <section class="view" id="bms" hidden>
+    <div class="note">First-pass view built from the logged BMS_* and PDU channels. State and fault codes are not decoded and no current sign convention is applied. Temperature and current units are as logged (not confirmed).</div>
+    <div class="panel"><h3>Hottest cell per module</h3><div id="b0"></div></div>
+    <div class="g2"><div class="panel"><h3>Module and pack current</h3><div id="b1"></div></div><div class="panel"><h3>BMS state and fault code</h3><div id="b2"></div></div></div>
+    <div class="panel"><h3>Channel statistics (selected window)</h3><div id="btab"></div></div>
+  </section>
+
+  <section class="view" id="rep" hidden>
+    <div class="ex">
+      <div>
+        <h3>Report details</h3>
+        <div class="col"><input id="rt" value="YETI Flight Data Review" aria-label="Report title"><input id="rs" placeholder="Subtitle or test ID" aria-label="Subtitle"><input id="ra" placeholder="Prepared by" aria-label="Prepared by"><input id="rd" type="date" aria-label="Date"></div>
+        <label class="small"><input type="checkbox" id="rsum" checked> Include flight summary and observations</label>
+        <h3 style="margin-top:14px">Figures</h3>
+        <p class="small" id="fhint">No figures yet. Use the “Add to report” button in any plot's toolbar (top right of the plot) or in the plot explorer. Each figure goes into the section of the view it was captured in; you can change that per figure.</p>
+        <div id="flist"></div>
+        <div class="row" style="margin-top:10px"><button id="pdf" class="primary">Download PDF</button><button id="clr">Remove all figures</button></div>
+      </div>
+      <div id="pages"></div>
+    </div>
+  </section>
+</main>
+<div id="toast" hidden></div>
+
+
+<script>
+const ICON={width:20,height:20,path:'M4 1h12v18H4z M6 3v14h8V3z M8 6h4v1.5H8z M8 9h4v1.5H8z M8 12h4v1.5H8z'};   // "document" glyph
+const $=id=>document.getElementById(id), D=180/Math.PI,
+  cfg={responsive:true,displaylogo:false,modeBarButtonsToAdd:[{name:'addToReport',title:'Add to report',icon:ICON,click:gd=>addFig(gd,capOf(gd))}]};
+const esc=s=>String(s).replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';');
+const nm=h=>h.replace(/\s*\[.*$/,'');          // legend name: drop "[rvar_n] {n}"
+const lbl=h=>h.replace(/\s*\{\d+\}$/,'');      // menu name: keep the rvar id
+const f=v=>Number.isFinite(v)?(Math.abs(v)>=1000?v.toFixed(0):+v.toPrecision(4)):'—';
+const card=(l,v)=>`<div class="card"><span>${l}</span><b>${v}</b></div>`;
+
+// ---------- data: columnar Float64Arrays, windowed by [i0,i1) ----------
+let H=[],X={},T=new Float64Array(),i0=0,i1=0,tab='sum',hz=NaN,logName='';
+const key=k=>H.find(h=>h.includes('['+k+']'));          // 'rvar_7' -> full header
+const col=k=>X[k]||X[key(k)];                           // full header, rvar id or derived name
+const win=a=>a.subarray(i0,i1);
+const ser=(k,s=1)=>{const a=col(k);if(!a)return;const w=win(a);return s===1?w:w.map(v=>v*s)};
+const line=(k,name,s=1,o={})=>{const y=ser(k,s);return y&&{x:win(T),y,name:name||nm(key(k)||k),mode:'lines',line:{width:1.4},...o}};
+
+// ---------- stats ----------
+const diff=(a,b,wrap)=>a.map((v,i)=>{const e=v-b[i];return wrap?Math.atan2(Math.sin(e),Math.cos(e)):e});
+function err(a,b,wrap){
+  if(!a||!b)return;
+  const e=diff(a,b,wrap).filter(v=>v===v); if(e.length<5)return;
+  let s=0,m=0,p=0; for(const v of e){s+=v*v;m+=Math.abs(v);p=Math.max(p,Math.abs(v))}
+  return{rmse:Math.sqrt(s/e.length),mae:m/e.length,peak:p};
+}
+function corr(a,b){
+  let n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;
+  for(let i=0;i<a.length;i++){const x=a[i],y=b[i];if(x!==x||y!==y)continue;n++;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y}
+  const d=Math.sqrt((n*sxx-sx*sx)*(n*syy-sy*sy));
+  return{n,r:n>4&&d?(n*sxy-sx*sy)/d:NaN};
+}
+function sumry(a){
+  let n=0,s=0,q=0,lo=Infinity,hi=-Infinity;
+  for(const v of a)if(v===v){n++;s+=v;q+=v*v;if(v<lo)lo=v;if(v>hi)hi=v}
+  const m=s/n; return n?[lo,hi,m,Math.sqrt(Math.max(q/n-m*m,0))]:[NaN,NaN,NaN,NaN];
+}
+const table=ks=>'<table><tr><th>Channel</th><th>Min</th><th>Max</th><th>Mean</th><th>Std</th></tr>'+
+  ks.map(k=>`<tr><td>${esc(lbl(k))}</td>${sumry(ser(k)).map(v=>`<td>${f(v)}</td>`).join('')}</tr>`).join('')+'</table>';
+const atLimit=(d,L)=>{ // % of samples where |desired rate| reaches the logged max-rate limit
+  if(!d||!L||!L.length)return NaN; let n=0,m=0;
+  for(const v of d)if(v===v){n++;if(Math.abs(v)>=.995*L[0])m++}
+  return n?100*m/n:NaN;
+};
+
+// ---------- plotting ----------
+const base={margin:{l:58,r:16,t:40,b:38},font:{size:11,color:'#526b83'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',hovermode:'x unified',legend:{orientation:'h',y:1.12,bgcolor:'rgba(0,0,0,0)'}};
+const ax=t=>({title:t,gridcolor:'#e8eef5'});
+const draw=(id,tr,lay,fn='react',time=false)=>{                  // time: x axis is time, so the plot joins the shared zoom
+  const gd=$(id);gd.style.height=lay.height+'px';gd._tp=time;     // fixed container height keeps responsive resize stable
+  if(time&&xr)lay={...lay,xaxis:{...lay.xaxis,range:xr}};
+  return Plotly[fn](gd,tr,lay,cfg).then(g=>{if(time)zlink(g);return g});
+};
+const plot=(id,tr,yt,{h=300,...o}={})=>draw(id,tr.filter(Boolean),{...base,height:h,xaxis:ax('Time (s)'),yaxis:ax(yt),...o},'react',true);
+
+// shared time zoom: zoom, pan or reset on any time plot moves every visible time plot; plots drawn later (other tabs) start at the same range
+let xr=null,zbusy=false;const zh={};                    // xr = [t0,t1] or null (full window); zh = one relayout listener per plot
+function zlink(gd){                                     // re-attached after every draw because Plotly.purge drops listeners
+  if(zh[gd.id])gd.removeListener('plotly_relayout',zh[gd.id]);
+  gd.on('plotly_relayout',zh[gd.id]=e=>{
+    if(zbusy)return;
+    const reset=e['xaxis.autorange'];
+    if(e['xaxis.range[0]']!==undefined)xr=[e['xaxis.range[0]'],e['xaxis.range[1]']];
+    else if(e['xaxis.range'])xr=e['xaxis.range'].slice();
+    else if(reset)xr=null;
+    else return;                                        // y-only change: stays independent
+    zapply([...document.querySelectorAll('.js-plotly-plot')].filter(g=>g!==gd),reset);
+  });
+}
+function zapply(gds,reset){                             // put visible time plots on the shared range (closed sections catch up when opened)
+  zbusy=true;
+  return Promise.all(gds.filter(g=>g._tp&&g._fullLayout&&g.offsetParent).map(g=>{
+    const r=xr?{'xaxis.range':xr}:{'xaxis.autorange':true};
+    if(reset)Object.keys(g._fullLayout).filter(k=>/^yaxis\d*$/.test(k)).forEach(k=>r[k+'.autorange']=true);   // a reset also resets y
+    return Plotly.relayout(g,r)})).finally(()=>zbusy=false);
+}
+
+// ---------- loop chain per axis (rvar ids; [measured, desired]) ----------
+const axis=(n,gains,a,r,lim,stick,terms,mix,wrap)=>({n,gains,a,r,lim,stick,wrap,panels:[
+  {t:'1 · Angle loop — attitude',u:'deg',k:D,tr:[[a[1],'Desired'],[a[0],'Measured']],st:a,wrap},
+  {t:'2 · Rate loop — body rate',u:'deg/s',k:D,tr:[[r[1],'Desired'],[r[0],'Measured']],st:r,lim},
+  {t:'3 · PID terms',u:'as logged',tr:terms,none:'P/I/D term outputs for this axis are not logged in this CSV.'},
+  {t:'4 · Mixer demand',u:'normalised',tr:mix}]});
+const AX=[
+  axis('Pitch','Angle Kp 2.0 · rate (q) Kp 0.38, Ki 0.37088, Kd 0.03192',['rvar_7','rvar_107'],['rvar_13','rvar_113'],'rvar_3141','rvar_3100',
+    [['rvar_4092','Angle Kp out'],['rvar_4095','q Kp out'],['rvar_4096','q Ki out'],['rvar_4097','q Kd out']],[['rvar_1050','Before saturation'],['rvar_2400','Pitching (Q)']]),
+  axis('Roll','Angle Kp 1.5 · rate (p) Kp 0.25, Ki 0.25, Kd 0.02',['rvar_8','rvar_108'],['rvar_12','rvar_112'],'rvar_3142','rvar_3101',
+    [],[['rvar_1052','Before saturation'],['rvar_2402','Rolling (Q)']]),
+  axis('Yaw','Angle Kp 0.2 · rate (r) Kp 1.5, Ki 0.45000002, Kd 0',['rvar_6','rvar_106'],['rvar_14','rvar_114'],'rvar_3151','rvar_3103',
+    [],[['rvar_1053','Before saturation'],['rvar_2403','Yawing (Q)']],true),
+  {n:'Vertical',panels:[
+    {t:'Vertical velocity — outer loop',u:'m/s',tr:[['rvar_202','Desired down velocity'],['rvar_507','Measured down velocity']],st:['rvar_507','rvar_202']},
+    {t:'Thrust chain — stick → demand → motors',u:'normalised',tr:[['rvar_3102','Throttle stick'],['rvar_1051','Thrust demand (before saturation)'],['Mean motor command','Mean motor command']]}]}];
+
+const chk=a=>{ // which stage does the desired rate follow?
+  const am=ser(a.a[0]),ad=ser(a.a[1]),rd=ser(a.r[1]),sk=ser(a.stick);
+  return am&&ad&&rd&&sk?`Rate-demand source in window: correlation with angle error <b>${f(corr(rd,diff(ad,am,a.wrap)).r)}</b> · with stick <b>${f(corr(rd,sk).r)}</b>`:'';
+};
+
+function buildCtl(){
+  $('jump').innerHTML=[...AX.map(a=>a.n),'Stick'].map(n=>`<a href="#ax-${n}">${n}</a>`).join(' · ')+' &nbsp;|&nbsp; <a href="#" data-all="1">Expand all</a> · <a href="#" data-all="0">Collapse all</a>';
+  $('axes').innerHTML=AX.map((a,i)=>`<details class="sec" id="ax-${a.n}" open><summary><h2>${a.n}</h2></summary><div class="small">${a.gains||''}</div><div class="small" id="c${i}"></div><div class="g2" style="margin-top:10px">`+
+    a.panels.map((p,j)=>`<div class="panel"><h3>${p.t}</h3><div id="p${i}_${j}"></div><div class="small" id="s${i}_${j}"></div></div>`).join('')+'</div></details>').join('');
+  // plots drawn (or zoomed) while their section was closed are brought up to date when it opens
+  document.querySelectorAll('#ctl details.sec').forEach(d=>d.ontoggle=()=>{if(d.open)Promise.all([...d.querySelectorAll('.js-plotly-plot')].map(g=>Plotly.Plots.resize(g))).then(()=>zapply([...d.querySelectorAll('.js-plotly-plot')]))});
+  $('jump').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+    if(a.dataset.all)document.querySelectorAll('#ctl details.sec').forEach(d=>d.open=a.dataset.all==='1');
+    else{const d=$(a.hash.slice(1));d.open=true;d.scrollIntoView({behavior:'smooth'})}};
+}
+function renderCtl(){
+  AX.forEach((a,i)=>{
+    $('c'+i).innerHTML=a.stick?chk(a):'';
+    a.panels.forEach((p,j)=>{
+      const id=`p${i}_${j}`,out=$(`s${i}_${j}`),k=p.k||1,tr=p.tr.map(([c,n])=>line(c,n,k)).filter(Boolean);
+      if(!tr.length){Plotly.purge(id);$(id).style.height='auto';out.textContent=p.none||'Channels not found in this log.';return}
+      let s='';
+      if(p.st){const e=err(ser(p.st[0]),ser(p.st[1]),p.wrap);s=e?`RMSE <b>${f(e.rmse*k)} ${p.u}</b> · MAE ${f(e.mae*k)} · peak error ${f(e.peak*k)}`:'Not enough paired data.'}
+      const lim=p.lim&&ser(p.lim),L=lim&&lim.length?lim[0]*k:NaN;
+      if(lim)s+=` · desired rate at limit (±${f(L)} ${p.u}): <b>${f(atLimit(ser(p.st[1]),lim))}%</b> of samples`;
+      plot(id,tr,p.u,{shapes:Number.isFinite(L)?[L,-L].map(y=>({type:'line',xref:'paper',x0:0,x1:1,y0:y,y1:y,line:{dash:'dot',color:'#b07b00',width:1}})):[]});
+      out.innerHTML=s;
+    });
+  });
+  drawStick();
+}
+
+// ---------- stick correlation (response = [label, channel]) ----------
+const STK={
+  Pitch:['rvar_3100',[['Desired attitude','rvar_107'],['Desired rate','rvar_113'],['Measured rate','rvar_13'],['Measured attitude','rvar_7']]],
+  Roll:['rvar_3101',[['Desired attitude','rvar_108'],['Desired rate','rvar_112'],['Measured rate','rvar_12'],['Measured attitude','rvar_8']]],
+  Yaw:['rvar_3103',[['Desired yaw','rvar_106'],['Desired rate','rvar_114'],['Measured rate','rvar_14'],['Measured yaw','rvar_6']]],
+  Throttle:['rvar_3102',[['Desired down velocity','rvar_202'],['Down velocity','rvar_507'],['Thrust demand','rvar_1051'],['Mean motor command','Mean motor command'],['Mean motor RPM','Mean motor RPM']]]};
+function fillSr(){$('sr').replaceChildren(...STK[$('ss').value][1].map(([n])=>new Option(n)));H.length&&drawStick()}
+function drawStick(){
+  const name=$('ss').value,opts=STK[name][1],[rl,rk]=opts[Math.max($('sr').selectedIndex,0)],x=ser(STK[name][0]),y=ser(rk);
+  if(!x||!y){$('scards').textContent='Channels not found in this log.';return}
+  const c=corr(x,y),[lo,hi]=sumry(x);
+  $('scards').innerHTML=card('Pearson r',f(c.r))+card('Paired samples',c.n.toLocaleString())+card('Stick peak-to-peak',f(hi-lo));
+  draw('scat',[{x,y,mode:'markers',marker:{size:4,opacity:.4}}],{...base,height:330,hovermode:'closest',xaxis:ax(name+' stick'),yaxis:ax(rl)});
+  draw('stime',[{x:win(T),y:x,name:name+' stick',mode:'lines'},{x:win(T),y,name:rl,mode:'lines',yaxis:'y2'}],
+    {...base,height:330,margin:{...base.margin,r:55},xaxis:ax('Time (s)'),yaxis:ax(name+' stick'),yaxis2:{title:rl,overlaying:'y',side:'right'}},'react',true);
+}
+
+// ---------- summary + observations ----------
+const MOT_RPM=/^Motor \d Speed feedback/, MOT_CMD=/^Motor \d \[/;
+const idx=(a,b)=>{const x=T.findIndex(t=>t>=a),y=T.findLastIndex(t=>t<=b)+1;return x<0||y<=x?[0,T.length]:[x,y]};
+const withWin=(a,b,fn)=>{const o=[i0,i1];[i0,i1]=idx(a,b);try{return fn()}finally{[i0,i1]=o}};
+function metrics(){                                     // numbers for the current window
+  const rpmH=H.filter(h=>MOT_RPM.test(h)),cm=H.filter(h=>MOT_CMD.test(h)).map(h=>({n:nm(h),y:ser(h)})),rate={};
+  let rpmMax=rpmH.length?0:NaN; rpmH.forEach(h=>ser(h).forEach(v=>{if(v>rpmMax)rpmMax=v}));
+  AX.filter(a=>a.stick).forEach(a=>{const e=err(ser(a.r[0]),ser(a.r[1]));if(e)rate[a.n]={rmse:e.rmse*D,peak:e.peak*D,lim:atLimit(ser(a.r[1]),ser(a.lim))}});
+  let cmd=null;
+  if(cm.length){
+    const per=cm.map(()=>0),n=cm[0].y.length; let any=0;
+    for(let i=0;i<n;i++){let hit=0;cm.forEach((c,m)=>{if(c.y[i]>=.98){per[m]++;hit=1}});any+=hit}
+    const top=per.indexOf(Math.max(...per)); cmd={any:100*any/n,top:cm[top].n,topPct:100*per[top]/n};
+  }
+  const live=k=>{const a=ser(k);return a&&a.some(v=>Math.abs(v)>1e-8)};
+  return{rpmN:rpmH.length,rpmMax,rate,cmd,horizDead:!live('rvar_119')&&!live('rvar_120')};
+}
+function observations(m=metrics()){
+  const notes=[];
+  if(m.rpmN)notes.push(`${m.rpmN} motor speed feedback channels; maximum logged RPM in window: ${m.rpmMax.toFixed(0)}.`);
+  AX.filter(a=>m.rate[a.n]).forEach(a=>{const r=m.rate[a.n];notes.push(`${a.n} rate tracking: RMSE ${f(r.rmse)} deg/s, peak error ${f(r.peak)} deg/s${Number.isFinite(r.lim)?`; desired rate at its limit in ${f(r.lim)}% of samples`:''}.`)});
+  if(m.cmd)notes.push(`Motor command ≥ 0.98 on at least one motor in ${m.cmd.any.toFixed(2)}% of samples (highest: ${m.cmd.top}, ${m.cmd.topPct.toFixed(2)}%).`);
+  if(m.horizDead)notes.push('Desired horizontal velocity channels are zero / unavailable; horizontal translational tracking cannot be assessed.');
+  return notes;
+}
+function renderSum(){
+  const rpmH=H.filter(h=>MOT_RPM.test(h)),mH=rpmH.length?rpmH:H.filter(h=>MOT_CMD.test(h)),dur=T[i1-1]-T[i0],fl=flights[view-1];
+  $('rpmh').textContent=rpmH.length?'Motor RPM feedback':'Motor commands (this log has no RPM feedback)';
+  $('cards').innerHTML=card('View',fl?'Flight '+fl.n:'Full log')+card('Window duration',dur>=120?(dur/60).toFixed(1)+' min':dur.toFixed(1)+' s')+card('Samples in window',(i1-i0).toLocaleString())+card('Effective rate',f(hz)+' Hz');
+  Promise.all([
+    plot('att',[['rvar_7','Pitch'],['rvar_8','Roll'],['rvar_6','Yaw']].map(([k,n])=>line(k,n,D)),'deg'),
+    plot('rpm',mH.map(h=>line(h,nm(h).replace(' Speed feedback',''))),rpmH.length?'RPM':'command')
+  ]);
+  const notes=observations();
+  $('obs').innerHTML=notes.length?notes.map(x=>'• '+x).join('<br>'):'No automated observations available for this window.';
+  renderEx();
+}
+
+// ---------- plot explorer ----------
+const ysel=new Map();                                   // channel -> panel number (same number = overlaid)
+const bare=h=>nm(h).replace(/^Desired /,''), short=t=>t.length>24?t.slice(0,23)+'…':t;
+function toggleY(h,on){
+  if(!on)return ysel.delete(h);
+  const mate=[...ysel.keys()].find(k=>bare(k)===bare(h));   // "Desired Pitch" joins "Pitch"
+  ysel.set(h,mate?ysel.get(mate):Math.max(0,...ysel.values())+1);
+}
+function fillY(){
+  $('ey').replaceChildren(...H.map(h=>{const l=document.createElement('label'),c=document.createElement('input');
+    c.type='checkbox';c.value=h;l.append(c,' '+lbl(h));return l}));
+  filterY();syncY();
+}
+const filterY=()=>{const q=$('yf').value.toLowerCase();[...$('ey').children].forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))};
+function syncY(){                                       // checkboxes + curve list follow ysel
+  $('ey').querySelectorAll('input').forEach(c=>c.checked=ysel.has(c.value));
+  const m=Math.max(8,...ysel.values());
+  $('sel').replaceChildren(...[...ysel].map(([h,p])=>{
+    const r=document.createElement('div'),s=document.createElement('select'),t=document.createElement('span'),x=document.createElement('button');
+    for(let i=1;i<=m;i++)s.add(new Option(i,i));
+    s.value=p;s.title='Panel number';t.textContent=nm(h);t.title=lbl(h);x.textContent='×';x.title='Remove';
+    s.onchange=()=>{ysel.set(h,+s.value);renderEx()};
+    x.onclick=()=>{ysel.delete(h);syncY();renderEx()};
+    r.append(s,t,x);return r}));
+}
+function renderEx(){
+  const xk=$('ex').value,ys=[...ysel.keys()].filter(k=>X[k]);
+  $('exstats').innerHTML=ys.length?table(ys):'';
+  if(!ys.length){Plotly.purge('explot');$('explot').style.height='auto';$('explot').innerHTML='<p class="small">Tick one or more Y channels.</p>';return}
+  const ps=[...new Set(ys.map(k=>ysel.get(k)))].sort((a,b)=>a-b),n=ps.length,row=k=>ps.indexOf(ysel.get(k)),x=xk?ser(xk):win(T),ttl=$('ttl').value;
+  const tr=ys.map(k=>({x,y:ser(k),name:nm(k),mode:xk?'markers':'lines',marker:{size:3,opacity:.5},
+    line:{width:1.3,dash:/^Desired /.test(nm(k))?'dash':'solid'},yaxis:row(k)?'y'+(row(k)+1):'y'}));
+  const lay={...base,height:n>1?Math.max(320,n*190):380,margin:{...base.margin,t:50+18*(ys.length>>2)+(ttl?30:0)},
+    legend:{orientation:'h',x:0,y:1.02,yanchor:'bottom',bgcolor:'rgba(0,0,0,0)'},xaxis:ax(xk?nm(xk):'Time (s)')};
+  if(ttl)lay.title={text:ttl,font:{size:15}};
+  if(n>1)lay.grid={rows:n,columns:1,pattern:'coupled',roworder:'top to bottom'};
+  ps.forEach((p,i)=>{const m=ys.filter(k=>ysel.get(k)===p);lay['yaxis'+(i?i+1:'')]=ax(short(m.length>1?bare(m[0]):nm(m[0])))});
+  draw('explot',tr,lay,'newPlot',!xk);
+}
+
+// ---------- report figures: any plot can be snapshotted into the report ----------
+const figs=[];                                          // {png,w,h,cap,fl}  fl = view it was captured in (0 = full log)
+function capOf(gd){                                     // default caption for a plot
+  if(gd.id==='explot')return gd.data.map(d=>d.name).join(', ');
+  const h=gd.closest('.panel').querySelector('h3').textContent,m=/^p(\d+)_/.exec(gd.id);
+  if(m)return AX[m[1]].n+' — '+h;
+  if(gd.id==='scat'||gd.id==='stime')return `Stick correlation, ${$('ss').value} stick vs ${$('sr').value}: ${h}`;
+  return h;
+}
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)};
+async function addFig(gd,cap){
+  if(!gd.data||!gd.data.length)return toast('Nothing to add yet');
+  const h=parseFloat(gd.style.height),png=await Plotly.toImage(gd,{format:'png',width:760,height:h,scale:3}),[a,b]=gd._tp&&gd._fullLayout.xaxis.range||span();   // the zoomed range when zoomed;   // style.height is set by draw(); layout.height is dropped by Plotly's resize
+  figs.push({png,w:760,h,fl:view,cap:`${cap} (window ${a.toFixed(1)}–${b.toFixed(1)} s)`});
+  renderList();toast(`Added to report — ${view?'Flight '+view:'Full log'} · ${figs.length} figure${figs.length>1?'s':''}`);
+}
+
+// ---------- PDF preview: one page model drives both the HTML sheets and the PDF ----------
+const PW=210,PH=297,M=15,TW=PW-2*M,PX=96/25.4;          // A4 (mm), margin, text width, px per mm
+const pdfText=s=>String(s).replace(/\s+/g,' ').trim().replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/→/g,'->').replace(/[−‐]/g,'-')
+  .replace(/[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/g,'?');   // standard PDF fonts: Latin-1 only
+const title=()=>$('rt').value.trim()||'Report';
+const style=it=>it.bold&&it.italic?'bolditalic':it.bold?'bold':it.italic?'italic':'normal';
+const DISCLAIMER='Automated observations are signal-based screening only. They do not establish flight phase, control stability, safety or root cause. Confirm against flight procedures, pilot notes and complete telemetry.';
+const TCOLS=[['Flight',0],['Active (s)',16],['Dur (s)',50],['Peak thrust',66],['Max RPM',86],['Pitch',104],['Roll',123],['Yaw',142],['Motor',161]];   // x offsets (mm)
+function layout(doc){
+  const pages=[[]],put=i=>pages[pages.length-1].push(i); let y=M,fnum=0;
+  const brk=h=>{if(y+h>PH-M-6){pages.push([]);y=M}};
+  const para=(txt,{size=10,bold,italic,color=[35,62,88],gap=1.5,bullet}={})=>{
+    doc.setFont('helvetica',style({bold,italic}));doc.setFontSize(size);
+    const lh=size*.3528*1.3,ind=bullet?4:0;
+    doc.splitTextToSize(pdfText(txt),TW-ind).forEach((l,i)=>{
+      brk(lh);if(bullet&&!i)put({k:'t',s:'\u2022',x:M,y,size,color});
+      put({k:'t',s:l,x:M+ind,y,size,bold,italic,color});y+=lh});
+    y+=gap;
+  };
+  const head=[18,54,94],muted=[110,130,150],sum=$('rsum').checked,h2=t=>{brk(40);para(t,{size:13,bold:true,color:head,gap:1})};
+  const obs=m=>{brk(20);para('Automated observations',{size:10.5,bold:true,gap:1});observations(m).forEach(n=>para(n,{size:9.5,bullet:true,gap:.8}))};
+  const trow=(cells,bold)=>{brk(6);cells.forEach((c,i)=>put({k:'t',s:pdfText(c),x:M+TCOLS[i][1],y,size:8.5,bold,color:[35,62,88]}));y+=4.8};
+  const place=list=>list.forEach(g=>{
+    const cap=`Figure ${++fnum}. ${g.cap}`;
+    doc.setFont('helvetica','normal');doc.setFontSize(9);
+    const ch=doc.splitTextToSize(pdfText(cap),TW).length*9*.3528*1.3+3;
+    let w=TW,h=w*g.h/g.w;const mh=PH-2*M-20-ch; if(h>mh){h=mh;w=h*g.w/g.h}
+    brk(h+ch);                                          // figure and caption stay together
+    put({k:'i',x:M+(TW-w)/2,y,w,h,png:g.png});y+=h+1.5;
+    para(cap,{size:9,gap:5});
+  });
+  para(title(),{size:18,bold:true,color:head,gap:1});
+  if($('rs').value.trim())para($('rs').value,{size:11,color:[70,90,110],gap:1});
+  const meta=[$('ra').value.trim()&&'Prepared by '+$('ra').value.trim(),$('rd').value,logName&&'Log: '+logName].filter(Boolean).join('  \u00B7  ');
+  if(meta)para(meta,{size:9,color:muted,gap:2});
+  put({k:'r',x:M,y,w:TW});y+=5;
+  if(!flights.length){                                  // no flights found: one flat report over the current window
+    if(sum){const [a,b]=span();h2('Flight summary');
+      para(`${fx((T[T.length-1])/60)} min  \u00B7  ${T.length.toLocaleString('en')} samples  \u00B7  ${f(hz)} Hz  \u00B7  analysis window ${fx(a)}-${fx(b)} s`,{size:9.5});
+      obs(metrics());para(DISCLAIMER,{size:8,italic:true,color:muted,gap:4})}
+    if(figs.length){h2('Figures');place(figs)}
+  }else{
+    const sec=g=>g.fl<=flights.length?g.fl:0;           // tags of flights that no longer exist fall back to the full-log section
+    if(sum){
+      h2('Flights overview');
+      trow(TCOLS.map(c=>c[0]),true);put({k:'r',x:M,y:y-.6,w:TW,h:.2,c:[150,170,190]});y+=1;
+      flights.forEach(fl=>trow([`Flight ${fl.n}`,`${fx(fl.a)}-${fx(fl.b)}`,fx(fl.b-fl.a),fx(fl.peak,2),fx(fl.m.rpmMax,0),...['Pitch','Roll','Yaw'].map(n=>fx(fl.m.rate[n]&&fl.m.rate[n].rmse,2)),fl.m.cmd?fx(fl.m.cmd.any,2)+'%':'-']));
+      y+=1.5;
+      para(`Flights are thrust-active segments (${thrLabel} above ${$('dthr').value}, gaps under ${$('dgap').value} s merged${rejected.length||hasData(CUR)?`, kept only where median pack current >= ${$('dcur').value} A`:''}), not confirmed airborne phases. Pitch, Roll, Yaw: rate-tracking RMSE (deg/s). Motor: share of samples with any motor command >= 0.98. Statistics cover each flight's view window (segment +/- ${$('dpad').value} s).${rejNote(false)?' '+rejNote(false):''}`,{size:8,italic:true,color:muted,gap:1});
+      para(DISCLAIMER,{size:8,italic:true,color:muted,gap:4});
+    }
+    const full=figs.filter(g=>!sec(g));
+    if(full.length){h2('Full log');place(full)}
+    flights.forEach(fl=>{
+      const mine=figs.filter(g=>sec(g)===fl.n); if(!sum&&!mine.length)return;
+      h2(`Flight ${fl.n}`);
+      para(`Thrust active ${fx(fl.a)}-${fx(fl.b)} s (${fx(fl.b-fl.a)} s)  \u00B7  view window ${fx(fl.t0)}-${fx(fl.t1)} s  \u00B7  peak thrust ${fx(fl.peak,2)}${Number.isFinite(fl.cur)?`  \u00B7  median pack current ${fx(fl.cur)} A`:''}`,{size:9.5});
+      if(sum)obs(fl.m);
+      place(mine);
+    });
+  }
+  return pages.map((items,i)=>[...items,{k:'t',s:pdfText(`${title()}  \u00B7  Page ${i+1} of ${pages.length}`),x:M,y:PH-10,size:8,color:muted}]);
+}
+const el=it=>{                                          // HTML renderer
+  const e=document.createElement(it.k==='i'?'img':'div'),st=e.style; st.left=it.x+'mm';st.top=it.y+'mm';
+  if(it.k==='t'){e.className='t';e.textContent=it.s;st.fontSize=it.size+'pt';st.fontWeight=it.bold?700:400;st.fontStyle=it.italic?'italic':'normal';st.color=`rgb(${it.color})`}
+  else if(it.k==='i'){e.src=it.png;st.width=it.w+'mm';st.height=it.h+'mm'}
+  else{st.width=it.w+'mm';st.height=(it.h||.4)+'mm';st.background=`rgb(${it.c||[23,104,165]})`}
+  return e;
+};
+const newDoc=()=>new jspdf.jsPDF({unit:'mm',format:'a4'});
+function drawPreview(){
+  if(typeof jspdf==='undefined'){$('pages').textContent='PDF library not loaded — check your internet connection.';return}
+  const pages=layout(newDoc()),k=Math.min(1,(($('pages').clientWidth||PW*PX+28)-28)/(PW*PX));
+  $('pages').replaceChildren(...pages.map(items=>{
+    const pg=document.createElement('div'),sh=document.createElement('div');
+    pg.className='pg';pg.style.cssText=`width:${PW*PX*k}px;height:${PH*PX*k}px`;
+    sh.className='sheet';sh.style.transform=`scale(${k})`;sh.append(...items.map(el));pg.append(sh);return pg}));
+}
+function makePDF(){                                     // PDF renderer
+  const doc=newDoc();doc.setProperties({title:title(),author:$('ra').value});
+  layout(doc).forEach((items,i)=>{
+    if(i)doc.addPage();
+    items.forEach(it=>{
+      if(it.k==='t'){doc.setFont('helvetica',style(it));doc.setFontSize(it.size);doc.setTextColor(...it.color);doc.text(it.s,it.x,it.y,{baseline:'top'})}
+      else if(it.k==='i')doc.addImage(it.png,'PNG',it.x,it.y,it.w,it.h,undefined,'FAST');
+      else{doc.setFillColor(...(it.c||[23,104,165]));doc.rect(it.x,it.y,it.w,it.h||.4,'F')}
+    });
+  });
+  return doc;
+}
+let pt;const preview=()=>{clearTimeout(pt);pt=setTimeout(()=>tab==='rep'&&drawPreview(),250)};
+function renderList(){
+  $('flist').replaceChildren(...figs.map((g,i)=>{
+    const r=document.createElement('div'),im=new Image(),ta=document.createElement('textarea'),bar=document.createElement('div'),mid=document.createElement('div'),se=document.createElement('select');
+    im.src=g.png;ta.value=g.cap;ta.rows=4;ta.oninput=()=>{g.cap=ta.value;preview()};
+    se.add(new Option('Section: Full log',0));flights.forEach(fl=>se.add(new Option('Section: Flight '+fl.n,fl.n)));
+    se.value=g.fl<=flights.length?g.fl:0;se.onchange=()=>{g.fl=+se.value;preview()};mid.append(ta,se);
+    [['↑','Move up',-1],['↓','Move down',1],['×','Remove',0]].forEach(([l,t,d])=>{
+      const b=document.createElement('button');b.textContent=l;b.title=t;
+      b.onclick=()=>{if(d){const j=i+d;if(j<0||j>=figs.length)return;[figs[i],figs[j]]=[figs[j],figs[i]]}else figs.splice(i,1);renderList()};bar.append(b)});
+    r.className='fig';r.append(im,mid,bar);return r}));
+  $('fhint').hidden=figs.length>0;$('tabrep').textContent='PDF preview'+(figs.length?` (${figs.length})`:'');preview();
+}
+
+// ---------- BMS (regex-driven until BMS details are available) ----------
+const BMS=[['b0',/^BMS_maximumCellTemp/,'as logged'],['b1',/Current/,'as logged'],['b2',/^(BMS_State|FATAL_ERROR)/,'code',{line:{shape:'hv',width:1.4}}]];
+function renderBms(){
+  const pick=re=>H.filter(h=>re.test(h)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  BMS.forEach(([id,re,u,o])=>plot(id,pick(re).map(h=>line(h,0,1,o)),u));
+  $('btab').innerHTML=table(BMS.flatMap(b=>pick(b[1])));
+}
+
+// ---------- flights: thrust-active segments, confirmed by pack current ----------
+let flights=[],rejected=[],curNote='',view=0,fullM=null,thrLabel='';
+const THR_SRC=[['rvar_1051','thrusting (Q)'],['Mean motor command','mean motor command'],['rvar_3102','Stick - Throttle']],   // stick is last: it also moves during transmitter checks
+  CUR='rvar_3186';                                      // PDU_packCurrent: separates real flight from thrust commanded on the bench
+const med=a=>{const x=[...a].filter(v=>v===v).sort((p,q)=>p-q),n=x.length;return n?(x[(n-1)>>1]+x[n>>1])/2:NaN};   // true median (mean of the two middle values when n is even)
+const fx=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
+const hasData=k=>{const a=col(k);return a&&a.some(v=>v===v)};      // channel exists and is not all-NaN
+function autoThr(){                                     // idle level + 20% of the way to the peak
+  const src=THR_SRC.find(([k])=>hasData(k));if(!src){$('dthr').value='';return}
+  const x=[...col(src[0])].filter(v=>v===v).sort((a,b)=>a-b),base=x[x.length>>1],mx=x[x.length-1];
+  $('dthr').value=(base+.2*(mx-base)).toFixed(2);
+}
+function detect(){
+  flights=[];const src=THR_SRC.find(([k])=>hasData(k)),end=T[T.length-1];
+  thrLabel=src?src[1]:'';$('dsrc').textContent=src?'Detected from: '+src[1]:'No thrust channel found';rejected=[];curNote='';
+  fullM=withWin(0,end,metrics);
+  if(!src)return;
+  const x=col(src[0]),th=+$('dthr').value,gap=+$('dgap').value,pad=+$('dpad').value,segs=[];
+  let st=-1;
+  for(let i=0;i<=x.length;i++){
+    const on=i<x.length&&x[i]>th;
+    if(on&&st<0)st=i;
+    else if(!on&&st>=0){const a=T[st],b=T[i-1],last=segs[segs.length-1];if(last&&a-last[1]<gap)last[1]=b;else segs.push([a,b]);st=-1}
+  }
+  const minA=+$('dcur').value,chk=hasData(CUR)&&minA>0;
+  if(!hasData(CUR))curNote='no pack-current channel in this log, so segments are not confirmed';
+  segs.filter(([a,b])=>b-a>=5).forEach(([a,b])=>{
+    const cur=chk?withWin(a,b,()=>med(ser(CUR).map(Math.abs))):NaN;
+    if(chk&&!(cur>=minA))rejected.push({a,b,cur});                       // thrust commanded but the pack delivered (almost) no current
+    else flights.push({n:flights.length+1,a,b,cur,peak:withWin(a,b,()=>sumry(win(x))[1])});
+  });
+  flights.forEach((fl,i)=>{const p=flights[i-1],q=flights[i+1];               // padded view, never overlapping a neighbour
+    fl.t0=Math.max(0,p?Math.max(fl.a-pad,(p.b+fl.a)/2):fl.a-pad);
+    fl.t1=Math.min(end,q?Math.min(fl.b+pad,(fl.b+q.a)/2):fl.b+pad);
+    fl.m=withWin(fl.t0,fl.t1,metrics)});
+}
+function renderViews(){
+  const mk=(l,v)=>{const b=document.createElement('button');b.textContent=l;b.className=v===view?'on':'';b.onclick=()=>setView(v);return b};
+  $('views').replaceChildren(mk('Full log',0),...flights.map(fl=>mk('Flight '+fl.n,fl.n)));
+  const fl=flights[view-1];
+  $('vinfo').textContent=fl?`thrust active ${fx(fl.a)}–${fx(fl.b)} s (${fx(fl.b-fl.a)} s) · view ${fx(fl.t0)}–${fx(fl.t1)} s`:`whole log, 0–${fx(T[T.length-1])} s`;
+}
+const rejNote=(tip=true)=>rejected.length?'Rejected: '+rejected.map(r=>`${fx(r.a)} to ${fx(r.b)} s (thrust commanded but median pack current ${fx(r.cur)} A, below ${$('dcur').value} A)`).join('; ')+'.'+(tip?' Lower "Min. pack current" in Detection settings to keep them.':''):'';
+function renderFlights(){
+  const rows=[...flights.map(fl=>({l:'Flight '+fl.n,v:fl.n,fl,m:fl.m})),{l:'Full log',v:0,m:fullM,d:T[T.length-1]}];
+  $('ftab').innerHTML='<table><tr><th>View</th><th>Thrust active (s)</th><th>Duration (s)</th><th>Peak thrust</th><th>Max RPM</th><th>Pitch rate RMSE (deg/s)</th><th>Roll rate RMSE (deg/s)</th><th>Yaw rate RMSE (deg/s)</th><th>Motor cmd ≥ 0.98</th></tr>'+
+    rows.map(r=>`<tr data-v="${r.v}" class="${r.v===view?'sel':''}"><td>${r.l}</td><td>${r.fl?fx(r.fl.a)+'–'+fx(r.fl.b):'—'}</td><td>${r.fl?fx(r.fl.b-r.fl.a):fx(r.d)}</td><td>${r.fl?fx(r.fl.peak,2):'—'}</td><td>${fx(r.m.rpmMax,0)}</td>`+
+      ['Pitch','Roll','Yaw'].map(n=>`<td>${r.m.rate[n]?fx(r.m.rate[n].rmse,2):'—'}</td>`).join('')+`<td>${r.m.cmd?fx(r.m.cmd.any,2)+'%':'—'}</td></tr>`).join('')+'</table>';
+  $('ftab').querySelectorAll('tr[data-v]').forEach(tr=>tr.onclick=()=>setView(+tr.dataset.v));
+  $('fnote').textContent=(flights.length?`${flights.length} flight${flights.length>1?'s':''} detected from ${thrLabel} above ${$('dthr').value} (gaps under ${$('dgap').value} s merged). These are thrust-active segments, not confirmed airborne phases. Statistics cover each flight's view window (segment ± ${$('dpad').value} s). Click a row to view it.`
+    :thrLabel?(rejected.length?`No thrust-active segment passed the pack-current check (thrust above ${$('dthr').value}); showing the full log.`:`No thrust activity above ${$('dthr').value}; showing the full log.`):'No thrust channel found; showing the full log.')+(rejNote()?' '+rejNote():'')+(curNote?' Note: '+curNote+'.':'');
+}
+function setView(v){
+  view=v;const fl=flights[v-1],a=fl?fl.t0:0,b=fl?fl.t1:T[T.length-1];
+  $('lo').min=$('hi').min=a;$('lo').max=$('hi').max=b;$('lo').value=a;$('hi').value=b;
+  renderViews();renderFlights();setWin();
+}
+function redetect(){detect();setView(view===0||flights[view-1]?view:flights.length?1:0);renderList()}
+
+// ---------- load, window, tabs ----------
+function load(txt,name){
+  if(!txt||!txt.trim()){$('status').textContent='The selected file is empty.';return}
+  logName=name;
+  const rows=Papa.parse(txt,{delimiter:';',dynamicTyping:true,skipEmptyLines:true}).data;
+  if(!rows.length){$('status').textContent='No CSV rows were found.';return}
+  const hdr=rows.shift().map(String);
+  const ti=hdr.findIndex(h=>h.startsWith('Relative Timestamp'));
+  if(ti<0)return alert('No "Relative Timestamp" column found — upload a Veronte semicolon-delimited CSV.');
+  const ok=rows.filter(r=>typeof r[ti]==='number').sort((a,b)=>a[ti]-b[ti]),num=v=>typeof v==='number'?v:v===true?1:v===false?0:NaN;
+  H=hdr.filter((_,j)=>j!==ti);X={};
+  hdr.forEach((h,j)=>{if(j!==ti)X[h]=Float64Array.from(ok,r=>num(r[j]))});
+  T=Float64Array.from(ok,r=>r[ti]-ok[0][ti]);
+  const mean=(re,keep)=>{const cs=H.filter(h=>re.test(h)).map(h=>X[h]);
+    return Float64Array.from(T,(_,i)=>{let s=0,n=0;for(const c of cs)if(keep(c[i])){s+=c[i];n++}return n?s/n:NaN})};
+  [['Mean motor RPM',MOT_RPM,v=>v>0],['Mean motor command',MOT_CMD,v=>v===v]].forEach(([n,re,k])=>{if(H.some(h=>re.test(h))){X[n]=mean(re,k);H.push(n)}});   // derived means only where the motors exist
+  const d=[];for(let i=1;i<T.length;i++)if(T[i]>T[i-1])d.push(T[i]-T[i-1]);d.sort((a,b)=>a-b);hz=d.length?1/d[d.length>>1]:NaN;
+  autoThr();$('dgap').value=10;$('dpad').value=15;$('dcur').value=10;detect();
+  ysel.clear();['rvar_7','rvar_107'].map(key).filter(Boolean).forEach(h=>toggleY(h,true));
+  $('ex').replaceChildren(new Option('Time (s)',''),...H.map(h=>new Option(lbl(h),h)));
+  fillY();$('status').textContent=`${name} · ${T.length.toLocaleString()} samples`;setView(flights.length?1:0);renderList();
+}
+const span=()=>{const a=+$('lo').value,b=+$('hi').value;return a>b?[b,a]:[a,b]};
+const label=()=>$('win').textContent=span().map(v=>v.toFixed(1)).join(' – ')+' s';
+function setWin(){
+  const [a,b]=span();[i0,i1]=idx(a,b);xr=null;          // new window: back to the full range
+  label();render();
+}
+const R={sum:renderSum,ctl:renderCtl,bms:renderBms,rep:drawPreview},render=()=>H.length&&R[tab]();
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab);render();
+  document.querySelectorAll('#'+tab+' .js-plotly-plot').forEach(g=>Plotly.Plots.resize(g));   // plots drawn while hidden keep a stale width
+});
+['lo','hi'].forEach(id=>{$(id).oninput=label;$(id).onchange=setWin});
+$('all').onclick=()=>setView(view);
+['dthr','dgap','dpad','dcur'].forEach(id=>$(id).onchange=redetect);
+$('ex').onchange=$('ttl').onchange=renderEx;$('yf').oninput=filterY;
+$('ey').onchange=e=>{toggleY(e.target.value,e.target.checked);syncY();renderEx()};
+$('one').onclick=()=>{ysel.forEach((_,k)=>ysel.set(k,1));syncY();renderEx()};
+$('each').onclick=()=>{let i=0;ysel.forEach((_,k)=>ysel.set(k,++i));syncY();renderEx()};
+$('add').onclick=()=>addFig($('explot'),capOf($('explot')));
+$('clr').onclick=()=>{figs.length=0;renderList()};
+$('pdf').onclick=()=>typeof jspdf==='undefined'?toast('PDF library not loaded'):makePDF().save(title().replace(/[^\w-]+/g,'_')+'_'+($('rd').value||'report')+'.pdf');
+['rt','rs','ra','rd'].forEach(id=>$(id).oninput=preview);$('rd').onchange=$('rsum').onchange=preview;$('rd').value=new Date().toLocaleDateString('en-CA');
+addEventListener('resize',preview);
+$('ss').replaceChildren(...Object.keys(STK).map(n=>new Option(n)));$('ss').onchange=fillSr;$('sr').onchange=drawStick;
+$('file').onchange=e=>{const fl=e.target.files[0];if(!fl)return;$('status').textContent='Reading '+fl.name+'…';fl.text().then(t=>load(t,fl.name)).catch(err=>$('status').textContent='Unable to read CSV: '+err.message)};
+
+buildCtl();fillSr();$('status').textContent='Upload a Veronte CSV to begin.';
+</script>
+</body></html>

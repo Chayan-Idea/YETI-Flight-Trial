@@ -21,6 +21,12 @@ on:
       - '.github/workflows/quality-checks.yml'
       - '.github/workflows/publish-sop.yml'
       - 'tests/flight-trial-sop.test.cjs'
+      - 'flight-data-review/**'
+      - 'vendor/flight-data-review/**'
+      - 'css/flight-log-analyzer.css'
+      - 'scripts/build-site.mjs'
+      - 'tests/flight-data-review.test.cjs'
+      - 'tests/production-build.test.cjs'
   push:
     branches: [main]
     paths:
@@ -41,6 +47,12 @@ on:
       - '.github/workflows/quality-checks.yml'
       - '.github/workflows/publish-sop.yml'
       - 'tests/flight-trial-sop.test.cjs'
+      - 'flight-data-review/**'
+      - 'vendor/flight-data-review/**'
+      - 'css/flight-log-analyzer.css'
+      - 'scripts/build-site.mjs'
+      - 'tests/flight-data-review.test.cjs'
+      - 'tests/production-build.test.cjs'
 
 permissions:
   contents: read
@@ -69,6 +81,7 @@ jobs:
           node --check js/main-navigation.js
           node --check service-worker.js
           node --check tests/flight-trial-sop.test.cjs
+          node --check tests/flight-data-review.test.cjs
           node --check tests/yeti-auth.test.js
           node --check tests/helpers/yeti-login.cjs
       - name: Confirm required SOP interface and publication assets are present
@@ -100,6 +113,10 @@ jobs:
         run: node tests/yeti-auth.test.js
       - name: Run focused SOP PDF workflow checks
         run: node tests/flight-trial-sop.test.cjs
+      - name: Run Flight Data Review isolation and offline dependency checks
+        run: node tests/flight-data-review.test.cjs
+      - name: Run production package inclusion and cache checks
+        run: node tests/production-build.test.cjs
       - name: Record focused validation result
         run: |
           echo "## Stage 2 — Quick Quality Check" >> "$GITHUB_STEP_SUMMARY"
@@ -136,7 +153,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q "yeti-flight-trial-shell-v234" /tmp/yeti-service-worker.js
+          grep -q "yeti-flight-trial-shell-v235" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
