@@ -36,3 +36,7 @@
  #flightLogAnalyzerPanel .flight-log-analyzer-content{max-width:100%}
  #flightLogAnalyzerPanel .flight-log-welcome-card{padding:18px}
 }
+
+/* Isolated Veronte Flight Data Review application */
+#flightLogAnalyzerPanel .flight-data-review-frame{display:block;width:100%;height:clamp(900px,calc(100vh - 110px),1400px);min-height:900px;border:1px solid #cbd9e6;border-radius:14px;background:#f2f6fb}
+@media(max-width:760px){#flightLogAnalyzerPanel .flight-data-review-frame{height:1200px;min-height:1100px;border-radius:10px}}

@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v234';
+const CACHE='yeti-flight-trial-shell-v235';
 const SHELL=[
  './',
  './index.html',
@@ -22,6 +22,10 @@ const SHELL=[
  './js/main-navigation.js',
  './js/page-zoom-lock.js',
  './js/flight-log-analyzer.js',
+ './flight-data-review/index.html',
+ './vendor/flight-data-review/plotly-basic-2.35.2.min.js',
+ './vendor/flight-data-review/papaparse-5.4.1.min.js',
+ './vendor/flight-data-review/jspdf-4.2.1.umd.min.js',
  './js/yeti-csv-processing.js',
  './js/yeti-workbook-import.js',
  './js/yeti-parameter-mapping.js',
@@ -86,10 +90,11 @@ self.addEventListener('fetch',event=>{
   return;
  }
  if(req.mode==='navigate'||req.destination==='document'){
+  const cacheKey=new URL(requestUrl.pathname,self.location.origin).href;
   event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{
-   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./index.html',copy));}
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(cacheKey,copy));}
    return response;
-  }).catch(()=>caches.match('./index.html')));
+  }).catch(async()=>await caches.match(cacheKey)||await caches.match('./index.html')));
   return;
  }
  if(req.destination==='script'||req.destination==='style'){
