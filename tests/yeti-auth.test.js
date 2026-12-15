@@ -10,6 +10,8 @@ const domainJs = fs.readFileSync('js/yeti-work-domain.js', 'utf8');
 const navigationJs = fs.readFileSync('js/main-navigation.js', 'utf8');
 
 assert.match(html, /id="yetiAuthOverlay"/, 'login overlay must be present');
+assert.match(html, /<h1>YETI Logistic UAV<\/h1><p>Flight Operations &amp; Engineering Suite<\/p>/, 'application header must show the Flight Operations & Engineering Suite identity');
+assert.doesNotMatch(html, /Interactive V&amp;V Document Generator/, 'legacy narrow application descriptor must not remain');
 assert.match(html, /class="yeti-auth-kicker">ideaForge YETI Logistic UAV<\/div>/, 'login brand must show ideaForge YETI Logistic UAV');
 assert.doesNotMatch(html, /class="yeti-auth-kicker">YETI FLIGHT TRIAL<\/div>/, 'old login brand must not remain');
 assert.match(html, /data-yeti-auth-role="admin"/, 'Admin login choice must be present');
