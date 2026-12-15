@@ -62,3 +62,18 @@
 
 /* Session label stays between Refresh and Logout in the shared header action group. */
 .top-actions #yetiSessionRole{order:1;width:auto;align-self:center}.top-actions #yetiLogoutBtn{order:2;margin-left:0}
+
+/* Work Application Domain selector shared by Admin and User login. */
+.yeti-auth-domain-card{grid-column:1/-1;display:grid;gap:10px;margin:0 0 18px;padding:15px;border:1px solid #cbdbea;border-radius:12px;background:linear-gradient(145deg,#f7faff,#eef5fc)}
+.yeti-auth-domain-card h2{margin:0 0 4px;color:#174f7d;font-size:15px}
+.yeti-auth-domain-card p{margin:0;color:#64798e;font-size:11px;line-height:1.5}
+.yeti-auth-domain-card label{display:grid;gap:6px;color:#34516d;font-size:11px;font-weight:800;letter-spacing:.04em}
+.yeti-auth-domain-card select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd6e2;border-radius:9px;background:#fff;color:#1d2f40;font:inherit;font-size:13px}
+.yeti-auth-domain-card select:focus{outline:3px solid #1769aa24;border-color:#1769aa}
+.yeti-auth-domain-card .yeti-auth-domain-hint{padding:8px 10px;border-radius:8px;background:#eaf2fa;color:#365b7d;font-size:11px}
+.qc-domain-workspace{max-width:1120px;margin:30px auto;padding:0 20px 48px}
+.qc-domain-workspace[hidden]{display:none!important}
+.qc-domain-workspace-card{min-height:240px;display:grid;align-content:center;justify-items:center;gap:12px;padding:36px 22px;border:1px dashed #a9bfd4;border-radius:16px;background:linear-gradient(145deg,#fff,#f3f7fb);text-align:center}
+.qc-domain-workspace-card h2{margin:0;color:#123b70;font-size:clamp(22px,4vw,30px)}
+.qc-domain-workspace-card p{max-width:560px;margin:0;color:#64798e;font-size:13px;line-height:1.65}
+@media(max-width:520px){.yeti-auth-domain-card{padding:12px}.qc-domain-workspace{margin:18px auto;padding:0 12px 32px}.qc-domain-workspace-card{min-height:200px;padding:24px 16px}}
