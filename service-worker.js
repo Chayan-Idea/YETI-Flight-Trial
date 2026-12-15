@@ -90,10 +90,11 @@ self.addEventListener('fetch',event=>{
   return;
  }
  if(req.mode==='navigate'||req.destination==='document'){
+  const cacheKey=new URL(requestUrl.pathname,self.location.origin).href;
   event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{
-   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./index.html',copy));}
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(cacheKey,copy));}
    return response;
-  }).catch(()=>caches.match('./index.html')));
+  }).catch(async()=>await caches.match(cacheKey)||await caches.match('./index.html')));
   return;
  }
  if(req.destination==='script'||req.destination==='style'){
