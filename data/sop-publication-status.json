@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "revision": "pending",
+  "revision": "20261215-111706-49527541779",
   "packageSha256": "3fdf97a1d472aa9e98b1ffa69607d7997dd58e9aca93c3e9a741b654cede09fe",
-  "state": "validating",
-  "message": "GitHub detected the SOP JSON package. Validating package metadata, PDF signature, checksum and document structure.",
-  "updatedAt": "2026-12-15T11:16:55.693Z",
+  "state": "publishing",
+  "message": "PDF validation passed. Publishing the immutable revision and updating the shared manifest.",
+  "updatedAt": "2026-12-15T11:17:06.245Z",
   "runId": "49527541779"
 }
