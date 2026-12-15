@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v232';
+const CACHE='yeti-flight-trial-shell-v233';
 const SHELL=[
  './',
  './index.html',
@@ -32,6 +32,7 @@ const SHELL=[
  './js/propulsion-percent-comparison.js',
  './js/propulsion-analyser.js',
  './js/yeti-auth.js',
+ './js/yeti-work-domain.js',
  './js/flight-trial-sop-editor.js',
  './data/flight-trial-sop.json',
  './data/sop-publication-status.json',
