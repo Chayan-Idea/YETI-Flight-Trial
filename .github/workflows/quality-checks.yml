@@ -21,6 +21,11 @@ on:
       - '.github/workflows/quality-checks.yml'
       - '.github/workflows/publish-sop.yml'
       - 'tests/flight-trial-sop.test.cjs'
+      - 'js/flight-log-analyzer.js'
+      - 'css/flight-log-analyzer.css'
+      - 'flight-data-review/**'
+      - 'vendor/flight-data-review/**'
+      - 'tests/flight-data-review.test.cjs'
   push:
     branches: [main]
     paths:
@@ -41,6 +46,11 @@ on:
       - '.github/workflows/quality-checks.yml'
       - '.github/workflows/publish-sop.yml'
       - 'tests/flight-trial-sop.test.cjs'
+      - 'js/flight-log-analyzer.js'
+      - 'css/flight-log-analyzer.css'
+      - 'flight-data-review/**'
+      - 'vendor/flight-data-review/**'
+      - 'tests/flight-data-review.test.cjs'
 
 permissions:
   contents: read
@@ -62,7 +72,9 @@ jobs:
       - name: Validate changed SOP application scripts
         run: |
           set -euo pipefail
+          node --check js/flight-log-analyzer.js
           node --check js/flight-trial-sop-editor.js
+          node --check tests/flight-data-review.test.cjs
           node --check js/page-zoom-lock.js
           node --check js/yeti-auth.js
           node --check js/yeti-work-domain.js
@@ -78,6 +90,8 @@ jobs:
           test -f data/sop-publication-status.json
           grep -q 'id="flightTrialSopPdfInput"' index.html
           grep -q 'id="flightTrialSopProceedBtn"' index.html
+          grep -q 'flight-log-analyzer.js?v=2' index.html
+          grep -q 'flight-data-review/index.html' service-worker.js
           grep -q 'flight-trial-sop-editor.js?v=26' index.html
           grep -q 'app.css?v=14' index.html
           grep -q 'yeti-auth.js?v=3' index.html
@@ -98,6 +112,8 @@ jobs:
           node-version: 22
       - name: Run focused authentication and domain checks
         run: node tests/yeti-auth.test.js
+      - name: Run Flight Data Review integration and isolation checks
+        run: node tests/flight-data-review.test.cjs
       - name: Run focused SOP PDF workflow checks
         run: node tests/flight-trial-sop.test.cjs
       - name: Record focused validation result
@@ -121,6 +137,7 @@ jobs:
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --location "$SITE_URL" -o /tmp/yeti-live-index.html 2>/dev/null \
               && grep -q 'flight-trial-sop-editor.js?v=26' /tmp/yeti-live-index.html \
+              && grep -q 'flight-log-analyzer.js?v=2' /tmp/yeti-live-index.html \
               && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
               && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
               && grep -q 'flight-trial-sop-reader.css?v=4' /tmp/yeti-live-index.html; then
@@ -134,15 +151,22 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-trial-sop-editor.js?v=26" -o /tmp/yeti-sop-editor.js
           curl --fail --silent --show-error --location "${SITE_URL}css/flight-trial-sop-reader.css?v=4" -o /tmp/yeti-sop-reader.css
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
+          curl --fail --silent --show-error --location "${SITE_URL}flight-data-review/index.html" -o /tmp/yeti-flight-data-review.html
+          curl --fail --silent --show-error --location "${SITE_URL}vendor/flight-data-review/plotly-basic-2.35.2.min.js" -o /tmp/yeti-plotly-basic.js
+          curl --fail --silent --show-error --location "${SITE_URL}vendor/flight-data-review/papaparse-5.4.1.min.js" -o /tmp/yeti-papaparse.js
+          curl --fail --silent --show-error --location "${SITE_URL}vendor/flight-data-review/jspdf-4.2.1.umd.min.js" -o /tmp/yeti-jspdf.js
+          grep -q "Ready — upload a Veronte semicolon-delimited CSV" /tmp/yeti-flight-data-review.html
+          grep -q "plotly-basic-2.35.2.min.js" /tmp/yeti-flight-data-review.html
+          grep -q "yeti-flight-trial-shell-v235" /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q "yeti-flight-trial-shell-v234" /tmp/yeti-service-worker.js
+          grep -q "yeti-flight-trial-shell-v235" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
           grep -q 'pdfjs.getDocument' /tmp/yeti-sop-editor.js
           grep -q 'yeti-sop-pdf-canvas' /tmp/yeti-sop-reader.css
-          grep -q 'yeti-flight-trial-shell-v234' /tmp/yeti-service-worker.js
+          grep -q 'yeti-flight-trial-shell-v235' /tmp/yeti-service-worker.js
           grep -q 'pdfjs-dist@4.10.38' /tmp/yeti-service-worker.js
           echo "Stage 3 PASS — the standard GitHub Pages deployment is live and serves the PDF.js SOP reader, stylesheet and pinned runtime cache."
           echo "- Live URL: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"

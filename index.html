@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#102f57"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="YETI Flight Trial"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/yeti-app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./assets/yeti-app-icon.svg"><title>YETI Flight Trial</title><link rel="stylesheet" href="./css/app.css?v=14"><link rel="stylesheet" href="./css/yeti-auth.css?v=2"><link rel="stylesheet" href="./css/propulsion-analyser.css?v=67"><link rel="stylesheet" href="./css/yeti-design-system.css?v=2"><link rel="stylesheet" href="./css/propulsion-workstation.css?v=1"><link rel="stylesheet" href="./css/yeti-aerospace-visuals.css?v=6"><link rel="stylesheet" href="./css/flight-log-analyzer.css?v=1"><link rel="stylesheet" href="./css/flight-trial-sop-reader.css?v=4"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#102f57"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="YETI Flight Trial"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/yeti-app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./assets/yeti-app-icon.svg"><title>YETI Flight Trial</title><link rel="stylesheet" href="./css/app.css?v=14"><link rel="stylesheet" href="./css/yeti-auth.css?v=2"><link rel="stylesheet" href="./css/propulsion-analyser.css?v=67"><link rel="stylesheet" href="./css/yeti-design-system.css?v=2"><link rel="stylesheet" href="./css/propulsion-workstation.css?v=1"><link rel="stylesheet" href="./css/yeti-aerospace-visuals.css?v=6"><link rel="stylesheet" href="./css/flight-log-analyzer.css?v=2"><link rel="stylesheet" href="./css/flight-trial-sop-reader.css?v=4"></head><body>
 <section id="yetiAuthOverlay" role="dialog" aria-modal="true" aria-labelledby="yetiAuthHeading">
  <div class="yeti-auth-card">
   <div class="yeti-auth-brand"><img src="./assets/ideaforge-logo.png" alt="ideaForge"><div><div class="yeti-auth-kicker">YETI FLIGHT TRIAL</div><h1 id="yetiAuthHeading">Secure Login</h1></div></div>
@@ -130,18 +130,14 @@
 </div></section>
 <section id="flightLogAnalyzerPanel" class="module-panel" hidden>
   <div class="flight-log-analyzer-content">
-    <header class="flight-log-analyzer-heading">
-      <span class="flight-log-kicker">FLIGHT DATA ANALYSIS</span>
-      <h2>Flight Log Analyzer</h2>
-      <p>A dedicated workspace for flight log review and analysis.</p>
-    </header>
-    <section class="flight-log-workspace" aria-labelledby="flightLogWelcomeTitle">
-      <div class="flight-log-welcome-card">
-        <span class="flight-log-step-label">FLIGHT LOG WORKSPACE</span>
-        <h3 id="flightLogWelcomeTitle">Ready for Flight Log Analysis</h3>
-        <p>This module is independently structured. Its controls, processing logic, visual styles and future features will be maintained separately from Flight Preparation and Propulsion Test Bench Log Analyzer.</p>
+    <div class="flight-log-analyzer-frame-shell">
+      <div class="flight-log-analyzer-frame-heading">
+        <div><span class="flight-log-kicker">VERONTE AUTOPILOT · FLIGHT DATA REVIEW</span><h2>Flight Log Analyzer</h2><p>Upload a Veronte CSV to review flight segments, control loops, BMS channels and generate a PDF report.</p></div>
+        <span class="flight-log-local-badge">LOCAL PROCESSING</span>
       </div>
-    </section>
+      <div id="flightLogReviewLoading" class="flight-log-review-loading" role="status">Flight Data Review will load when this workspace is opened.</div>
+      <iframe id="flightDataReviewFrame" title="YETI Flight Data Review" loading="lazy" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
+    </div>
   </div>
 </section>
 </main><footer>YETI Flight Trial · Controlled procedures remain authoritative.</footer>
@@ -156,7 +152,7 @@
 <script src="./js/flight-preparation.js?v=22"></script>
 <script src="./js/main-navigation.js?v=8"></script>
 <script src="./js/page-zoom-lock.js?v=2"></script>
-<script src="./js/flight-log-analyzer.js?v=1"></script>
+<script src="./js/flight-log-analyzer.js?v=2"></script>
 <script src="./js/yeti-csv-processing.js?v=1"></script>
 <script src="./js/yeti-parameter-mapping.js?v=1"></script>
 <script src="./js/yeti-graph-analysis.js?v=1"></script>
