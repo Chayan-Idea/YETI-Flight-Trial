@@ -36,6 +36,12 @@
   throw lastError||Error('PDF.js could not be loaded from the available CDNs.');
  }
  let pdfDocument=null,pdfZoom=1,pdfRenderGeneration=0,pdfViewer=null,pdfPagesHost=null,pdfStage=null,pdfBaseWidth=0,pdfBaseHeight=0,pdfPageLabel=null,pdfZoomLabel=null,currentPdfPage=1;
+ function applyZoom(value){
+  pdfZoom=Math.max(.65,Math.min(3,value));
+  if(pdfPagesHost)pdfPagesHost.style.transform='scale('+pdfZoom+')';
+  if(pdfStage){pdfStage.style.width=(pdfBaseWidth*pdfZoom)+'px';pdfStage.style.height=(pdfBaseHeight*pdfZoom)+'px';}
+  if(pdfZoomLabel)pdfZoomLabel.textContent=Math.round(pdfZoom*100)+'%';
+ }
  function makeReaderButton(label,action,aria){const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent=label;b.setAttribute('aria-label',aria||label);b.addEventListener('click',action);return b;}
  async function renderPdfPages(){
   if(!pdfDocument||!pdfPagesHost)return;
@@ -72,12 +78,6 @@
   function contentPoint(clientX,clientY){
    const rect=scroller.getBoundingClientRect(),style=getComputedStyle(scroller);
    return {x:clientX-rect.left-scroller.clientLeft-parseFloat(style.paddingLeft),y:clientY-rect.top-scroller.clientTop-parseFloat(style.paddingTop)};
-  }
-  function applyZoom(value){
-   pdfZoom=Math.max(.65,Math.min(3,value));
-   pdfPagesHost.style.transform='scale('+pdfZoom+')';
-   pdfStage.style.width=(pdfBaseWidth*pdfZoom)+'px';pdfStage.style.height=(pdfBaseHeight*pdfZoom)+'px';
-   zoomInfo.textContent=Math.round(pdfZoom*100)+'%';
   }
   function zoomAround(value,clientX,clientY){
    const rect=scroller.getBoundingClientRect(),point=contentPoint(Number.isFinite(clientX)?clientX:rect.left+rect.width/2,Number.isFinite(clientY)?clientY:rect.top+rect.height/2);

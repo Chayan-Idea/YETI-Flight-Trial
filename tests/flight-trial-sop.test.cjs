@@ -25,7 +25,7 @@ assert.match(html,/id="flightTrialSopPdfInput"/,'Admin must have a PDF reference
 assert.match(html,/id="flightTrialSopProceedBtn"/,'Proceed and Update action must exist');
 assert.match(html,/Proceed and Update in the Webpage/,'Proceed button label must match the approved wording');
 assert.doesNotMatch(html,/flightTrialSopSaveBtn|flightTrialSopCancelBtn|flightTrialSopDownloadBtn|flightTrialSopGithubUploadBtn/,'Old direct-edit, cancel and JSON-download controls must be removed');
-assert.match(html,/flight-trial-sop-editor\.js\?v=25/,'Current SOP script cache version must be loaded');
+assert.match(html,/flight-trial-sop-editor\.js\?v=26/,'Current SOP script cache version must be loaded');
 assert.match(html,/yeti-auth\.js\?v=2/,'Current authentication script cache version must be loaded');
 
 assert.match(editor,/doc\.schemaVersion===2&&doc\.pdfUrl&&doc\.revision/,'Shared reader must load a published PDF manifest');
@@ -53,6 +53,8 @@ assert.match(editor,/response\.ok/,'Published PDF response is checked before ren
 assert.match(editor,/Reader diagnostic/,'Reader failure exposes useful diagnostics');
 assert.match(editor,/Retry in-page reader/,'Reader provides a retry action');
 assert.match(editor,/pdfjs\.getDocument\(\{data:pdfBytes/,'Published PDF bytes are validated and rendered in-page');
+assert.match(editor,/function applyZoom\(value\)[\s\S]*?async function renderPdfPages/,'Zoom helper is in the shared reader scope before PDF rendering');
+assert.doesNotMatch(editor,/async function showPdf\(url\)[\s\S]*?function applyZoom\(value\)/,'Zoom helper is not trapped inside showPdf and inaccessible to page rendering');
 assert.match(editor,/yeti-sop-pdf-canvas/,'PDF pages are rendered to in-page canvases, not a browser PDF iframe');
 assert.match(editor,/pointerdown/,'SOP reader uses pointer-based touch and pen gesture tracking');
 assert.match(editor,/pointermove/,'SOP reader uses pointer-based pinch tracking');
@@ -85,7 +87,7 @@ assert.match(workflow,/state:'published'/,'Workflow exposes published status');
 assert.match(workflow,/state:'failed'/,'Workflow exposes failed status');
 assert.match(workflow,/contents: write/,'Workflow has the repository write permission needed for publication');
 
-assert.match(sw,/yeti-flight-trial-shell-v229/,'Service-worker shell cache is versioned for this release');
+assert.match(sw,/yeti-flight-trial-shell-v230/,'Service-worker shell cache is versioned for this release');
 assert.match(sw,/pdfjs-dist@4\.10\.38/,'Pinned PDF.js runtime is cached for repeat and offline reader loads');
 assert.match(sw,/unpkg\.com/,'Fallback PDF.js CDN is supported by the service worker');
 assert.match(sw,/SOP data is always network-first/,'SOP manifest and status use network-first fetching');
