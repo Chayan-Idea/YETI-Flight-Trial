@@ -5,6 +5,8 @@ const html = fs.readFileSync('index.html', 'utf8');
 const js = fs.readFileSync('js/yeti-auth.js', 'utf8');
 const css = fs.readFileSync('css/yeti-auth.css', 'utf8');
 const sw = fs.readFileSync('service-worker.js', 'utf8');
+const domainJs = fs.readFileSync('js/yeti-work-domain.js', 'utf8');
+const navigationJs = fs.readFileSync('js/main-navigation.js', 'utf8');
 
 assert.match(html, /id="yetiAuthOverlay"/, 'login overlay must be present');
 assert.match(html, /data-yeti-auth-role="admin"/, 'Admin login choice must be present');
@@ -36,3 +38,12 @@ assert.match(html, /option value="vv"/, 'V&V domain option must be present');
 assert.match(html, /option value="qc"/, 'QC domain option must be present');
 assert.match(html, /id="qcDomainWorkspace"/, 'QC must have its own separate workspace');
 assert.match(html, /yeti-work-domain\.js\?v=1/, 'domain routing script must be loaded');
+
+assert.match(domainJs, /form\.addEventListener\('submit'/, 'domain selection must be validated before existing authentication');
+assert.match(domainJs, /session\.domain=domain/, 'selected domain must persist in the existing tab session');
+assert.match(domainJs, /yeti:work-domain-changed/, 'domain selection must publish a workspace change event');
+assert.match(navigationJs, /activeWorkDomain!=='vv'/, 'V&V module navigation must be blocked outside the V&V domain');
+assert.match(navigationJs, /if\(isQc\)[\s\S]*?panel\.hidden=true/, 'QC domain must hide all V&V module panels');
+assert.match(navigationJs, /module-tabs/, 'V&V module navigation must be hidden in QC domain');
+assert.match(sw, /'\.\/js\/yeti-work-domain\.js'/, 'domain routing script must be cached in the offline shell');
+assert.match(sw, /yeti-flight-trial-shell-v233/, 'offline shell cache must be versioned for domain routing');
