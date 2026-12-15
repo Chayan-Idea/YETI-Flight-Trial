@@ -10,8 +10,8 @@ assert.match(html, /id="yetiAuthOverlay"/, 'login overlay must be present');
 assert.match(html, /data-yeti-auth-role="admin"/, 'Admin login choice must be present');
 assert.match(html, /data-yeti-auth-role="user"/, 'User login choice must be present');
 assert.match(html, /id="yetiLogoutBtn"/, 'logout control must be present');
-assert.match(html, /yeti-auth\.css\?v=1/, 'auth stylesheet must be versioned and loaded');
-assert.match(html, /yeti-auth\.js\?v=2/, 'auth script must be versioned and loaded');
+assert.match(html, /yeti-auth\.css\?v=2/, 'auth stylesheet must be versioned and loaded');
+assert.match(html, /yeti-auth\.js\?v=3/, 'auth script must be versioned and loaded');
 assert.match(js, /adminIds:\s*\['1297',\s*'1636'\]/, 'both Admin IDs must be configured');
 assert.match(js, /adminPassword:\s*'12971636'/, 'shared Admin password must be configured');
 assert.match(js, /userId:\s*'idea_YETI'/, 'User ID must be configured');
@@ -30,3 +30,9 @@ assert.match(css, /#yetiAuthOverlay\s*\{[\s\S]*position:\s*fixed/, 'fixed login 
 assert.match(sw, /'\.\/js\/yeti-auth\.js'/, 'auth script must be in offline shell');
 assert.match(sw, /'\.\/css\/yeti-auth\.css'/, 'auth stylesheet must be in offline shell');
 console.log('YETI authentication access-gate checks passed.');
+
+assert.match(html, /id="yetiAuthDomain"/, 'Work Application Domain selector must be present');
+assert.match(html, /option value="vv"/, 'V&V domain option must be present');
+assert.match(html, /option value="qc"/, 'QC domain option must be present');
+assert.match(html, /id="qcDomainWorkspace"/, 'QC must have its own separate workspace');
+assert.match(html, /yeti-work-domain\.js\?v=1/, 'domain routing script must be loaded');
