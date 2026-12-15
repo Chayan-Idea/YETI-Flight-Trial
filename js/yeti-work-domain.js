@@ -2,6 +2,7 @@
 (() => {
  'use strict';
  const SESSION_KEY='yetiTabAuthSessionV1';
+ const DOMAIN_KEY='yetiWorkApplicationDomainV1';
  const domainSelect=document.getElementById('yetiAuthDomain');
  const form=document.getElementById('yetiAuthForm');
  const hint=document.getElementById('yetiAuthDomainHint');
@@ -34,15 +35,12 @@
   }
  },true);
  document.addEventListener('yeti:auth-role-changed',event=>{
-  if(!event.detail?.role){publishDomain('vv');return;}
+  if(!event.detail?.role){try{sessionStorage.removeItem(DOMAIN_KEY)}catch(_error){}publishDomain('vv');return;}
   const domain=pendingDomain||domainSelect.value||'vv';
   try{
    const session=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
-   if(session&&session.role===event.detail.role){
-    session.domain=domain;
-    sessionStorage.setItem(SESSION_KEY,JSON.stringify(session));
-   }
-  }catch(error){console.warn('YETI domain session could not be saved:',error);}
+   if(session&&session.role===event.detail.role)sessionStorage.setItem(DOMAIN_KEY,domain);
+  }catch(error){console.warn('YETI domain selection could not be saved:',error);}
   publishDomain(domain);
   updateHint();
  });
@@ -50,7 +48,8 @@
  try{
   const session=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
   if(session&&['admin','user'].includes(session.role)){
-   const domain=session.domain==='qc'?'qc':'vv';
+   let domain='vv';
+   try{domain=sessionStorage.getItem(DOMAIN_KEY)==='qc'?'qc':'vv'}catch(_error){}
    domainSelect.value=domain;
    publishDomain(domain);
   }else publishDomain('vv');
