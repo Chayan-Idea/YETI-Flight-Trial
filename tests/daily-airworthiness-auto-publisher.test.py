@@ -59,7 +59,7 @@ def test_changed_checkpoint_fails_closed():
         data=json.loads(candidate.read_text());data["checkpointCandidates"][0]["id"]="99.1";candidate.write_text(json.dumps(data))
         before=mod.MANIFEST.read_text()
         try: mod.publish(pdf,candidate)
-        except ValueError as error: assert "IDs/order" in str(error)
+        except ValueError as error: assert "identity set" in str(error)
         else: raise AssertionError("Changed checkpoint sequence must be rejected.")
         assert mod.MANIFEST.read_text()==before
         assert not mod.STATUS.exists()
