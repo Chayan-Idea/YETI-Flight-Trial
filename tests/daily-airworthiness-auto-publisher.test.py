@@ -49,6 +49,19 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert "old/package" not in mod.MANIFEST.read_text()
         assert mod.SW.read_text().startswith("const CACHE='yeti-flight-trial-shell-v241'")
 
+def test_same_pdf_retry_is_idempotent():
+    with tempfile.TemporaryDirectory() as folder:
+        temp=Path(folder);pdf,candidate,count=fixture(temp,64)
+        mod.publish(pdf,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        package_path=temp/status["packageUrl"].removeprefix("./")
+        first_package=package_path.read_bytes()
+        mod.publish(pdf,candidate)
+        second=json.loads(mod.STATUS.read_text())
+        assert second["state"]=="published" and second["checkpointCount"]==64
+        assert package_path.read_bytes()==first_package
+        assert mod.SW.read_text().startswith("const CACHE='yeti-flight-trial-shell-v242'")
+
 def test_checkpoint_count_is_not_fixed():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,count=fixture(temp,37)
@@ -77,6 +90,7 @@ def test_source_checksum_mismatch_fails():
 
 if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
+    test_same_pdf_retry_is_idempotent()
     test_checkpoint_count_is_not_fixed()
     test_duplicate_ids_fail_without_changing_active_pointer()
     test_source_checksum_mismatch_fails()
