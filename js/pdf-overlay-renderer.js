@@ -1,7 +1,7 @@
 /* Original-PDF renderer with shared live overlays for preview and export. */
 (function(root){
  'use strict';
- let pdfJsPromise=null,pdfLibPromise=null,previewRevision=0,previewZoom=1,pdfJsWorkerUrl='';
+ let pdfJsPromise=null,pdfJsLibrary=null,pdfLibPromise=null,previewRevision=0,previewZoom=1,pdfJsWorkerUrl='';
   const MIN_PREVIEW_ZOOM=.75,MAX_PREVIEW_ZOOM=3;
   function clampZoom(value){return Math.min(MAX_PREVIEW_ZOOM,Math.max(MIN_PREVIEW_ZOOM,Number(value)||1))}
   function applyPreviewZoom(container){
@@ -71,19 +71,55 @@
   });
   if(!test())throw pdfRuntimeError('PDF_RUNTIME_API_MISSING',label+' is unavailable after loading '+path+'.');
  }
- async function libraries(){
-  if(root.pdfjsLib&&root.pdfjsLib.version!=='3.11.174')throw pdfRuntimeError('PDFJS_VERSION_MISMATCH','Expected PDF.js 3.11.174 but found '+(root.pdfjsLib.version||'an unknown version')+'. Clear the stale browser runtime before retrying.');
-  if(!pdfJsPromise)pdfJsPromise=loadLocalScript('./vendor/pdf-runtime/pdf.min.js',()=>!!root.pdfjsLib&&root.pdfjsLib.version==='3.11.174','PDF.js 3.11.174').then(()=>{
+ async function loadIsolatedPdfJs(){
+  const existingDescriptor=Object.getOwnPropertyDescriptor(root,'pdfjsLib');
+  const existingLibrary=root.pdfjsLib;
+  if(existingLibrary&&existingLibrary.version==='3.11.174'){
    const workerUrl=new URL('./vendor/pdf-runtime/pdf.worker.min.js',document.baseURI);
    if(workerUrl.origin!==root.location.origin)throw pdfRuntimeError('PDFJS_WORKER_ORIGIN_MISMATCH','PDF.js worker must be served from the YETI application origin.');
-   root.pdfjsLib.GlobalWorkerOptions.workerSrc=workerUrl.href;
-   root.pdfjsLib.GlobalWorkerOptions.workerPort=null;
+   existingLibrary.GlobalWorkerOptions.workerSrc=workerUrl.href;
+   existingLibrary.GlobalWorkerOptions.workerPort=null;
    pdfJsWorkerUrl=workerUrl.href;
-   return root.pdfjsLib;
-  }).catch(error=>{pdfJsPromise=null;throw error});
+   pdfJsLibrary=existingLibrary;
+   return existingLibrary;
+  }
+  const url=new URL('./vendor/pdf-runtime/pdf.min.js',document.baseURI);
+  if(url.origin!==root.location.origin)throw pdfRuntimeError('PDFJS_LIBRARY_ORIGIN_MISMATCH','PDF.js library must be served from the YETI application origin.');
+  let timer=null,script=null,isolatedLibrary=null,loadError=null;
+  try{
+   try{delete root.pdfjsLib}catch(_deleteError){}
+   root.pdfjsLib=undefined;
+   await new Promise((resolve,reject)=>{
+    let settled=false;
+    const finish=(error)=>{if(settled)return;settled=true;if(timer!==null)clearTimeout(timer);if(error)reject(error);else resolve()};
+    timer=setTimeout(()=>finish(pdfRuntimeError('PDF_RUNTIME_ASSET_TIMEOUT','PDF.js 3.11.174 did not load from the same-origin local asset.')),15000);
+    script=document.createElement('script');
+    script.src=url.href;script.async=true;script.dataset.yetiPdfRuntime='daily-airworthiness-pdfjs-3.11.174';
+    script.onload=()=>finish();
+    script.onerror=()=>finish(pdfRuntimeError('PDF_RUNTIME_ASSET_LOAD_FAILED','Could not load PDF.js 3.11.174 from '+url.pathname+'.'));
+    document.head.appendChild(script);
+   });
+   isolatedLibrary=root.pdfjsLib;
+   if(!isolatedLibrary||isolatedLibrary.version!=='3.11.174')throw pdfRuntimeError('PDFJS_VERSION_MISMATCH','The locally loaded Daily Airworthiness PDF.js runtime must be 3.11.174; received '+(isolatedLibrary?.version||'no registered version')+'.');
+  }catch(error){loadError=error}
+  finally{
+   if(existingDescriptor)Object.defineProperty(root,'pdfjsLib',existingDescriptor);
+   else{try{delete root.pdfjsLib}catch(_restoreError){root.pdfjsLib=existingLibrary}}
+  }
+  if(loadError){script?.remove();throw loadError}
+  const workerUrl=new URL('./vendor/pdf-runtime/pdf.worker.min.js',document.baseURI);
+  if(workerUrl.origin!==root.location.origin)throw pdfRuntimeError('PDFJS_WORKER_ORIGIN_MISMATCH','PDF.js worker must be served from the YETI application origin.');
+  isolatedLibrary.GlobalWorkerOptions.workerSrc=workerUrl.href;
+  isolatedLibrary.GlobalWorkerOptions.workerPort=null;
+  pdfJsWorkerUrl=workerUrl.href;
+  pdfJsLibrary=isolatedLibrary;
+  return isolatedLibrary;
+ }
+ async function libraries(){
+  if(!pdfJsPromise)pdfJsPromise=loadIsolatedPdfJs().catch(error=>{pdfJsPromise=null;throw error});
   if(!pdfLibPromise)pdfLibPromise=loadLocalScript('./vendor/pdf-runtime/pdf-lib.min.js',()=>!!root.PDFLib&&!!root.PDFLib.PDFDocument,'pdf-lib 1.17.1').then(()=>root.PDFLib).catch(error=>{pdfLibPromise=null;throw error});
   try{return await Promise.all([pdfJsPromise,pdfLibPromise])}
-  catch(error){throw pdfRuntimeError(error.code||'PDF_RUNTIME_LOAD_FAILED','The locally hosted PDF runtime could not be initialized. '+error.message,error)}
+  catch(error){throw pdfRuntimeError(error.code||'PDF_RUNTIME_LOAD_FAILED','The locally hosted Daily Airworthiness PDF runtime could not be initialized. '+error.message,error)}
  }
  async function openPdfDocument(pdfjs,pdfBytes){
   if(!(pdfBytes instanceof ArrayBuffer)&&!ArrayBuffer.isView(pdfBytes))throw pdfRuntimeError('PDF_SOURCE_BYTES_INVALID','The approved PDF source did not provide readable binary data.');
@@ -288,5 +324,5 @@
   }
   return await doc.save();
  }
- root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,setPreviewZoom,getPreviewZoom,diagnostics:()=>({pdfjsVersion:root.pdfjsLib?.version||null,pdfLibAvailable:!!root.PDFLib,workerUrl:pdfJsWorkerUrl,workerOrigin:pdfJsWorkerUrl?new URL(pdfJsWorkerUrl).origin:null})});
+ root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,setPreviewZoom,getPreviewZoom,diagnostics:()=>({pdfjsVersion:pdfJsLibrary?.version||null,pdfLibAvailable:!!root.PDFLib,workerUrl:pdfJsWorkerUrl,workerOrigin:pdfJsWorkerUrl?new URL(pdfJsWorkerUrl).origin:null})});
 })(window);
