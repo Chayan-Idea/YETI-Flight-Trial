@@ -42,6 +42,9 @@ on:
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
       - 'tests/pdf-template-browser.e2e.cjs'
       - '.github/workflows/daily-airworthiness-pdf-intake.yml'
+      - '.github/workflows/publish-daily-airworthiness-pdf.yml'
+      - 'scripts/publish-approved-pdf.py'
+      - 'template-inbox/daily-airworthiness-review-package.json'
   push:
     branches: [main]
     paths:
