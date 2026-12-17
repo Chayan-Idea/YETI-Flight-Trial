@@ -195,6 +195,7 @@ jobs:
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --location "$SITE_URL" -o /tmp/yeti-live-index.html 2>/dev/null \
               && grep -q 'flight-trial-sop-editor.js?v=26' /tmp/yeti-live-index.html \
+              && grep -q 'daily-airworthiness-pdf-admin.js?v=4' /tmp/yeti-live-index.html \
               && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
               && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
               && grep -q 'flight-trial-sop-reader.css?v=4' /tmp/yeti-live-index.html; then
@@ -212,6 +213,8 @@ jobs:
           grep -q 'disableWorker:true' /tmp/yeti-pdf-renderer.js
           grep -Eq '^[[:space:]]*const pdf=await pdfjs\.getDocument\(' /tmp/yeti-pdf-renderer.js
           grep -q '"status": "approved"' /tmp/yeti-daily-pdf-package.json
+          curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-pdf-admin.js?v=4" -o /tmp/yeti-daily-pdf-admin.js
+          grep -q "yetiDailyPdfPending" /tmp/yeti-daily-pdf-admin.js
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-trial-sop-editor.js?v=26" -o /tmp/yeti-sop-editor.js
           curl --fail --silent --show-error --location "${SITE_URL}css/flight-trial-sop-reader.css?v=4" -o /tmp/yeti-sop-reader.css
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
