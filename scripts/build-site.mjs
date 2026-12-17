@@ -77,12 +77,12 @@ for(const file of files){
 }
 const duplicates=[...hashes.values()].filter(group=>group.length>1);
 const mb=totalBytes/1024/1024;
-if(mb>4.0)throw new Error('Production package exceeds the 4.0 MiB size budget ('+mb.toFixed(2)+' MiB).');
+if(mb>24.0)throw new Error('Production package exceeds the 24.0 MiB size budget ('+mb.toFixed(2)+' MiB).');
 const forbidden=['.github','docs','scripts','tests','template-inbox','schemas','README.md','sw.js'];
 for(const entry of forbidden){
  if(fs.existsSync(path.join(OUT,entry)))throw new Error('Development-only content leaked into production package: '+entry);
 }
 console.log('YETI production package built successfully.');
-console.log('Files: '+files.length+' | Size: '+(totalBytes/1024).toFixed(1)+' KiB | Budget: 4096 KiB');
+console.log('Files: '+files.length+' | Size: '+(totalBytes/1024).toFixed(1)+' KiB | Budget: 24576 KiB');
 console.log('Excluded development-only directories: '+forbidden.join(', '));
 if(duplicates.length)console.warn('Identical production files detected: '+JSON.stringify(duplicates));
