@@ -116,44 +116,55 @@ def publish(pdf_path: Path, candidate_path: Path):
     # remain available in the web checklist; no guessed overlay coordinates.
     version="v-"+digest[:12]
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
-    if version_dir.exists():
-        raise ValueError("Immutable version already exists.")
-    version_dir.mkdir(parents=True)
-    filename="Daily-Airworthiness-Checklist.pdf"
-    (version_dir/filename).write_bytes(raw)
-    sections_count=len(sections)
-    package={
-      "packageVersion":1,
-      "activation":{"status":"approved","approvedAt":datetime.now(timezone.utc).isoformat(),
-        "approvedBy":"Automated PDF-native publication",
-        "approvalReference":"GitHub Actions: source PDF checksum, extraction completeness, unique checkpoint identity and geometry validation",
-        "approvalNote":"Checklist content, checkpoint count, IDs, sections, page count and row geometry were generated from this uploaded PDF only."},
-      "document":{"templateId":TEMPLATE_ID,"version":version,"pageCount":len(pages),
-        "pageWidth":page_width,"pageHeight":page_height,"orientation":"landscape" if page_width>=page_height else "portrait",
-        "title":Path(candidate.get("sourceFile","Daily Airworthiness Checklist")).stem},
-      "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
-      "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
-        "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
-        "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,
-        "signatureMode":"append-signature-page"},
-      "sections":sections,
-      "extraction":{"checkpointCount":len(ids),"sectionCount":sections_count,
-        "pageCount":len(pages),"source":"uploaded-pdf","previousTemplateDependency":False}
-    }
     package_path=version_dir/"template-package.json"
-    package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    filename="Daily-Airworthiness-Checklist.pdf"
+    created_version=False
+    if version_dir.exists():
+        if not package_path.exists():
+            raise ValueError("An incomplete immutable version directory already exists.")
+        package=json.loads(package_path.read_text(encoding="utf-8"))
+        existing_pdf=ROOT/package.get("sourcePdf",{}).get("path","")
+        if package.get("activation",{}).get("status")!="approved" or package.get("sourcePdf",{}).get("sha256","").lower()!=digest or not existing_pdf.is_file() or hashlib.sha256(existing_pdf.read_bytes()).hexdigest()!=digest:
+            raise ValueError("Existing immutable version does not match the uploaded PDF checksum.")
+        sections_count=int(package.get("extraction",{}).get("sectionCount",len(package.get("sections",[]))))
+    else:
+        version_dir.mkdir(parents=True)
+        created_version=True
+        (version_dir/filename).write_bytes(raw)
+        sections_count=len(sections)
+        package={
+          "packageVersion":1,
+          "activation":{"status":"approved","approvedAt":datetime.now(timezone.utc).isoformat(),
+            "approvedBy":"Automated PDF-native publication",
+            "approvalReference":"GitHub Actions: source PDF checksum, extraction completeness, unique checkpoint identity and geometry validation",
+            "approvalNote":"Checklist content, checkpoint count, IDs, sections, page count and row geometry were generated from this uploaded PDF only."},
+          "document":{"templateId":TEMPLATE_ID,"version":version,"pageCount":len(pages),
+            "pageWidth":page_width,"pageHeight":page_height,"orientation":"landscape" if page_width>=page_height else "portrait",
+            "title":Path(candidate.get("sourceFile","Daily Airworthiness Checklist")).stem},
+          "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
+          "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
+            "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
+            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,
+            "signatureMode":"append-signature-page"},
+          "sections":sections,
+          "extraction":{"checkpointCount":len(ids),"sectionCount":sections_count,
+            "pageCount":len(pages),"source":"uploaded-pdf","previousTemplateDependency":False}
+        }
+        package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\\n",encoding="utf-8")
     manifest=MANIFEST.read_text(encoding="utf-8")
-    manifest,new_count=re.subn(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*"[^"]+";', f'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/{TEMPLATE_ID}/{version}/template-package.json";', manifest, count=1)
-    if new_count!=1:
-        shutil.rmtree(version_dir)
-        raise ValueError("Could not safely update the active package pointer.")
+    package_pointer=f'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/{TEMPLATE_ID}/{version}/template-package.json";'
+    if package_pointer not in manifest:
+        manifest,new_count=re.subn(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*"[^"]+";',package_pointer,manifest,count=1)
+        if new_count!=1:
+            if created_version: shutil.rmtree(version_dir)
+            raise ValueError("Could not safely update the active package pointer.")
+        MANIFEST.write_text(manifest,encoding="utf-8")
     sw=SW.read_text(encoding="utf-8")
-    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\d+)';",sw)
+    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\\d+)';",sw)
     if not match:
-        shutil.rmtree(version_dir)
+        if created_version: shutil.rmtree(version_dir)
         raise ValueError("Could not locate service-worker cache version.")
     new_sw=sw[:match.start()]+f"const CACHE='yeti-flight-trial-shell-v{int(match.group(1))+1}';"+sw[match.end():]
-    MANIFEST.write_text(manifest,encoding="utf-8")
     SW.write_text(new_sw,encoding="utf-8")
     status={"state":"published","sourceSha256":digest,"templateId":TEMPLATE_ID,"version":version,
       "packageUrl":f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json",
