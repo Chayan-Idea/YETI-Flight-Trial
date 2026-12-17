@@ -33,6 +33,38 @@
   if(!response.ok)throw Error('HTTP '+response.status);
   return response.json();
  }
+ async function verifyPublished(s){
+  if(s.state!=='published'||s.sourceSha256!==pendingSha) return false;
+  const manifestResponse=await fetch('./js/daily-airworthiness-pdf-manifest.js?v='+Date.now(),{cache:'no-store'});
+  if(!manifestResponse.ok)throw Error('Could not verify the active PDF manifest.');
+  const manifestText=await manifestResponse.text();
+  const match=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["']([^"']+)["']/);
+  if(!match)throw Error('The active PDF package pointer is missing.');
+  const packageResponse=await fetch(new URL(match[1],location.href).href+'?v='+Date.now(),{cache:'no-store'});
+  if(!packageResponse.ok)throw Error('The newly published checklist package is not available yet.');
+  const pkg=await packageResponse.json();
+  if(pkg.activation?.status!=='approved'||String(pkg.sourcePdf?.sha256||'').toLowerCase()!==pendingSha.toLowerCase())throw Error('The active approved package does not match the uploaded PDF checksum.');
+  const pdfResponse=await fetch(new URL(pkg.sourcePdf.path,location.href).href+'?v='+Date.now(),{cache:'no-store'});
+  if(!pdfResponse.ok)throw Error('The newly published source PDF is not available yet.');
+  const bytes=await pdfResponse.arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  if(actual.toLowerCase()!==pendingSha.toLowerCase())throw Error('Published PDF checksum verification failed.');
+  return true;
+ }
+ function showPublishedSuccess(){
+  try{sessionStorage.setItem('yetiDailyPdfPublishedSuccess',pendingSha);}catch(_){}
+  pending=false;clearTimeout(timer);proceed.disabled=false;
+  say('SUCCESS: New Daily Airworthiness PDF and approved checkpoint mappings are published and verified. Refreshing the checklist now.','success');
+  setTimeout(()=>location.reload(),1200);
+ }
+ function restorePublishedSuccess(){
+  try{
+   const sha=sessionStorage.getItem('yetiDailyPdfPublishedSuccess');
+   if(sha){sessionStorage.removeItem('yetiDailyPdfPublishedSuccess');say('SUCCESS: Daily Airworthiness PDF preview and checklist checkpoints have been updated to the newly approved version ('+sha.slice(0,12)+').','success');}
+  }catch(_){}
+ }
+ restorePublishedSuccess();
  async function poll(){
   if(!pending||busy||document.visibilityState==='hidden')return;
   if(Date.now()-startedAt>30*60*1000){pending=false;proceed.disabled=false;say('No candidate result was detected within 30 minutes. The approved checklist remains active. Check GitHub Actions and retry.','error');return;}
@@ -41,6 +73,10 @@
    const s=await readStatus();
    if(s.sourceSha256&&s.sourceSha256!==pendingSha){say('A different PDF submission is currently being processed. Your approved checklist remains active.');return;}
    if(s.state==='validating'||s.state==='analysing'){say('GitHub Actions: '+(s.message||'Validating and analysing the PDF.')+' Next status check in 5 seconds.');return;}
+   if(s.state==='published'&&s.sourceSha256===pendingSha){
+    const verified=await verifyPublished(s);
+    if(verified){showPublishedSuccess();return;}
+   }
    if(s.state==='review_required'&&s.sourceSha256===pendingSha){
     pending=false;clearTimeout(timer);actions.hidden=true;
     say('Candidate extraction completed. Human review is required; the active approved PDF has not changed. Open the GitHub Actions run and download the review artifact before preparing the approved review package.','success');

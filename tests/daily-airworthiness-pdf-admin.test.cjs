@@ -5,9 +5,14 @@ const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake
 assert(html.includes('id="dailyAirworthinessPdfAdmin"'));
 assert(html.includes('id="dailyAirworthinessPdfInput"'));
 assert(html.includes('id="dailyPdfProceedBtn"'));
-assert(html.includes('daily-airworthiness-pdf-admin.js?v=2'));
+assert(html.includes('daily-airworthiness-pdf-admin.js?v=3'));
 assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
 assert(js.includes("setTimeout(poll,5000)"));
+assert(js.includes("s.state==='published'&&s.sourceSha256===pendingSha"),'Only a published status matching the uploaded PDF may trigger refresh');
+assert(js.includes('verifyPublished(s)'),'Publication must be verified against the active package before refresh');
+assert(js.includes("pkg.activation?.status!=='approved'"),'Candidate packages must never trigger automatic refresh');
+assert(js.includes("actual.toLowerCase()!==pendingSha.toLowerCase()"),'Published PDF bytes must pass SHA-256 verification before refresh');
+assert(js.includes('yetiDailyPdfPublishedSuccess'),'Admin must see a success message after the refreshed page loads');
 assert(js.includes("packageType:'yeti-daily-airworthiness-pdf-intake'"));
 assert(js.includes("daily-airworthiness-upload.json"));
 assert(workflow.includes("state':'review_required") || workflow.includes("'review_required'"));
@@ -19,3 +24,12 @@ assert(js.includes("document.addEventListener('yeti:auth-role-changed',syncAdmin
 assert(js.includes('syncAdminVisibility();'),'Admin panel must detect an already-restored Admin session');
 assert(js.includes('panel.hidden=!allowed'),'Admin panel must be hidden for User and logged-out sessions');
 assert(js.includes('if(!allowed)showMode(false)'),'Leaving Admin mode must close the edit controls');
+
+const publishWorkflow=fs.readFileSync('.github/workflows/publish-daily-airworthiness-pdf.yml','utf8');
+assert(publishWorkflow.includes("'template-inbox/daily-airworthiness-review-package.json'"),'Reviewed package commit must trigger approved publication');
+assert(publishWorkflow.includes('scripts/publish-approved-pdf.py'),'Publication must use the existing strict human-review release gate');
+assert(publishWorkflow.includes("'reviewedAllPages','reviewedWording','reviewedGrouping','reviewedCoordinates'"),'All human review attestations must be checked before publish');
+assert(publishWorkflow.includes("'state':'published'"),'Workflow must publish a status consumed by the admin auto-refresh');
+assert(publishWorkflow.includes("pkg.get('activation',{}).get('status')!='approved'"),'Only an approved package may report publication success');
+assert(publishWorkflow.includes('hashlib.sha256(source).hexdigest()'),'Published source PDF must be checksum-verified before success status');
+console.log('Daily Airworthiness approved publication and auto-refresh checks passed.');
