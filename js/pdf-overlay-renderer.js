@@ -67,24 +67,28 @@
   }
   throw new Error(label+' could not be loaded from the primary or fallback CDN. '+failures.join(' | '));
  }
- async function libraries(){
+ async function loadPdfJs(){
   const pdfJsUrls=[
    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
    'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
-  ];
-  const pdfLibUrls=[
-   'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-   'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
   ];
   if(!pdfJsPromise)pdfJsPromise=loadScript(pdfJsUrls,()=>!!root.pdfjsLib,'PDF.js').then(url=>{
    pdfJsWorkerUrl=url.includes('jsdelivr.net')?'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js':url.includes('unpkg.com')?'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
    root.pdfjsLib.GlobalWorkerOptions.workerSrc=pdfJsWorkerUrl;
    return root.pdfjsLib;
   }).catch(error=>{pdfJsPromise=null;throw error});
-  if(!pdfLibPromise)pdfLibPromise=loadScript(pdfLibUrls,()=>!!root.PDFLib,'pdf-lib').then(()=>root.PDFLib).catch(error=>{pdfLibPromise=null;throw error});
-  return Promise.all([pdfJsPromise,pdfLibPromise]);
+  return pdfJsPromise;
  }
+ async function loadPdfLib(){
+  const pdfLibUrls=[
+   'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+   'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+  ];
+  if(!pdfLibPromise)pdfLibPromise=loadScript(pdfLibUrls,()=>!!root.PDFLib,'pdf-lib').then(()=>root.PDFLib).catch(error=>{pdfLibPromise=null;throw error});
+  return pdfLibPromise;
+ }
+ async function libraries(){return Promise.all([loadPdfJs(),loadPdfLib()])}
  function dataBytes(data){const raw=String(data||'').split(',')[1];if(!raw)throw new Error('Invalid image data.');const binary=atob(raw),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes}
  function mimeOf(data){return /^data:image\/jpe?g/i.test(data)?'jpg':/^data:image\/png/i.test(data)?'png':null}
  function safePhotos(photos){return (Array.isArray(photos)?photos:[]).filter(p=>p&&typeof p.data==='string'&&mimeOf(p.data)&&((p.category||'daily')==='daily'))}
@@ -174,7 +178,7 @@
   return previewRevision;
  }
  async function renderPreview(container,candidate,manifest,signature,photos,answers={},trialInfo={}){
-  const revision=++previewRevision;bindTouchZoom(container);const [pdfjs]=await libraries();if(revision!==previewRevision)return;const stage=document.createElement('div');stage.className='yeti-pdf-preview-stage';
+  const revision=++previewRevision;bindTouchZoom(container);const pdfjs=await loadPdfJs();if(revision!==previewRevision)return;const stage=document.createElement('div');stage.className='yeti-pdf-preview-stage';
   // This two-page operational checklist is intentionally rendered on the main thread. The hosted app is used in restricted/offline environments where the PDF.js worker CDN can be blocked; relying on that worker caused a blank preview even when the PDF.js library itself loaded.
   const pdf=await pdfjs.getDocument({data:candidate.pdfBytes.slice(0),disableWorker:true,isEvalSupported:false}).promise;
   if(revision!==previewRevision)return;
@@ -219,7 +223,7 @@
   if(revision===previewRevision){container.replaceChildren(stage);applyPreviewZoom(container)}
  }
  async function exportPdf(candidate,manifest,signature,photos,answers={},trialInfo={}){
-  const [,PDFLib]=await libraries(),doc=await PDFLib.PDFDocument.load(candidate.pdfBytes.slice(0)),pages=doc.getPages();
+  const PDFLib=await loadPdfLib(),doc=await PDFLib.PDFDocument.load(candidate.pdfBytes.slice(0)),pages=doc.getPages();
   const bold=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),regular=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
   drawLiveExport(doc,manifest,answers,trialInfo,PDFLib,bold,regular);
   if(signature){
