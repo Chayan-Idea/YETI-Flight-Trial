@@ -100,10 +100,10 @@ def publish(pdf_path: Path, candidate_path: Path):
         by_page.setdefault(page,[]).append((center,str(item["id"]),y1-y0))
     for page,items in by_page.items():
         items.sort()
-        for index,(center,ident) in enumerate(items):
+        for index,(center,ident,bbox_height) in enumerate(items):
             next_center=items[index+1][0] if index+1<len(items) else None
             gap=(next_center-center) if next_center is not None else None
-            row_heights[ident]=min(max(gap, y1-y0),40) if gap and gap>0 else max(6,min(18,(y1-y0)*2))
+            row_heights[ident]=min(max(gap,bbox_height),40) if gap and gap>0 else max(6,min(18,bbox_height*2))
     columns=_infer_columns(candidate,page_width)
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
@@ -137,13 +137,13 @@ def publish(pdf_path: Path, candidate_path: Path):
     package_path=version_dir/"template-package.json"
     package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     manifest=MANIFEST.read_text(encoding="utf-8")
-    manifest,new_count=re.subn(r'(YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*["\\'])[^"\\']+(["\\'];)',
+    manifest,new_count=re.subn(r'(YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["\\'])[^"\\']+(["\\'];)',
        lambda m:m.group(1)+f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json"+m.group(2),manifest,count=1)
     if new_count!=1:
         shutil.rmtree(version_dir)
         raise ValueError("Could not safely update the active package pointer.")
     sw=SW.read_text(encoding="utf-8")
-    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\\d+)';",sw)
+    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\d+)';",sw)
     if not match:
         shutil.rmtree(version_dir)
         raise ValueError("Could not locate service-worker cache version.")
