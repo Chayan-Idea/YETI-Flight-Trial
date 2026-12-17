@@ -220,7 +220,7 @@ jobs:
     name: 'Stage 3 — Deploy & Live Verification'
     needs: stage-2
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
