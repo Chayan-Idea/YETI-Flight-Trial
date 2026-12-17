@@ -289,7 +289,8 @@ jobs:
           grep -q './vendor/pdf-runtime/pdf-lib.min.js' /tmp/yeti-pdf-renderer.js
           grep -q 'PDF_DOCUMENT_LOAD_FAILED' /tmp/yeti-pdf-renderer.js
           ! grep -Eq 'cdnjs\\.cloudflare|cdn\\.jsdelivr|unpkg\\.com' /tmp/yeti-pdf-renderer.js
-          grep -Eq '^[[:space:]]*const pdf=await pdfjs\.getDocument\(' /tmp/yeti-pdf-renderer.js
+          grep -q 'function openPdfDocument' /tmp/yeti-pdf-renderer.js
+          grep -q 'task=pdfjs.getDocument' /tmp/yeti-pdf-renderer.js
           grep -q '"status": "approved"' /tmp/yeti-daily-pdf-package.json
           curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-pdf-admin.js?v=5" -o /tmp/yeti-daily-pdf-admin.js
           grep -q "yetiDailyPdfPending" /tmp/yeti-daily-pdf-admin.js
