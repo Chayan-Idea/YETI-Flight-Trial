@@ -172,7 +172,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
     # remain available in the web checklist; no guessed overlay coordinates.
-    version="v-"+digest[:12]
+    version="v-"+digest[:12]+"-g2"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
