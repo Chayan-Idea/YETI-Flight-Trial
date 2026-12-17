@@ -1,6 +1,8 @@
 {
-  "state": "validating",
+  "state": "extracting",
   "sourceSha256": "85a99dde812caf7367d56aeef59e4caea26927b7da3c898777f7b27bda759c17",
-  "message": "Upload received. Validating the PDF and its checksum.",
-  "updatedAt": "2026-12-17T12:58:44.652006+00:00"
+  "checkpointCandidates": 61,
+  "pageCount": 2,
+  "message": "PDF text and checkpoint identifiers extracted. Checking wording, order and page geometry.",
+  "updatedAt": "2026-12-17T12:58:46.399246+00:00"
 }
