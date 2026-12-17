@@ -14,3 +14,8 @@ assert(workflow.includes("state':'review_required") || workflow.includes("'revie
 assert(workflow.includes('build-pdf-review-package.py'));
 assert(workflow.includes('No active template was changed.'));
 console.log('Daily Airworthiness PDF admin intake integration checks passed.');
+
+assert(js.includes("document.addEventListener('yeti:auth-role-changed',syncAdminVisibility)"),'Admin panel must react to login/logout role changes');
+assert(js.includes('syncAdminVisibility();'),'Admin panel must detect an already-restored Admin session');
+assert(js.includes('panel.hidden=!allowed'),'Admin panel must be hidden for User and logged-out sessions');
+assert(js.includes('if(!allowed)showMode(false)'),'Leaving Admin mode must close the edit controls');
