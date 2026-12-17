@@ -14,6 +14,6 @@ assert(renderer.includes('if(b&&placement&&value)'),'Trial metadata must be draw
 assert(renderer.includes('for(const page of pages)'),'Export must repeat trial metadata on every PDF page');
 assert(renderer.includes('pdfJsWorkerUrl'),'PDF.js worker must follow the selected library CDN');
 assert(renderer.includes('pdfJsPromise=null')&&renderer.includes('pdfLibPromise=null'),'Failed CDN loads must be retryable');
-assert(html.includes('pdf-overlay-renderer.js?v=31'),'Renderer cache version must be refreshed');
+assert(html.includes('pdf-overlay-renderer.js?v=32'),'Renderer cache version must be refreshed');
 assert(html.includes('pdf-template-bootstrap.js?v=3'),'Approved template bootstrap must remain present');
 console.log('Daily Airworthiness PDF renderer fallback checks passed.');
