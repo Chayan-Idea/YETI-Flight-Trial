@@ -153,18 +153,19 @@ def publish(pdf_path: Path, candidate_path: Path):
         package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     manifest=MANIFEST.read_text(encoding="utf-8")
     package_pointer=f'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/{TEMPLATE_ID}/{version}/template-package.json";'
-    if package_pointer not in manifest:
+    manifest_changed=package_pointer not in manifest
+    if manifest_changed:
         manifest,new_count=re.subn(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*"[^"]+";',package_pointer,manifest,count=1)
         if new_count!=1:
             if created_version: shutil.rmtree(version_dir)
             raise ValueError("Could not safely update the active package pointer.")
-        MANIFEST.write_text(manifest,encoding="utf-8")
     sw=SW.read_text(encoding="utf-8")
     match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\d+)';",sw)
     if not match:
         if created_version: shutil.rmtree(version_dir)
         raise ValueError("Could not locate service-worker cache version.")
     new_sw=sw[:match.start()]+f"const CACHE='yeti-flight-trial-shell-v{int(match.group(1))+1}';"+sw[match.end():]
+    if manifest_changed: MANIFEST.write_text(manifest,encoding="utf-8")
     SW.write_text(new_sw,encoding="utf-8")
     status={"state":"published","sourceSha256":digest,"templateId":TEMPLATE_ID,"version":version,
       "packageUrl":f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json",
