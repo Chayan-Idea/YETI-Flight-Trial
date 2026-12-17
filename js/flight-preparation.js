@@ -44,6 +44,16 @@ let evidencePhotos=[],dailyPhotoResetPromise=null;const PHOTO_DB='yeti-photo-evi
 $('loadingCameraPhotos').addEventListener('change',e=>addPhotoFiles(e.target.files,'loading').catch(()=>{$('loadingPhotoStatus').textContent='Unable to save photos.'}));$('loadingGalleryPhotos').addEventListener('change',e=>addPhotoFiles(e.target.files,'loading').catch(()=>{$('loadingPhotoStatus').textContent='Unable to save photos.'}));$('loadingPhotoThumbs').addEventListener('input',e=>{const id=Number(e.target.dataset.photoRemark);if(!id)return;const photo=evidencePhotos.find(p=>p.id===id);if(!photo)return;photo.remarks=e.target.value;photoDB('put',photo).then(()=>{if($('loadingPreviewPanel')?.classList.contains('show'))buildLoadingPreview(true)}).catch(()=>{$('loadingPhotoStatus').textContent='Unable to save photo remarks. Please retry.'})});$('loadingPhotoThumbs').addEventListener('click',async e=>{let id=e.target.dataset.removePhoto;if(!id)return;await photoDB('delete',Number(id));await renderPhotoThumbs();if($('loadingPreviewPanel')?.classList.contains('show'))buildLoadingPreview(true)});function syncTrialInfoFromInputs(){trialInfo={phase:$('trialPhase')?.value?.trim()||'',stage:$('trialStage')?.value?.trim()||'',place:$('flightPlace')?.value?.trim()||'',date:$('flightDate')?.value||''};return {...trialInfo}}
 ['trialPhase','trialStage','flightPlace','flightDate'].forEach(id=>{const field=$(id);if(field){field.addEventListener('input',()=>{syncTrialInfoFromInputs();scheduleLivePdfPreview(false)});field.addEventListener('change',()=>{syncTrialInfoFromInputs();scheduleLivePdfPreview(true)})}});
 let livePreviewTimer=null,livePreviewRevision=0,previewBuildRevision=0;function scheduleLivePdfPreview(immediate=false){clearTimeout(livePreviewTimer);const revision=++livePreviewRevision;livePreviewTimer=setTimeout(()=>{if(revision===livePreviewRevision)buildPreview(true)},immediate?0:100)}
+function showDailyPdfPreviewFailure(error){
+ const host=$('previewContent');if(!host)return;
+ const code=String(error?.code||'PDF_PREVIEW_FAILED'),message=String(error?.message||error||'Unknown PDF rendering failure');
+ const panel=document.createElement('div');panel.className='alert alert-danger';panel.setAttribute('role','alert');
+ const heading=document.createElement('strong');heading.textContent='Daily Airworthiness PDF preview unavailable';
+ const detail=document.createElement('p');detail.textContent='Diagnostic code: '+code;
+ const explanation=document.createElement('p');explanation.textContent=message;
+ const retry=document.createElement('button');retry.type='button';retry.className='btn alt';retry.textContent='Retry PDF Preview';retry.addEventListener('click',()=>buildPreview(true),{once:true});
+ panel.append(heading,detail,explanation,retry);host.replaceChildren(panel);
+}
 async function buildPreview(skipPhotoRefresh=false){
  const buildRevision=++previewBuildRevision,previewTrialInfo=syncTrialInfoFromInputs();
  clearTimeout(livePreviewTimer);livePreviewRevision++;
@@ -55,7 +65,7 @@ async function buildPreview(skipPhotoRefresh=false){
  try{evidencePhotos=await photoDB('getAll')}catch(e){evidencePhotos=[]}
  if(buildRevision!==previewBuildRevision)return;
  const activePdf=window.YETI_ACTIVE_PDF_TEMPLATE;
- if(activePdf?.pdfBytes&&window.YETI_PDF_OVERLAY_RENDERER){try{await window.YETI_PDF_OVERLAY_RENDERER.renderPreview($('previewContent'),activePdf,activePdf.package.template,answers['9.0']?.signature,evidencePhotos.filter(p=>(p.category||'daily')==='daily'),answers,previewTrialInfo);return}catch(error){console.error('Source PDF preview unavailable.',error);$('previewContent').innerHTML='<div class="alert alert-danger" role="alert">The approved source PDF preview could not be rendered. The original-PDF preview has been stopped to prevent a misleading substitute.</div>';return}}
+ if(activePdf?.pdfBytes&&window.YETI_PDF_OVERLAY_RENDERER){try{await window.YETI_PDF_OVERLAY_RENDERER.renderPreview($('previewContent'),activePdf,activePdf.package.template,answers['9.0']?.signature,evidencePhotos.filter(p=>(p.category||'daily')==='daily'),answers,previewTrialInfo);return}catch(error){console.error('Source PDF preview unavailable.',error);showDailyPdfPreviewFailure(error);return}}
  $('previewContent').innerHTML='<div class="alert alert-danger" role="alert">The approved original PDF template is not available. A reconstructed substitute preview has been blocked to prevent misleading checklist output.</div>';
  return;
 }
