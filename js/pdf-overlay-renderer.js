@@ -175,7 +175,7 @@
  }
  async function renderPreview(container,candidate,manifest,signature,photos,answers={},trialInfo={}){
   const revision=++previewRevision;bindTouchZoom(container);const [pdfjs]=await libraries();if(revision!==previewRevision)return;const stage=document.createElement('div');stage.className='yeti-pdf-preview-stage';
-  const pdf=await pdfjs.getDocument({data:candidate.pdfBytes.slice(0)}).promise;
+  // This two-page operational checklist is intentionally rendered on the main thread. The hosted app is used in restricted/offline environments where the PDF.js worker CDN can be blocked; relying on that worker caused a blank preview even when the PDF.js library itself loaded.\n  const pdf=await pdfjs.getDocument({data:candidate.pdfBytes.slice(0),disableWorker:true,isEvalSupported:false}).promise;
   if(revision!==previewRevision)return;
   let pageWidth=0,pageHeight=0;
   for(let index=1;index<=pdf.numPages;index++){
