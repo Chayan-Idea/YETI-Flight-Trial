@@ -137,7 +137,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     package_path=version_dir/"template-package.json"
     package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     manifest=MANIFEST.read_text(encoding="utf-8")
-    manifest,new_count=re.subn(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*"[^"]+";', f'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/{TEMPLATE_ID}/{version}/template-package.json";', manifest, count=1)
+    manifest,new_count=re.subn(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*"[^"]+";', f'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/{TEMPLATE_ID}/{version}/template-package.json";', manifest, count=1)
     if new_count!=1:
         shutil.rmtree(version_dir)
         raise ValueError("Could not safely update the active package pointer.")
