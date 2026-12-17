@@ -23,16 +23,19 @@
   if(new Set(ids).size!==ids.length)errors.push('Duplicate checkpoint IDs found.');
   const requiresChecklistMap=pkg.activation?.status==='approved'||pkg.template?.signatureMode!=='append-signature-page';
   if(requiresChecklistMap){
-   for(const id of ids.filter(id=>id!=='9.0')){
+   for(const id of ids){
     const row=pkg.template?.rows?.[id];
     if(!Array.isArray(row)||row.length!==2||!Number.isInteger(row[0])||row[0]<1||row[0]>pkg.document.pageCount||!Number.isFinite(row[1])||row[1]<0||row[1]>pkg.document.pageHeight)errors.push('Missing/invalid coordinate mapping: '+id);
    }
   }
   const columns=pkg.template?.columns||{};
-  if(requiresChecklistMap)for(const key of ['passCenterX','failCenterX','notAvailableCenterX','remarksLeft','remarksRight']){
-   const value=columns[key];
-   if(!Number.isFinite(value)||value<0||value>pkg.document.pageWidth)errors.push('Missing or out-of-page checklist column mapping: '+key);
+  const statusKeys=['passCenterX','failCenterX','notAvailableCenterX'];
+  const hasAnyStatus=statusKeys.some(key=>columns[key]!==undefined);
+  if(requiresChecklistMap&&hasAnyStatus){
+   for(const key of statusKeys){const value=columns[key];if(!Number.isFinite(value)||value<0||value>pkg.document.pageWidth)errors.push('Incomplete or out-of-page status column mapping: '+key);}
   }
+  const hasAnyRemarks=columns.remarksLeft!==undefined||columns.remarksRight!==undefined;
+  if(requiresChecklistMap&&hasAnyRemarks){for(const key of ['remarksLeft','remarksRight']){const value=columns[key];if(!Number.isFinite(value)||value<0||value>pkg.document.pageWidth)errors.push('Incomplete or out-of-page remarks mapping: '+key);}}
   if(requiresChecklistMap&&Number.isFinite(columns.remarksLeft)&&Number.isFinite(columns.remarksRight)&&columns.remarksLeft>=columns.remarksRight)errors.push('Remarks column boundaries are invalid.');
   if(requiresChecklistMap&&['passCenterX','failCenterX','notAvailableCenterX'].every(key=>Number.isFinite(columns[key]))&&!(columns.passCenterX<columns.failCenterX&&columns.failCenterX<columns.notAvailableCenterX))errors.push('Status column centres are not in left-to-right order.');
   for(const groupName of ['header','fieldBoxes','specialFields']){
