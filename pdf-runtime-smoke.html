@@ -10,6 +10,8 @@
   window.runYetiPdfRuntimeSmoke=async function(){
     const result=document.getElementById('result');
     try{
+      const preexistingPdfJs={version:'4.10.38',source:'Flight Trial SOP reader'};
+      window.pdfjsLib=preexistingPdfJs;
       const packageUrl=window.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL;
       if(!packageUrl)throw new Error('Published PDF package pointer is missing.');
       const candidate=await window.YETI_PDF_TEMPLATE_PACKAGE.load(packageUrl);
@@ -24,9 +26,10 @@
       const exportedPages=exportedDoc.getPageCount();
       if(exportedPages!==candidate.package.document.pageCount)throw new Error('Export contains '+exportedPages+' pages; expected '+candidate.package.document.pageCount+'.');
       const diagnostics=window.YETI_PDF_OVERLAY_RENDERER.diagnostics();
-      if(diagnostics.pdfjsVersion!=='3.11.174')throw new Error('Unexpected PDF.js runtime version: '+diagnostics.pdfjsVersion);
+      if(diagnostics.pdfjsVersion!=='3.11.174')throw new Error('Unexpected Daily Airworthiness PDF.js runtime version: '+diagnostics.pdfjsVersion);
+      if(window.pdfjsLib!==preexistingPdfJs)throw new Error('Daily Airworthiness replaced the separate Flight Trial SOP PDF.js global runtime.');
       if(diagnostics.workerOrigin!==location.origin)throw new Error('PDF.js worker is not same-origin.');
-      const report={status:'PASS',pdfjsVersion:pdfjs.version,pdfLibAvailable:!!PDFLib.PDFDocument,workerUrl:diagnostics.workerUrl,workerOrigin:diagnostics.workerOrigin,sourcePages:candidate.package.document.pageCount,renderedPages,exportedPages,sourceSha256:candidate.package.sourcePdf.sha256};
+      const report={status:'PASS',pdfjsVersion:pdfjs.version,preservedSopPdfjsVersion:window.pdfjsLib.version,pdfLibAvailable:!!PDFLib.PDFDocument,workerUrl:diagnostics.workerUrl,workerOrigin:diagnostics.workerOrigin,sourcePages:candidate.package.document.pageCount,renderedPages,exportedPages,sourceSha256:candidate.package.sourcePdf.sha256};
       result.textContent=JSON.stringify(report,null,2);
       return report;
     }catch(error){
