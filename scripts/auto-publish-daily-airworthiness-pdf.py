@@ -20,33 +20,74 @@ def _norm(value):
     return re.sub(r"[^a-z0-9]+","",str(value).casefold())
 
 def _infer_columns(candidate, page_width):
-    words=[w for page in candidate.get("pages",[]) for w in page.get("words",[])]
-    hits={}
-    aliases={
-      "pass":{"pass","passed"},
-      "fail":{"fail","failed"},
-      "notAvailable":{"na","n/a","notavailable","notapplicable"},
-      "remarks":{"remark","remarks","comments","observation","observations"}
-    }
-    for word in words:
-        token=_norm(word.get("text",""))
-        for key,values in aliases.items():
-            if token in values:
-                hits.setdefault(key,[]).append((float(word["bbox"][1]),float(word["bbox"][0]),float(word["bbox"][2])))
+    pages=candidate.get("pages",[])
+    grouped={}
+    for page_index,page in enumerate(pages):
+        page_no=int(page.get("page",page_index+1))
+        for word in page.get("words",[]):
+            box=word.get("bbox") or []
+            if len(box)!=4: continue
+            x0,y0,x1,y1=map(float,box)
+            cy=(y0+y1)/2
+            grouped.setdefault((page_no,round(cy/3)*3),[]).append((x0,x1,str(word.get("text","")).strip()))
+    labels={}
+    for (page_no,_),line in grouped.items():
+        line.sort()
+        text=" ".join(item[2] for item in line)
+        ranges=[];cursor=0
+        for x0,x1,token in line:
+            ranges.append((cursor,cursor+len(token),x0,x1,token))
+            cursor+=len(token)+1
+        for key,pattern in {
+          "pass":r"\\bpass(?:ed)?\\b",
+          "fail":r"\\bfail(?:ed)?\\b",
+          "notAvailable":r"\\bnot\\s+available\\b|\\bn/?a\\b",
+          "remarks":r"\\bremarks?\\b|\\bcomments?\\b|\\bobservations?\\b"
+        }.items():
+            match=re.search(pattern,text,re.I)
+            if not match: continue
+            selected=[item for item in ranges if item[0]<match.end() and item[1]>match.start()]
+            if not selected: continue
+            left=min(item[2] for item in selected);right=max(item[3] for item in selected)
+            labels.setdefault(key,[]).append((page_no,(left+right)/2,left,right))
     columns={}
-    if all(key in hits for key in ("pass","fail","notAvailable")):
-        values=[]
-        for key in ("pass","fail","notAvailable"):
-            top=min(hit[0] for hit in hits[key])
-            header=[hit for hit in hits[key] if hit[0]<=top+8]
-            values.append(sum((hit[1]+hit[2])/2 for hit in header)/len(header))
-        if values==sorted(values) and len(set(values))==3:
-            columns.update(passCenterX=values[0],failCenterX=values[1],notAvailableCenterX=values[2])
-    if hits.get("remarks"):
-        top=min(hit[0] for hit in hits["remarks"])
-        header=[hit for hit in hits["remarks"] if hit[0]<=top+8]
-        left=min(hit[1] for hit in header)
-        columns.update(remarksLeft=left,remarksRight=float(page_width))
+    status_keys=("pass","fail","notAvailable")
+    if all(labels.get(key) for key in status_keys):
+        centres=[]
+        for key in status_keys:
+            hit=min(labels[key],key=lambda value:(value[0],value[2]))
+            centres.append(hit[1])
+        if centres==sorted(centres) and len(set(round(x,2) for x in centres))==3:
+            columns.update(passCenterX=centres[0],failCenterX=centres[1],notAvailableCenterX=centres[2])
+    if labels.get("remarks"):
+        hit=min(labels["remarks"],key=lambda value:(value[0],value[2]))
+        columns.update(remarksLeft=hit[2],remarksRight=float(page_width))
+    drawing_lines=[line for page in pages for line in page.get("drawingLines",[])]
+    if not all(key+"CenterX" in columns for key in status_keys):
+        vertical={}
+        for line in drawing_lines:
+            if line.get("orientation")!="vertical": continue
+            x=float(line.get("x",0));span=float(line.get("y1",0))-float(line.get("y0",0))
+            if span>=max(35,float(candidate.get("pageHeight",0))*0.25):
+                vertical[round(x,2)]=max(vertical.get(round(x,2),0),span)
+        remarks_left=columns.get("remarksLeft")
+        if remarks_left is None:
+            candidates=[x for x in vertical if x>page_width*.55 and x<page_width]
+            if candidates:
+                remarks_left=max(candidates)
+                columns.update(remarksLeft=remarks_left,remarksRight=float(page_width))
+        if remarks_left is not None:
+            boundaries=sorted(x for x in vertical if page_width*.45<x<=remarks_left+1)
+            if len(boundaries)>=4:
+                chosen=boundaries[-4:]
+                centres=[(chosen[i]+chosen[i+1])/2 for i in range(3)]
+                columns.update(passCenterX=centres[0],failCenterX=centres[1],notAvailableCenterX=centres[2])
+    required=("passCenterX","failCenterX","notAvailableCenterX","remarksLeft","remarksRight")
+    missing=[key for key in required if not isinstance(columns.get(key),(int,float))]
+    if missing:
+        raise ValueError("PDF status/remarks cell geometry could not be identified safely: "+", ".join(missing)+". Publication blocked; no guessed coordinates were used.")
+    if not (0<columns["passCenterX"]<columns["failCenterX"]<columns["notAvailableCenterX"]<columns["remarksLeft"]<columns["remarksRight"]<=page_width):
+        raise ValueError("Detected PDF status/remarks columns are not in valid left-to-right order.")
     return columns
 
 def _sections(candidate):
@@ -101,12 +142,29 @@ def publish(pdf_path: Path, candidate_path: Path):
         x0,y0,x1,y1=map(float,bbox)
         if not (0<=x0<=x1<=page_width and 0<=y0<=y1<=page_height):
             raise ValueError("Checkpoint "+str(item.get("id"))+" lies outside its source page.")
-        row_top=y0
+        page_meta=next((entry for entry in candidate.get("pages",[]) if int(entry.get("page",0))==page),{})
+        horizontal=[float(line["y"]) for line in page_meta.get("drawingLines",[])
+                    if line.get("orientation")=="horizontal"
+                    and float(line.get("x0",0))<=x0+1
+                    and float(line.get("x1",0))>=page_width*.75]
+        centre=(y0+y1)/2
+        above=[value for value in horizontal if value<=centre]
+        below=[value for value in horizontal if value>centre]
+        top=max(above) if above else y0
+        bottom=min(below) if below else None
+        if bottom is not None and 4<=bottom-top<=20:
+            row_top=top
+            row_heights[str(item["id"])]=bottom-top
+        else:
+            row_top=y0
+            row_heights[str(item["id"])]=max(6,min(18,y1-y0+3))
         rows[str(item["id"])]=[page,row_top]
         by_page.setdefault(page,[]).append((row_top,str(item["id"]),y1-y0))
     for page,items in by_page.items():
         items.sort()
         for index,(center,ident,bbox_height) in enumerate(items):
+            if ident in row_heights and row_heights[ident]>bbox_height+2:
+                continue
             next_center=items[index+1][0] if index+1<len(items) else None
             gap=(next_center-center) if next_center is not None else None
             row_heights[ident]=min(gap,12) if gap and 0.5<gap<=12 else max(6,min(18,bbox_height*2))
