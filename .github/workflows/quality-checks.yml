@@ -27,6 +27,13 @@ on:
       - 'scripts/build-site.mjs'
       - 'tests/flight-data-review.test.cjs'
       - 'tests/production-build.test.cjs'
+      - 'js/daily-airworthiness-pdf-admin.js'
+      - 'data/daily-airworthiness-publication-status.json'
+      - 'template-inbox/daily-airworthiness-upload.json'
+      - 'scripts/analyze-pdf-template.py'
+      - 'scripts/build-pdf-review-package.py'
+      - 'tests/daily-airworthiness-pdf-admin.test.cjs'
+      - '.github/workflows/daily-airworthiness-pdf-intake.yml'
   push:
     branches: [main]
     paths:
@@ -53,6 +60,13 @@ on:
       - 'scripts/build-site.mjs'
       - 'tests/flight-data-review.test.cjs'
       - 'tests/production-build.test.cjs'
+      - 'js/daily-airworthiness-pdf-admin.js'
+      - 'data/daily-airworthiness-publication-status.json'
+      - 'template-inbox/daily-airworthiness-upload.json'
+      - 'scripts/analyze-pdf-template.py'
+      - 'scripts/build-pdf-review-package.py'
+      - 'tests/daily-airworthiness-pdf-admin.test.cjs'
+      - '.github/workflows/daily-airworthiness-pdf-intake.yml'
 
 permissions:
   contents: read
@@ -84,6 +98,8 @@ jobs:
           node --check tests/flight-data-review.test.cjs
           node --check tests/yeti-auth.test.js
           node --check tests/helpers/yeti-login.cjs
+          node --check js/daily-airworthiness-pdf-admin.js
+          node --check tests/daily-airworthiness-pdf-admin.test.cjs
       - name: Confirm required SOP interface and publication assets are present
         run: |
           set -euo pipefail
@@ -115,6 +131,12 @@ jobs:
         run: node tests/flight-trial-sop.test.cjs
       - name: Run Flight Data Review isolation and offline dependency checks
         run: node tests/flight-data-review.test.cjs
+      - name: Run Daily Airworthiness PDF admin intake checks
+        run: node tests/daily-airworthiness-pdf-admin.test.cjs
+      - name: Run PDF extraction and fail-closed review checks
+        run: |
+          python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
+          python tests/pdf-intake.test.py
       - name: Run production package inclusion and cache checks
         run: node tests/production-build.test.cjs
       - name: Record focused validation result
