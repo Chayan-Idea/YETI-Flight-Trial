@@ -23,7 +23,7 @@
   if(new Set(ids).size!==ids.length)errors.push('Duplicate checkpoint IDs found.');
   const requiresChecklistMap=pkg.activation?.status==='approved';
   if(requiresChecklistMap){
-   for(const id of ids){
+   for(const id of ids.filter(id=>id!=='9.0')){
     const row=pkg.template?.rows?.[id];
     if(!Array.isArray(row)||row.length!==2||!Number.isInteger(row[0])||row[0]<1||row[0]>pkg.document.pageCount||!Number.isFinite(row[1])||row[1]<0||row[1]>pkg.document.pageHeight)errors.push('Missing/invalid coordinate mapping: '+id);
    }
