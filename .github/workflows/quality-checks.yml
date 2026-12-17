@@ -206,6 +206,19 @@ jobs:
             sleep 5
           done
           test "$ready" = true
+          # Verify the isolated Flight Data Review iframe and every pinned local runtime
+          # dependency on the live GitHub Pages origin (not only in the source tree).
+          curl --fail --silent --show-error --location "${SITE_URL}flight-data-review/index.html" -o /tmp/yeti-flight-data-review.html
+          grep -q 'Upload Veronte CSV' /tmp/yeti-flight-data-review.html
+          grep -q '../vendor/flight-data-review/plotly-basic-2.35.2.min.js' /tmp/yeti-flight-data-review.html
+          grep -q '../vendor/flight-data-review/papaparse-5.4.1.min.js' /tmp/yeti-flight-data-review.html
+          grep -q '../vendor/flight-data-review/jspdf-4.2.1.umd.min.js' /tmp/yeti-flight-data-review.html
+          curl --fail --silent --show-error --location "${SITE_URL}vendor/flight-data-review/plotly-basic-2.35.2.min.js" -o /tmp/yeti-review-plotly.js
+          curl --fail --silent --show-error --location "${SITE_URL}vendor/flight-data-review/papaparse-5.4.1.min.js" -o /tmp/yeti-review-papaparse.js
+          curl --fail --silent --show-error --location "${SITE_URL}vendor/flight-data-review/jspdf-4.2.1.umd.min.js" -o /tmp/yeti-review-jspdf.js
+          test -s /tmp/yeti-review-plotly.js
+          test -s /tmp/yeti-review-papaparse.js
+          test -s /tmp/yeti-review-jspdf.js
           curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=31" -o /tmp/yeti-pdf-renderer.js
           curl --fail --silent --show-error --location "${SITE_URL}assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json" -o /tmp/yeti-daily-pdf-package.json
           grep -q 'cdn.jsdelivr.net/npm/pdfjs-dist' /tmp/yeti-pdf-renderer.js
@@ -227,7 +240,7 @@ jobs:
           grep -q 'pdfjs.getDocument' /tmp/yeti-sop-editor.js
           grep -q 'yeti-sop-pdf-canvas' /tmp/yeti-sop-reader.css
           grep -q 'pdfjs-dist@4.10.38' /tmp/yeti-service-worker.js
-          echo "Stage 3 PASS — the standard GitHub Pages deployment is live and serves the PDF.js SOP reader, stylesheet and pinned runtime cache."
+          echo "Stage 3 PASS — GitHub Pages serves the SOP reader and isolated Flight Data Review with all pinned local runtime assets."
           echo "- Live URL: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
 
 # SOP JSON upload validation workflow revision.
