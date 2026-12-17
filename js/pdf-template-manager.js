@@ -32,9 +32,10 @@
   return getActiveTemplate();
  }
  function getActiveTemplate(){return active?{template:active,validation:activeValidation}:null}
+ function clearActive(reason='replacement-pending'){active=null;activeValidation=null;registry.clear();root.YETI_PDF_TEMPLATE_STATUS={status:'cleared',reason,valid:false,checkpointCount:0};return true}
  function listVersions(templateId){return [...registry.entries()].filter(([key])=>key.startsWith(templateId+'@')).map(([key,value])=>({version:value.template.version,status:value.status,valid:value.validation.valid})).sort((a,b)=>a.version.localeCompare(b.version,undefined,{numeric:true}))}
  function activateVersion(templateId,version,approval){const entry=registry.get(templateId+'@'+version);if(!entry)throw new Error('Requested template version is not registered.');return activate(entry,approval)}
- root.YETI_PDF_TEMPLATE_MANAGER=Object.freeze({validate,register,activate,getActiveTemplate,listVersions,activateVersion});
+ root.YETI_PDF_TEMPLATE_MANAGER=Object.freeze({validate,register,activate,getActiveTemplate,clearActive,listVersions,activateVersion});
  const hasLegacyBootstrap=plainTemplate(root.YETI_DAILY_AIRWORTHINESS_PDF_MANIFEST)&&Array.isArray(root.YETI_DAILY_AIRWORTHINESS_TEMPLATE)&&root.YETI_DAILY_AIRWORTHINESS_TEMPLATE.length>0;
  if(hasLegacyBootstrap){
   const initial=register(root.YETI_DAILY_AIRWORTHINESS_PDF_MANIFEST,root.YETI_DAILY_AIRWORTHINESS_TEMPLATE);
