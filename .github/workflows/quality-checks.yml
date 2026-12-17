@@ -33,6 +33,7 @@ on:
       - 'scripts/analyze-pdf-template.py'
       - 'scripts/build-pdf-review-package.py'
       - 'tests/daily-airworthiness-pdf-admin.test.cjs'
+      - 'tests/daily-airworthiness-pdf-intake-workflow.test.cjs'
       - 'tests/daily-airworthiness-pdf-renderer.test.cjs'
       - 'js/pdf-overlay-renderer.js'
       - 'js/pdf-template-bootstrap.js'
@@ -149,6 +150,8 @@ jobs:
         run: node tests/flight-data-review.test.cjs
       - name: Run Daily Airworthiness PDF admin intake checks
         run: node tests/daily-airworthiness-pdf-admin.test.cjs
+      - name: Run Daily Airworthiness GitHub Actions intake workflow checks
+        run: node tests/daily-airworthiness-pdf-intake-workflow.test.cjs
       - name: Run Daily Airworthiness PDF renderer fallback checks
         run: node tests/daily-airworthiness-pdf-renderer.test.cjs
       - name: Run PDF extraction and fail-closed review checks
