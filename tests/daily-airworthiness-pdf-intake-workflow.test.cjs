@@ -10,7 +10,7 @@ assert(!workflow.includes("daily-airworthiness-review-package.json"),"No second 
 assert(!workflow.includes("review_required"),"Automatic pipeline must not stop at a manual-review state.");
 assert(workflow.includes("git add assets/templates js/daily-airworthiness-pdf-manifest.js service-worker.js data/daily-airworthiness-publication-status.json"));
 assert(workflow.includes("git pull --rebase origin main"),"Status and publication commits must reconcile with main.");
-assert(publisher.includes("approved checklist geometry"));
+assert(publisher.includes("approved profile"));
 assert(publisher.includes("found_ids!=expected_ids"),"Checkpoint sequence mismatch must fail closed.");
 assert(publisher.includes("SequenceMatcher"),"Extracted checkpoint wording must be checked.");
 assert(publisher.includes("page.rotation!=0"),"Rotated pages must fail closed.");
