@@ -21,6 +21,7 @@ const {chromium}=require('playwright');
   const report=await page.evaluate(()=>window.runYetiPdfRuntimeSmoke());
   assert.equal(report.status,'PASS');
   assert.equal(report.pdfjsVersion,'3.11.174');
+  assert.equal(report.preservedSopPdfjsVersion,'4.10.38','Existing SOP PDF.js global must remain unchanged.');
   assert.equal(report.pdfLibAvailable,true);
   assert.equal(report.workerOrigin,origin);
   assert.equal(report.renderedPages,report.sourcePages);
