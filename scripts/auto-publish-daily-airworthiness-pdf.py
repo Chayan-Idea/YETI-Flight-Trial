@@ -95,15 +95,15 @@ def publish(pdf_path: Path, candidate_path: Path):
         x0,y0,x1,y1=map(float,bbox)
         if not (0<=x0<=x1<=page_width and 0<=y0<=y1<=page_height):
             raise ValueError("Checkpoint "+str(item.get("id"))+" lies outside its source page.")
-        center=(y0+y1)/2
-        rows[str(item["id"])]=[page,center]
-        by_page.setdefault(page,[]).append((center,str(item["id"]),y1-y0))
+        row_top=y0
+        rows[str(item["id"])]=[page,row_top]
+        by_page.setdefault(page,[]).append((row_top,str(item["id"]),y1-y0))
     for page,items in by_page.items():
         items.sort()
         for index,(center,ident,bbox_height) in enumerate(items):
             next_center=items[index+1][0] if index+1<len(items) else None
             gap=(next_center-center) if next_center is not None else None
-            row_heights[ident]=min(max(gap,bbox_height),40) if gap and gap>0 else max(6,min(18,bbox_height*2))
+            row_heights[ident]=min(gap,12) if gap and 0.5<gap<=12 else max(6,min(18,bbox_height*2))
     columns=_infer_columns(candidate,page_width)
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
