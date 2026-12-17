@@ -1,6 +1,6 @@
 {
-  "state": "analysing",
+  "state": "failed",
   "sourceSha256": "",
-  "message": "PDF accepted. Candidate extraction and review-package generation are running.",
-  "updatedAt": "2026-12-17T10:25:10.249320+00:00"
+  "message": "Candidate intake or extraction failed. The previously approved Daily Airworthiness PDF remains active. Inspect this workflow log for the validation error.",
+  "updatedAt": "2026-12-17T10:25:11.618243+00:00"
 }
