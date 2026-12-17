@@ -81,6 +81,7 @@ jobs:
           SHA: ${{ steps.intake.outputs.sha256 }}
         run: |
           set -euo pipefail
+          mkdir -p template-candidates
           python scripts/analyze-pdf-template.py template-inbox/daily-airworthiness-source.pdf --output template-candidates/daily-airworthiness-candidate.json
           python - <<'PY'
           import datetime,json,os,pathlib
