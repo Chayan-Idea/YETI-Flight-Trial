@@ -45,7 +45,7 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert package["document"]["pageCount"]==3
         assert package["template"]["columns"]["passCenterX"]==502.5
         assert package["template"]["columns"]["failCenterX"]==527.5
-        assert package["template"]["columns"]["notAvailableCenterX"]==555
+        assert package["template"]["columns"]["notAvailableCenterX"]==569
         assert package["template"]["signatureMode"]=="append-signature-page"
         assert package["extraction"]["previousTemplateDependency"] is False
         assert "old/package" not in mod.MANIFEST.read_text()
@@ -96,4 +96,21 @@ if __name__=="__main__":
     test_checkpoint_count_is_not_fixed()
     test_duplicate_ids_fail_without_changing_active_pointer()
     test_source_checksum_mismatch_fails()
+    test_missing_status_geometry_fails_closed()
     print("PDF-native Daily Airworthiness publisher tests passed.")
+
+def test_missing_status_geometry_fails_closed():
+    with tempfile.TemporaryDirectory() as folder:
+        temp=Path(folder);pdf,candidate,_=fixture(temp,12)
+        data=json.loads(candidate.read_text())
+        for page in data["pages"]:
+            page["words"]=[w for w in page["words"] if w["text"]=="Remarks"]
+            page["drawingLines"]=[]
+        candidate.write_text(json.dumps(data))
+        before=mod.MANIFEST.read_text()
+        try: mod.publish(pdf,candidate)
+        except ValueError as error: assert "geometry" in str(error).lower() or "status" in str(error).lower()
+        else: raise AssertionError("Missing status geometry must block publication.")
+        assert mod.MANIFEST.read_text()==before
+        assert not list((temp/"assets").rglob("template-package.json")) if (temp/"assets").exists() else True
+
