@@ -1,7 +1,12 @@
-import json, tempfile, unittest
+import importlib.util, tempfile, unittest
 from pathlib import Path
 import fitz
-from scripts.dynamic_pdf_template_engine import analyse
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "dynamic-pdf-template-engine.py"
+SPEC = importlib.util.spec_from_file_location("dynamic_pdf_template_engine", MODULE_PATH)
+ENGINE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ENGINE)
+analyse = ENGINE.analyse
 
 class DynamicPdfEngineTests(unittest.TestCase):
     def make_pdf(self, pagespec):
@@ -12,7 +17,6 @@ class DynamicPdfEngineTests(unittest.TestCase):
             for y,ident,text in rows:
                 page.insert_text((30,y),ident)
                 page.insert_text((110,y),text)
-            # Explicit response labels; deliberately page-specific positions.
             page.insert_text((width*.55,25),"PASS")
             page.insert_text((width*.64,25),"FAIL")
             page.insert_text((width*.73,25),"N/A")

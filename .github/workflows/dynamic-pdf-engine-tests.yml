@@ -1,0 +1,36 @@
+name: YETI Dynamic PDF Engine Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/dynamic-pdf-template-engine.py'
+      - 'tests/dynamic-pdf-template-engine.test.py'
+      - '.github/workflows/dynamic-pdf-engine-tests.yml'
+  push:
+    branches: [main, 'feature/daily-airworthiness-dynamic-pdf-engine']
+    paths:
+      - 'scripts/dynamic-pdf-template-engine.py'
+      - 'tests/dynamic-pdf-template-engine.test.py'
+      - '.github/workflows/dynamic-pdf-engine-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dynamic-pdf-engine:
+    name: Dynamic extraction and fail-closed mapping tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF analysis dependency
+        run: python -m pip install --disable-pip-version-check pymupdf
+      - name: Compile dynamic engine
+        run: python -m py_compile scripts/dynamic-pdf-template-engine.py
+      - name: Run dynamic PDF regression tests
+        run: python tests/dynamic-pdf-template-engine.test.py
