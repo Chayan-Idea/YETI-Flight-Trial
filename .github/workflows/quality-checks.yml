@@ -203,7 +203,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q "yeti-flight-trial-shell-v239" /tmp/yeti-service-worker.js
+          grep -q "yeti-flight-trial-shell-v240" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
