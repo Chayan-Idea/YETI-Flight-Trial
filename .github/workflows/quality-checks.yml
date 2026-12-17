@@ -94,6 +94,8 @@ on:
       - 'tests/daily-airworthiness-pdf-renderer.test.cjs'
       - 'js/pdf-overlay-renderer.js'
       - 'js/pdf-template-bootstrap.js'
+      - 'tests/pdf-template-dynamic-package.test.cjs'
+      - 'js/pdf-template-manager.js'
       - 'js/pdf-template-package-loader.js'
       - 'js/daily-airworthiness-pdf-manifest.js'
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
