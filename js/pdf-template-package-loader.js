@@ -30,12 +30,12 @@
   }
   const columns=pkg.template?.columns||{};
   const statusKeys=['passCenterX','failCenterX','notAvailableCenterX'];
-  const hasAnyStatus=statusKeys.some(key=>columns[key]!==undefined);
-  if(requiresChecklistMap&&hasAnyStatus){
-   for(const key of statusKeys){const value=columns[key];if(!Number.isFinite(value)||value<0||value>pkg.document.pageWidth)errors.push('Incomplete or out-of-page status column mapping: '+key);}
+  if(requiresChecklistMap){
+   for(const key of statusKeys){const value=columns[key];if(!Number.isFinite(value)||value<=0||value>=pkg.document.pageWidth)errors.push('Required status column mapping is missing or outside the source page: '+key);}
+   for(const key of ['remarksLeft','remarksRight']){const value=columns[key];if(!Number.isFinite(value)||value<0||value>pkg.document.pageWidth)errors.push('Required Remarks column boundary is missing or outside the source page: '+key);}
+   if(statusKeys.every(key=>Number.isFinite(columns[key]))&&!(columns.passCenterX<columns.failCenterX&&columns.failCenterX<columns.notAvailableCenterX))errors.push('Status column centres are not in left-to-right order.');
+   if(Number.isFinite(columns.notAvailableCenterX)&&Number.isFinite(columns.remarksLeft)&&columns.notAvailableCenterX>=columns.remarksLeft)errors.push('Not Available centre must be left of the Remarks column.');
   }
-  const hasAnyRemarks=columns.remarksLeft!==undefined||columns.remarksRight!==undefined;
-  if(requiresChecklistMap&&hasAnyRemarks){for(const key of ['remarksLeft','remarksRight']){const value=columns[key];if(!Number.isFinite(value)||value<0||value>pkg.document.pageWidth)errors.push('Incomplete or out-of-page remarks mapping: '+key);}}
   if(requiresChecklistMap&&Number.isFinite(columns.remarksLeft)&&Number.isFinite(columns.remarksRight)&&columns.remarksLeft>=columns.remarksRight)errors.push('Remarks column boundaries are invalid.');
   if(requiresChecklistMap&&['passCenterX','failCenterX','notAvailableCenterX'].every(key=>Number.isFinite(columns[key]))&&!(columns.passCenterX<columns.failCenterX&&columns.failCenterX<columns.notAvailableCenterX))errors.push('Status column centres are not in left-to-right order.');
   for(const groupName of ['header','fieldBoxes','specialFields']){
