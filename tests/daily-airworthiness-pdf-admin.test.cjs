@@ -5,9 +5,14 @@ const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake
 assert(html.includes('id="dailyAirworthinessPdfAdmin"'));
 assert(html.includes('id="dailyAirworthinessPdfInput"'));
 assert(html.includes('id="dailyPdfProceedBtn"'));
-assert(html.includes('daily-airworthiness-pdf-admin.js?v=2'));
+assert(html.includes('daily-airworthiness-pdf-admin.js?v=3'));
 assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
 assert(js.includes("setTimeout(poll,5000)"));
+assert(js.includes("s.state==='published'&&s.sourceSha256===pendingSha"),'Only a published status matching the uploaded PDF may trigger refresh');
+assert(js.includes('verifyPublished(s)'),'Publication must be verified against the active package before refresh');
+assert(js.includes("pkg.activation?.status!=='approved'"),'Candidate packages must never trigger automatic refresh');
+assert(js.includes("actual.toLowerCase()!==pendingSha.toLowerCase()"),'Published PDF bytes must pass SHA-256 verification before refresh');
+assert(js.includes('yetiDailyPdfPublishedSuccess'),'Admin must see a success message after the refreshed page loads');
 assert(js.includes("packageType:'yeti-daily-airworthiness-pdf-intake'"));
 assert(js.includes("daily-airworthiness-upload.json"));
 assert(workflow.includes("state':'review_required") || workflow.includes("'review_required'"));
