@@ -50,40 +50,60 @@
   }
   function setPreviewZoom(container,value,anchorX,anchorY){return zoomAround(container,value,anchorX,anchorY)}
   function getPreviewZoom(){return previewZoom}
- async function loadScript(urls,test,label){
-  if(test())return urls[0];
-  const failures=[];
-  for(const url of urls){
-   if(test())return url;
-   try{
-    await new Promise((resolve,reject)=>{
-     const script=document.createElement('script');script.src=url;script.async=true;
-     script.onload=()=>test()?resolve():reject(new Error('The script loaded but '+label+' API was unavailable.'));
-     script.onerror=()=>reject(new Error('Network request failed: '+url));
-     document.head.appendChild(script);
-    });
-    if(test())return url;
-   }catch(error){failures.push(error.message)}
-  }
-  throw new Error(label+' could not be loaded from the primary or fallback CDN. '+failures.join(' | '));
+ function pdfRuntimeError(code,message,cause){
+  const error=new Error(message);error.code=code;if(cause)error.cause=cause;return error;
+ }
+ function withTimeout(promise,milliseconds,code,label){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(pdfRuntimeError(code,label+' exceeded '+Math.round(milliseconds/1000)+' seconds.')),milliseconds)})]).finally(()=>clearTimeout(timer));
+ }
+ async function loadLocalScript(path,test,label){
+  if(test())return;
+  const url=new URL(path,document.baseURI).href;
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');script.src=url;script.async=true;script.dataset.yetiPdfRuntime=label;
+   let settled=false;
+   const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);if(error){script.remove();reject(error)}else resolve()};
+   const timer=setTimeout(()=>finish(pdfRuntimeError('PDF_RUNTIME_ASSET_TIMEOUT',label+' did not load from the same-origin asset '+path+'.')),15000);
+   script.onload=()=>test()?finish():finish(pdfRuntimeError('PDF_RUNTIME_API_MISSING',label+' loaded but its expected browser API was not registered.'));
+   script.onerror=()=>finish(pdfRuntimeError('PDF_RUNTIME_ASSET_LOAD_FAILED','Could not load '+label+' from '+path+'. Check the GitHub Pages asset response and service-worker cache.'));
+   document.head.appendChild(script);
+  });
+  if(!test())throw pdfRuntimeError('PDF_RUNTIME_API_MISSING',label+' is unavailable after loading '+path+'.');
  }
  async function libraries(){
-  const pdfJsUrls=[
-   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-   'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
-  ];
-  const pdfLibUrls=[
-   'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-   'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
-  ];
-  if(!pdfJsPromise)pdfJsPromise=loadScript(pdfJsUrls,()=>!!root.pdfjsLib,'PDF.js').then(url=>{
-   pdfJsWorkerUrl=url.includes('jsdelivr.net')?'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js':url.includes('unpkg.com')?'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-   root.pdfjsLib.GlobalWorkerOptions.workerSrc=pdfJsWorkerUrl;
+  if(root.pdfjsLib&&root.pdfjsLib.version!=='3.11.174')throw pdfRuntimeError('PDFJS_VERSION_MISMATCH','Expected PDF.js 3.11.174 but found '+(root.pdfjsLib.version||'an unknown version')+'. Clear the stale browser runtime before retrying.');
+  if(!root.PDFLib&&pdfLibPromise===null)pdfLibPromise=null;
+  if(!pdfJsPromise)pdfJsPromise=loadLocalScript('./vendor/pdf-runtime/pdf.min.js',()=>!!root.pdfjsLib&&root.pdfjsLib.version==='3.11.174','PDF.js 3.11.174').then(()=>{
+   const workerUrl=new URL('./vendor/pdf-runtime/pdf.worker.min.js',document.baseURI);
+   if(workerUrl.origin!==root.location.origin)throw pdfRuntimeError('PDFJS_WORKER_ORIGIN_MISMATCH','PDF.js worker must be served from the YETI application origin.');
+   root.pdfjsLib.GlobalWorkerOptions.workerSrc=workerUrl.href;
+   root.pdfjsLib.GlobalWorkerOptions.workerPort=null;
+   pdfJsWorkerUrl=workerUrl.href;
    return root.pdfjsLib;
   }).catch(error=>{pdfJsPromise=null;throw error});
-  if(!pdfLibPromise)pdfLibPromise=loadScript(pdfLibUrls,()=>!!root.PDFLib,'pdf-lib').then(()=>root.PDFLib).catch(error=>{pdfLibPromise=null;throw error});
-  return Promise.all([pdfJsPromise,pdfLibPromise]);
+  if(!pdfLibPromise)pdfLibPromise=loadLocalScript('./vendor/pdf-runtime/pdf-lib.min.js',()=>!!root.PDFLib&&!!root.PDFLib.PDFDocument,'pdf-lib 1.17.1').then(()=>root.PDFLib).catch(error=>{pdfLibPromise=null;throw error});
+  try{return await Promise.all([pdfJsPromise,pdfLibPromise])}
+  catch(error){throw pdfRuntimeError(error.code||'PDF_RUNTIME_LOAD_FAILED','The locally hosted PDF runtime could not be initialized. '+error.message,error)}
+ }
+ async function openPdfDocument(pdfjs,pdfBytes){
+  if(!(pdfBytes instanceof ArrayBuffer)&&!ArrayBuffer.isView(pdfBytes))throw pdfRuntimeError('PDF_SOURCE_BYTES_INVALID','The approved PDF source did not provide readable binary data.');
+  const bytes=pdfBytes instanceof ArrayBuffer?new Uint8Array(pdfBytes.slice(0)):new Uint8Array(pdfBytes.buffer.slice(pdfBytes.byteOffset,pdfBytes.byteOffset+pdfBytes.byteLength));
+  if(bytes.length<100||new TextDecoder().decode(bytes.subarray(0,5))!=='%PDF-')throw pdfRuntimeError('PDF_SOURCE_HEADER_INVALID','The approved source asset does not begin with a valid PDF header.');
+  let task=null;
+  try{
+   task=pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false,useWorkerFetch:false});
+   return await withTimeout(task.promise,30000,'PDF_DOCUMENT_LOAD_TIMEOUT','PDF document parsing');
+  }catch(workerError){
+   try{await task?.destroy?.()}catch(_cleanupError){}
+   // Controlled fallback: render on the main thread only if the same-origin worker cannot start.
+   try{
+    const fallback=pdfjs.getDocument({data:bytes.slice(),disableWorker:true,isEvalSupported:false,useWorkerFetch:false});
+    return await withTimeout(fallback.promise,30000,'PDF_DOCUMENT_LOAD_TIMEOUT','PDF document parsing without a worker');
+   }catch(fallbackError){
+    throw pdfRuntimeError('PDF_DOCUMENT_LOAD_FAILED','PDF.js could not decode the approved source PDF. Worker attempt: '+workerError.message+'; main-thread fallback: '+fallbackError.message,fallbackError);
+   }
+  }
  }
  function dataBytes(data){const raw=String(data||'').split(',')[1];if(!raw)throw new Error('Invalid image data.');const binary=atob(raw),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes}
  function mimeOf(data){return /^data:image\/jpe?g/i.test(data)?'jpg':/^data:image\/png/i.test(data)?'png':null}
@@ -174,14 +194,19 @@
   return previewRevision;
  }
  async function renderPreview(container,candidate,manifest,signature,photos,answers={},trialInfo={}){
-  const revision=++previewRevision;bindTouchZoom(container);const [pdfjs]=await libraries();if(revision!==previewRevision)return;const stage=document.createElement('div');stage.className='yeti-pdf-preview-stage';
-  // This two-page operational checklist is intentionally rendered on the main thread. The hosted app is used in restricted/offline environments where the PDF.js worker CDN can be blocked; relying on that worker caused a blank preview even when the PDF.js library itself loaded.
-  const pdf=await pdfjs.getDocument({data:candidate.pdfBytes.slice(0),disableWorker:true,isEvalSupported:false}).promise;
-  if(revision!==previewRevision)return;
+  const revision=++previewRevision;bindTouchZoom(container);
+  const [pdfjs]=await libraries();if(revision!==previewRevision)return;
+  const stage=document.createElement('div');stage.className='yeti-pdf-preview-stage';
+  const pdf=await openPdfDocument(pdfjs,candidate.pdfBytes);
+  if(revision!==previewRevision){await pdf.destroy?.();return}
+  const expectedPages=Number(manifest?.sourcePages||manifest?.pageCount||0);
+  if(expectedPages&&pdf.numPages!==expectedPages){await pdf.destroy?.();throw pdfRuntimeError('PDF_PAGE_COUNT_MISMATCH','Approved package expects '+expectedPages+' pages, but the source PDF decoded as '+pdf.numPages+'. Preview activation was stopped.')}
   let pageWidth=0,pageHeight=0;
   for(let index=1;index<=pdf.numPages;index++){
-   const page=await pdf.getPage(index);if(revision!==previewRevision)return;
+   const page=await withTimeout(pdf.getPage(index),15000,'PDF_PAGE_DECODE_TIMEOUT','PDF page '+index+' decoding');if(revision!==previewRevision){await pdf.destroy?.();return}
    const base=page.getViewport({scale:1});
+   const expectedWidth=Number(manifest?.page?.width||0),expectedHeight=Number(manifest?.page?.height||0);
+   if(expectedWidth&&expectedHeight&&(Math.abs(base.width-expectedWidth)>1||Math.abs(base.height-expectedHeight)>1)){await pdf.destroy?.();throw pdfRuntimeError('PDF_PAGE_GEOMETRY_MISMATCH','PDF page '+index+' dimensions ('+base.width.toFixed(2)+' × '+base.height.toFixed(2)+' pt) do not match the approved package ('+expectedWidth+' × '+expectedHeight+' pt).');}
    const width=Math.max(600,container.clientWidth||1000),scale=width/base.width,viewport=page.getViewport({scale});
    // Keep each source/overlay canvas below conservative browser limits. A fixed 3x
    // multiplier exceeded Chromium's canvas area limit on wide desktop screens.
@@ -198,7 +223,9 @@
     const pixelWidth=Math.ceil(viewport.width*ratio),pixelHeight=Math.ceil(viewport.height*ratio);
     canvas.width=pixelWidth;canvas.height=pixelHeight;overlay.width=pixelWidth;overlay.height=pixelHeight;
     const context=canvas.getContext('2d');if(!context)throw new Error('Browser could not allocate the PDF preview canvas.');
-    await page.render({canvasContext:context,viewport,transform:[ratio,0,0,ratio,0,0]}).promise;
+    const renderTask=page.render({canvasContext:context,viewport,transform:[ratio,0,0,ratio,0,0]});
+    try{await withTimeout(renderTask.promise,45000,'PDF_PAGE_RENDER_TIMEOUT','PDF page '+index+' rendering')}
+    catch(error){renderTask.cancel?.();throw error}
    }
    try{await paintSource(renderPixelRatio)}
    catch(firstError){
@@ -217,6 +244,7 @@
   const cleanPhotos=safePhotos(photos);
   for(let i=0;i<cleanPhotos.length;i+=4)photoPage(stage,cleanPhotos.slice(i,i+4),pageWidth,pageHeight);
   if(revision===previewRevision){container.replaceChildren(stage);applyPreviewZoom(container)}
+  await pdf.destroy?.();
  }
  async function exportPdf(candidate,manifest,signature,photos,answers={},trialInfo={}){
   const [,PDFLib]=await libraries(),doc=await PDFLib.PDFDocument.load(candidate.pdfBytes.slice(0)),pages=doc.getPages();
@@ -261,5 +289,5 @@
   }
   return await doc.save();
  }
- root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,setPreviewZoom,getPreviewZoom});
+ root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,setPreviewZoom,getPreviewZoom,diagnostics:()=>({pdfjsVersion:root.pdfjsLib?.version||null,pdfLibAvailable:!!root.PDFLib,workerUrl:pdfJsWorkerUrl,workerOrigin:pdfJsWorkerUrl?new URL(pdfJsWorkerUrl).origin:null})});
 })(window);
