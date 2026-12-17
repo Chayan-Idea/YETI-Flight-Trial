@@ -8,8 +8,10 @@ assert(renderer.includes('MAX_CANVAS_PIXELS=8000000'),'PDF preview must cap per-
 assert(renderer.includes('MAX_CANVAS_SIDE=8192'),'PDF preview must cap canvas side length');
 assert(renderer.includes('renderPixelRatio/2'),'PDF page rendering must retry at a lower resolution after allocation failure');
 assert(renderer.includes('disableWorker:true'),'Daily checklist preview must not depend on an externally hosted PDF.js worker');
+assert(/^\\s*const pdf=await pdfjs\\.getDocument\\(/m.test(renderer),'PDF document load statement must be executable code, not swallowed by a line comment');
+assert(!renderer.includes('loaded.\\\\n  const pdf='),'PDF document load statement must use a real source-code line break');
 assert(renderer.includes('pdfJsWorkerUrl'),'PDF.js worker must follow the selected library CDN');
 assert(renderer.includes('pdfJsPromise=null')&&renderer.includes('pdfLibPromise=null'),'Failed CDN loads must be retryable');
-assert(html.includes('pdf-overlay-renderer.js?v=29'),'Renderer cache version must be refreshed');
+assert(html.includes('pdf-overlay-renderer.js?v=30'),'Renderer cache version must be refreshed');
 assert(html.includes('pdf-template-bootstrap.js?v=1'),'Approved template bootstrap must remain present');
 console.log('Daily Airworthiness PDF renderer fallback checks passed.');
