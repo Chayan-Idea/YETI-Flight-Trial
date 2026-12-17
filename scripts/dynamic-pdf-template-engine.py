@@ -25,7 +25,7 @@ def words_for_page(page):
     words = page.get_text("words", sort=True)
     method = "text"
     ocr_confidence = None
-    if len(words) < 4 or (len(words) < 12 and page.get_images(full=True)):
+    if len(words) < 2 or (len(words) < 12 and page.get_images(full=True)):
         try:
             import io, pytesseract
             from PIL import Image
