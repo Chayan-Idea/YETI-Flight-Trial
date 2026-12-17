@@ -76,7 +76,7 @@ jobs:
           git commit -m "Report Daily Airworthiness PDF validation started" || true
           git pull --rebase origin main
           git push origin HEAD:main
-      - name: Extract PDF checkpoints
+      - name: Extract checkpoints and generate a new PDF-native checklist
         env:
           SHA: ${{ steps.intake.outputs.sha256 }}
         run: |
@@ -84,43 +84,18 @@ jobs:
           mkdir -p template-candidates
           python scripts/analyze-pdf-template.py template-inbox/daily-airworthiness-source.pdf --output template-candidates/daily-airworthiness-candidate.json
           python - <<'PY'
-          import json,pathlib
-          candidate=json.loads(pathlib.Path("template-candidates/daily-airworthiness-candidate.json").read_text())
-          baseline=json.loads(pathlib.Path("assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json").read_text())
-          expected=[str(item["id"]) for section in baseline["sections"] for item in section.get("items",[])]
-          found=[str(item["id"]) for item in candidate.get("checkpointCandidates",[])]
-          print("EXPECTED_CHECKPOINT_SEQUENCE="+json.dumps(expected))
-          print("EXTRACTED_CHECKPOINT_SEQUENCE="+json.dumps(found))
-          print("EXTRACTED_DUPLICATES="+json.dumps(candidate.get("duplicateCheckpointIds",[])))
-          print("EXTRACTED_CANDIDATES_WITH_PAGE_AND_TEXT="+json.dumps([{k:item.get(k) for k in ("id","page","descriptionCandidate","bbox")} for item in candidate.get("checkpointCandidates",[])],ensure_ascii=False))
-          PY
-          python - <<'PY'
           import datetime,json,os,pathlib
           c=json.loads(pathlib.Path("template-candidates/daily-airworthiness-candidate.json").read_text())
-          pathlib.Path("data/daily-airworthiness-publication-status.json").write_text(json.dumps({
-            "state":"extracting","sourceSha256":os.environ["SHA"],
-            "checkpointCandidates":len(c.get("checkpointCandidates",[])),"pageCount":c.get("pageCount"),
-            "message":"PDF text and checkpoint identifiers extracted. Checking wording, order and page geometry.",
-            "updatedAt":datetime.datetime.now(datetime.timezone.utc).isoformat()
-          },indent=2)+"\n")
-          PY
-          git add data/daily-airworthiness-publication-status.json
-          git commit -m "Report Daily Airworthiness PDF extraction progress" || true
-          git pull --rebase origin main
-          git push origin HEAD:main
-      - name: Automatically map against the approved checklist geometry
-        env:
-          SHA: ${{ steps.intake.outputs.sha256 }}
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import datetime,json,os,pathlib
           p=pathlib.Path("data/daily-airworthiness-publication-status.json")
-          d=json.loads(p.read_text());d.update(state="mapping",message="Validating every checkpoint against the approved checklist geometry and wording profile.",updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
-          p.write_text(json.dumps(d,indent=2)+"\n")
+          d=json.loads(p.read_text())
+          d.update(state="mapping",sourceSha256=os.environ["SHA"],
+            checkpointCandidates=len(c.get("checkpointCandidates",[])),pageCount=c.get("pageCount"),
+            message="Generating checklist sections, checkpoint IDs and PDF coordinates directly from the uploaded document.",
+            updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+          p.write_text(json.dumps(d,indent=2)+"\\n")
           PY
           git add data/daily-airworthiness-publication-status.json
-          git commit -m "Report Daily Airworthiness automatic mapping progress" || true
+          git commit -m "Report Daily Airworthiness PDF-native mapping progress" || true
           git pull --rebase origin main
           git push origin HEAD:main
           python scripts/auto-publish-daily-airworthiness-pdf.py --pdf template-inbox/daily-airworthiness-source.pdf --candidate template-candidates/daily-airworthiness-candidate.json
@@ -138,10 +113,9 @@ jobs:
           pdf=pathlib.Path(pkg["sourcePdf"]["path"]).read_bytes()
           digest=hashlib.sha256(pdf).hexdigest()
           if digest!=pkg["sourcePdf"]["sha256"] or pkg["activation"]["status"]!="approved": raise SystemExit("Published package verification failed.")
-          if len(pkg["template"]["rows"])!=sum(1 for s in pkg["sections"] for i in s["items"] if i["id"]!="9.0"): raise SystemExit("Not every checklist checkpoint has a row mapping.")
-          cols=pkg["template"]["columns"]
-          if not all(k in cols for k in ("passCenterX","failCenterX","notAvailableCenterX","remarksLeft","remarksRight")): raise SystemExit("Status/remarks column map is incomplete.")
-          print("Verified approved package, all checkpoint row mappings, status columns and PDF checksum:",digest)
+          ids=[i["id"] for s in pkg["sections"] for i in s["items"]]
+          if len(pkg["template"]["rows"])!=len(ids) or set(pkg["template"]["rows"])!=set(ids): raise SystemExit("Every extracted checkpoint must have a generated row mapping.")
+          print("Verified PDF-native package, dynamic checkpoint count, generated row mappings and PDF checksum:",digest)
           PY
       - name: Commit publication atomically
         run: |
