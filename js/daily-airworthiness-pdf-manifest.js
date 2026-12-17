@@ -1,5 +1,5 @@
 /* Active approved Daily Airworthiness Checklist PDF v3.0.0. Coordinates use top-left PDF points. */
-window.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json";
+window.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/IF_YETI_TD0_FTR_CKT_005/v-85a99dde812c/template-package.json";
 window.YETI_DAILY_AIRWORTHINESS_PDF_MANIFEST={
   "schemaVersion": 1,
   "templateId": "IF_YETI_TD0_FTR_CKT_005",
