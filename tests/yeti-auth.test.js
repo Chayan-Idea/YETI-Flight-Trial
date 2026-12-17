@@ -51,7 +51,7 @@ assert.match(navigationJs, /activeWorkDomain!=='vv'/, 'V&V module navigation mus
 assert.match(navigationJs, /if\(isQc\)[\s\S]*?panel\.hidden=true/, 'QC domain must hide all V&V module panels');
 assert.match(navigationJs, /module-tabs/, 'V&V module navigation must be hidden in QC domain');
 assert.match(sw, /'\.\/js\/yeti-work-domain\.js'/, 'domain routing script must be cached in the offline shell');
-assert.match(sw, /yeti-flight-trial-shell-v237/, 'offline shell cache must be versioned for domain routing');
+assert.match(sw, /yeti-flight-trial-shell-v238/, 'offline shell cache must be versioned for domain routing');
 
 assert.match(html, /app\.css\?v=14/, 'main stylesheet must be cache-busted for QC navigation visibility');
 assert.match(appCss, /\.module-tabs\[hidden\][\s\S]*?display:\s*none\s*!important/, 'hidden V&V module tabs must remain hidden despite grid/flex display rules');
