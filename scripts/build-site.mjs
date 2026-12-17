@@ -26,6 +26,20 @@ for(const dir of requiredDirs){
   filter:entry=>!entry.toLowerCase().endsWith('.md')&&!entry.endsWith('.map')
  });
 }
+// Keep only the currently published Daily Airworthiness PDF package in the Pages artifact.
+// Previous immutable versions remain in Git history but are not shipped or served to users.
+const manifestText=fs.readFileSync(path.join(OUT,'js/daily-airworthiness-pdf-manifest.js'),'utf8');
+const activePackageMatch=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["']([^"']+)["']/);
+if(!activePackageMatch)throw new Error('Active Daily Airworthiness package pointer is missing from the production build.');
+const activePackageRelative=activePackageMatch[1].replace(/^\.\//,'');
+const templateRoot=path.join(OUT,'assets/templates/IF_YETI_TD0_FTR_CKT_005');
+const activePackagePath=path.resolve(OUT,activePackageRelative);
+const activeVersionDir=path.dirname(activePackagePath);
+if(!activePackagePath.startsWith(templateRoot+path.sep)||!fs.existsSync(activePackagePath))throw new Error('Active Daily Airworthiness package is missing or outside its template directory.');
+for(const entry of fs.readdirSync(templateRoot,{withFileTypes:true})){
+ const candidate=path.join(templateRoot,entry.name);
+ if(entry.isDirectory()&&path.resolve(candidate)!==path.resolve(activeVersionDir))fs.rmSync(candidate,{recursive:true,force:true});
+}
 function walk(dir){
  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
   const full=path.join(dir,entry.name);
