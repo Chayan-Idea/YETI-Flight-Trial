@@ -1,8 +1,12 @@
 {
-  "state": "mapping",
+  "state": "published",
   "sourceSha256": "85a99dde812caf7367d56aeef59e4caea26927b7da3c898777f7b27bda759c17",
-  "message": "Generating checklist sections, checkpoint IDs and PDF coordinates directly from the uploaded document.",
-  "updatedAt": "2026-12-17T13:31:40.719822+00:00",
-  "checkpointCandidates": 61,
-  "pageCount": 2
-}\n
+  "templateId": "IF_YETI_TD0_FTR_CKT_005",
+  "version": "v-85a99dde812c",
+  "packageUrl": "./assets/templates/IF_YETI_TD0_FTR_CKT_005/v-85a99dde812c/template-package.json",
+  "checkpointCount": 61,
+  "sectionCount": 9,
+  "pageCount": 2,
+  "message": "New PDF published with 61 dynamically extracted checkpoints. No previous checklist profile was used.",
+  "updatedAt": "2026-12-17T13:31:42.759131+00:00"
+}
