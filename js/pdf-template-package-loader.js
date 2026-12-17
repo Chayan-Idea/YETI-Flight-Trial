@@ -21,7 +21,7 @@
   const ids=(pkg.sections||[]).flatMap(s=>(s.items||[]).map(i=>i.id));
   if(!ids.length)errors.push('No checklist checkpoints found.');
   if(new Set(ids).size!==ids.length)errors.push('Duplicate checkpoint IDs found.');
-  const requiresChecklistMap=pkg.activation?.status==='approved'||pkg.template?.signatureMode!=='append-signature-page';
+  const requiresChecklistMap=pkg.activation?.status==='approved';
   if(requiresChecklistMap){
    for(const id of ids){
     const row=pkg.template?.rows?.[id];
