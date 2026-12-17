@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');
+const renderer=fs.readFileSync('js/pdf-overlay-renderer.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+assert(renderer.includes('cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'),'PDF.js jsDelivr fallback missing');
+assert(renderer.includes('unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'),'PDF.js unpkg fallback missing');
+assert(renderer.includes('cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'),'pdf-lib jsDelivr fallback missing');
+assert(renderer.includes('pdfJsWorkerUrl'),'PDF.js worker must follow the selected library CDN');
+assert(renderer.includes('pdfJsPromise=null')&&renderer.includes('pdfLibPromise=null'),'Failed CDN loads must be retryable');
+assert(html.includes('pdf-overlay-renderer.js?v=27'),'Renderer cache version must be refreshed');
+assert(html.includes('pdf-template-bootstrap.js?v=1'),'Approved template bootstrap must remain present');
+console.log('Daily Airworthiness PDF renderer fallback checks passed.');
