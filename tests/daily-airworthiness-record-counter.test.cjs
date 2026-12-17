@@ -11,5 +11,5 @@ for(const [label,answer,expected] of [
 assert(source.includes('let n=s.items.filter(isItemRecorded).length;'),'Section header must count any recorded field.');
 assert(source.includes('const recorded=sec.items.filter(isItemRecorded).length;'),'Live section counter must use the shared predicate.');
 assert(source.includes('saveChecklistState();refreshDailyChecklistCounters();scheduleLivePdfPreview(false)'),'Typing in a text field must refresh counters immediately.');
-assert(source.includes('saveChecklistState();scheduleLivePdfPreview(t.dataset.k===\\'status\\');refreshDailyChecklistCounters()'),'Changing a field must refresh counters immediately.');
+assert(source.includes("saveChecklistState();scheduleLivePdfPreview(t.dataset.k==='status');refreshDailyChecklistCounters()"),'Changing a field must refresh counters immediately.');
 console.log('Daily Airworthiness text-input and section-record-counter checks passed.');
