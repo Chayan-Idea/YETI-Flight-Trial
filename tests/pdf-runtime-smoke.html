@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YETI PDF Runtime Smoke Test</title></head>
+<body>
+  <main><h1>YETI PDF Runtime Smoke Test</h1><pre id="result" role="status">Starting local PDF runtime verification…</pre><div id="preview" style="width:1000px;max-width:100%;height:800px;overflow:auto"></div></main>
+  <script src="../js/daily-airworthiness-pdf-manifest.js?v=6"></script>
+  <script src="../js/pdf-template-package-loader.js?v=5"></script>
+  <script src="../js/pdf-overlay-renderer.js?v=33"></script>
+  <script>
+  window.runYetiPdfRuntimeSmoke=async function(){
+    const result=document.getElementById('result');
+    try{
+      const packageUrl=window.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL;
+      if(!packageUrl)throw new Error('Published PDF package pointer is missing.');
+      const candidate=await window.YETI_PDF_TEMPLATE_PACKAGE.load(packageUrl);
+      const [pdfjs,PDFLib]=await window.YETI_PDF_OVERLAY_RENDERER.libraries();
+      await window.YETI_PDF_OVERLAY_RENDERER.renderPreview(
+        document.getElementById('preview'),candidate,candidate.package.template,null,[],{},{});
+      const renderedPages=document.querySelectorAll('#preview .yeti-pdf-source-page').length;
+      if(renderedPages!==candidate.package.document.pageCount)throw new Error('Rendered '+renderedPages+' pages; expected '+candidate.package.document.pageCount+'.');
+      const exported=await window.YETI_PDF_OVERLAY_RENDERER.exportPdf(candidate,candidate.package.template,null,[],{},{});
+      const exportedDoc=await PDFLib.PDFDocument.load(exported);
+      const exportedPages=exportedDoc.getPageCount();
+      if(exportedPages!==candidate.package.document.pageCount)throw new Error('Export contains '+exportedPages+' pages; expected '+candidate.package.document.pageCount+'.');
+      const diagnostics=window.YETI_PDF_OVERLAY_RENDERER.diagnostics();
+      if(diagnostics.pdfjsVersion!=='3.11.174')throw new Error('Unexpected PDF.js runtime version: '+diagnostics.pdfjsVersion);
+      if(diagnostics.workerOrigin!==location.origin)throw new Error('PDF.js worker is not same-origin.');
+      const report={status:'PASS',pdfjsVersion:pdfjs.version,pdfLibAvailable:!!PDFLib.PDFDocument,workerUrl:diagnostics.workerUrl,workerOrigin:diagnostics.workerOrigin,sourcePages:candidate.package.document.pageCount,renderedPages,exportedPages,sourceSha256:candidate.package.sourcePdf.sha256};
+      result.textContent=JSON.stringify(report,null,2);
+      return report;
+    }catch(error){
+      const report={status:'FAIL',code:error.code||'PDF_RUNTIME_SMOKE_FAILED',message:error.message};
+      result.textContent=JSON.stringify(report,null,2);
+      throw error;
+    }
+  };
+  </script>
+</body>
+</html>
