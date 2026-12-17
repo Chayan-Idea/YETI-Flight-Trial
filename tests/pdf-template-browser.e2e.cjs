@@ -51,7 +51,7 @@ const server = http.createServer((req,res)=>{
    if(!candidate.validation.valid)throw new Error('Candidate package did not validate');
    if(candidate.validation.checkpointCount!==window.YETI_ACTIVE_PDF_TEMPLATE.validation.checkpointCount)throw new Error('User interaction count does not match the approved PDF package');
    const [pdfjs]=await renderer.libraries();
-   const original=await pdfjs.getDocument({data:candidate.pdfBytes.slice(0)}).promise;
+   const original=await pdfjs.getDocument({data:candidate.pdfBytes.slice(0),disableWorker:true,isEvalSupported:false}).promise;
    if(original.numPages!==2)throw new Error('Master PDF must contain exactly two original pages');
    const originalText=[];
    for(let i=1;i<=original.numPages;i++){const p=await original.getPage(i);const t=await p.getTextContent();originalText.push(t.items.map(x=>x.str).join(' '))}
