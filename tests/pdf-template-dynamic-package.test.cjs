@@ -6,6 +6,12 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync('js/pdf-template-manager.js','utf8'),sandbox);
 vm.runInContext(fs.readFileSync('js/pdf-template-package-loader.js','utf8'),sandbox);
 vm.runInContext(fs.readFileSync('js/pdf-coordinate-mapper.js','utf8'),sandbox);
+const appSource=fs.readFileSync('js/flight-preparation.js','utf8');
+const staticTemplate=fs.readFileSync('js/daily-airworthiness-template.js','utf8');
+const activeManifest=fs.readFileSync('js/daily-airworthiness-pdf-manifest.js','utf8');
+assert(!appSource.includes('const BASE=['),'Runtime must not carry a hardcoded checklist baseline.');
+assert(staticTemplate.includes('YETI_DAILY_AIRWORTHINESS_TEMPLATE=[]'),'Static checklist schema must remain empty.');
+assert(activeManifest.includes('YETI_DAILY_AIRWORTHINESS_PDF_MANIFEST=null'),'Manifest must not retain previous checkpoint geometry.');
 const sections=[{title:'New PDF Section',items:Array.from({length:64},(_,i)=>({id:(i+1)+'.1',title:'Checkpoint '+(i+1),criteria:[]}))}];
 const rows=Object.fromEntries(sections[0].items.map((item,i)=>[item.id,[Math.floor(i/24)+1,80+(i%24)*12]]));
 const pkg={packageVersion:1,activation:{status:'approved'},document:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-dynamic',pageCount:3,pageWidth:612,pageHeight:792},
