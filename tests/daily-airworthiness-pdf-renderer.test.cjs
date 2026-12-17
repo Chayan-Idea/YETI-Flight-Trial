@@ -13,6 +13,9 @@ assert(pdfLib.includes('PDFDocument')&&pdfLib.includes('PDFLib'),'Vendored pdf-l
 assert(renderer.includes('./vendor/pdf-runtime/pdf.min.js'),'Renderer must load PDF.js from the same-origin vendor directory');
 assert(renderer.includes('./vendor/pdf-runtime/pdf.worker.min.js'),'Renderer must use the same-origin matching PDF.js worker');
 assert(renderer.includes('./vendor/pdf-runtime/pdf-lib.min.js'),'Renderer must load pdf-lib locally');
+assert(renderer.includes('loadIsolatedPdfJs'),'Daily Airworthiness must own an isolated PDF.js runtime loader');
+assert(renderer.includes("Object.getOwnPropertyDescriptor(root,'pdfjsLib')"),'Daily Airworthiness must preserve an existing PDF.js global descriptor');
+assert(renderer.includes("pdfJsLibrary?.version||null"),'Diagnostics must report the isolated Daily Airworthiness PDF.js version');
 assert(!renderer.includes('cdnjs.cloudflare.com')&&!renderer.includes('cdn.jsdelivr.net')&&!renderer.includes('unpkg.com'),'Daily Airworthiness renderer must not depend on external CDNs');
 assert(renderer.includes('PDF_DOCUMENT_LOAD_FAILED')&&renderer.includes('PDF_RUNTIME_ASSET_LOAD_FAILED'),'Renderer must expose actionable runtime diagnostics');
 assert(renderer.includes('PDF_PAGE_COUNT_MISMATCH')&&renderer.includes('PDF_PAGE_GEOMETRY_MISMATCH'),'Renderer must reject a PDF that disagrees with its approved package geometry');
