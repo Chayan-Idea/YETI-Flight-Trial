@@ -1,7 +1,7 @@
 /* Original-PDF renderer with shared live overlays for preview and export. */
 (function(root){
  'use strict';
- let pdfJsPromise=null,pdfLibPromise=null,previewRevision=0,previewZoom=1,pdfJsWorkerUrl='';
+ let pdfJsPromise=null,pdfJsLibrary=null,pdfLibPromise=null,previewRevision=0,previewZoom=1,pdfJsWorkerUrl='';
   const MIN_PREVIEW_ZOOM=.75,MAX_PREVIEW_ZOOM=3;
   function clampZoom(value){return Math.min(MAX_PREVIEW_ZOOM,Math.max(MIN_PREVIEW_ZOOM,Number(value)||1))}
   function applyPreviewZoom(container){
@@ -80,6 +80,7 @@
    existingLibrary.GlobalWorkerOptions.workerSrc=workerUrl.href;
    existingLibrary.GlobalWorkerOptions.workerPort=null;
    pdfJsWorkerUrl=workerUrl.href;
+   pdfJsLibrary=existingLibrary;
    return existingLibrary;
   }
   const url=new URL('./vendor/pdf-runtime/pdf.min.js',document.baseURI);
@@ -111,6 +112,7 @@
   isolatedLibrary.GlobalWorkerOptions.workerSrc=workerUrl.href;
   isolatedLibrary.GlobalWorkerOptions.workerPort=null;
   pdfJsWorkerUrl=workerUrl.href;
+  pdfJsLibrary=isolatedLibrary;
   return isolatedLibrary;
  }
  async function libraries(){
@@ -322,5 +324,5 @@
   }
   return await doc.save();
  }
- root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,setPreviewZoom,getPreviewZoom,diagnostics:()=>({pdfjsVersion:pdfJsPromise?undefined:null,pdfLibAvailable:!!root.PDFLib,workerUrl:pdfJsWorkerUrl,workerOrigin:pdfJsWorkerUrl?new URL(pdfJsWorkerUrl).origin:null})});
+ root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,setPreviewZoom,getPreviewZoom,diagnostics:()=>({pdfjsVersion:pdfJsLibrary?.version||null,pdfLibAvailable:!!root.PDFLib,workerUrl:pdfJsWorkerUrl,workerOrigin:pdfJsWorkerUrl?new URL(pdfJsWorkerUrl).origin:null})});
 })(window);
