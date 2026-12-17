@@ -16,7 +16,7 @@ const sections=[{title:'New PDF Section',items:Array.from({length:64},(_,i)=>({i
 const rows=Object.fromEntries(sections[0].items.map((item,i)=>[item.id,[Math.floor(i/24)+1,80+(i%24)*12]]));
 const pkg={packageVersion:1,activation:{status:'approved'},document:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-dynamic',pageCount:3,pageWidth:612,pageHeight:792},
  sourcePdf:{path:'assets/templates/new.pdf',sha256:'a'.repeat(64)},
- template:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-dynamic',sourcePages:3,page:{width:612,height:792},rows,rowGeometry:{heights:{}},columns:{},signatureMode:'append-signature-page'},sections};
+ template:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-dynamic',sourcePages:3,page:{width:612,height:792},rows,rowGeometry:{heights:{}},columns:{passCenterX:500,failCenterX:530,notAvailableCenterX:560,remarksLeft:590,remarksRight:612},signatureMode:'append-signature-page'},sections};
 const validation=sandbox.window.YETI_PDF_TEMPLATE_PACKAGE.validatePackage(pkg);
 assert.equal(validation.valid,true,validation.errors.join(' '));
 assert.equal(validation.checkpointCount,64);
