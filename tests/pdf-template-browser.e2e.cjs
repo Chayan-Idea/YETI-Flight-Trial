@@ -62,6 +62,12 @@ const server = http.createServer((req,res)=>{
    for(let i=0;i<5;i++){const c=document.createElement('canvas');c.width=240;c.height=160;const x=c.getContext('2d');x.fillStyle=['#d22','#2a5','#26c','#da2','#927'][i];x.fillRect(0,0,240,160);x.fillStyle='#fff';x.font='bold 24px Arial';x.fillText('QA PHOTO '+(i+1),18,85);photos.push({name:'QA PHOTO '+(i+1),category:'daily',data:c.toDataURL('image/png')})}
    const mount=document.createElement('div');mount.id='pdf-e2e-mount';mount.style.width='1100px';document.body.appendChild(mount);
    await renderer.renderPreview(mount,candidate,pkg.template,signature,photos);
+   const wideMount=document.createElement('div');wideMount.id='pdf-e2e-wide-mount';wideMount.style.width='1638px';document.body.appendChild(wideMount);
+   await renderer.renderPreview(wideMount,candidate,pkg.template,null,[],{},{});
+   const wideCanvases=[...wideMount.querySelectorAll('.yeti-pdf-source-page canvas')];
+   if(wideMount.querySelectorAll('.yeti-pdf-source-page').length!==2)throw new Error('Wide-screen preview did not render all original PDF pages');
+   if(wideCanvases.some(c=>c.width*c.height>8000000))throw new Error('Wide-screen preview exceeded the safe per-canvas pixel budget');
+   wideMount.remove();
    const sourcePages=mount.querySelectorAll('.yeti-pdf-source-page').length;
    const photoPages=mount.querySelectorAll('.yeti-pdf-photo-page').length;
    const overlay=mount.querySelectorAll('.yeti-pdf-source-page')[1].querySelector('canvas:nth-child(2)');

@@ -182,16 +182,32 @@
    const page=await pdf.getPage(index);if(revision!==previewRevision)return;
    const base=page.getViewport({scale:1});
    const width=Math.max(600,container.clientWidth||1000),scale=width/base.width,viewport=page.getViewport({scale});
-   // Render the preview canvas at 3x its CSS dimensions so pinch zoom up to 300%
-   // enlarges real raster detail rather than magnifying a low-resolution bitmap.
-   const renderPixelRatio=3;
+   // Keep each source/overlay canvas below conservative browser limits. A fixed 3x
+   // multiplier exceeded Chromium's canvas area limit on wide desktop screens.
+   const MAX_CANVAS_PIXELS=8000000,MAX_CANVAS_SIDE=8192,MAX_RENDER_RATIO=2;
+   const cssPixels=Math.max(1,viewport.width*viewport.height);
+   let renderPixelRatio=Math.min(MAX_RENDER_RATIO,Math.sqrt(MAX_CANVAS_PIXELS/cssPixels),MAX_CANVAS_SIDE/Math.max(viewport.width,viewport.height));
+   renderPixelRatio=Math.max(0.5,renderPixelRatio);
    if(index===1){pageWidth=viewport.width;pageHeight=viewport.height;}
    const wrap=document.createElement('div');wrap.className='yeti-pdf-source-page';wrap.style.cssText='position:relative;width:100%;max-width:'+viewport.width+'px;margin:0 auto 18px;background:#fff;box-shadow:0 2px 12px #0002';
-   const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width*renderPixelRatio);canvas.height=Math.ceil(viewport.height*renderPixelRatio);canvas.style.cssText='display:block;width:100%;height:auto';
-   const overlay=document.createElement('canvas');overlay.width=canvas.width;overlay.height=canvas.height;overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+   const canvas=document.createElement('canvas');canvas.style.cssText='display:block;width:100%;height:auto';
+   const overlay=document.createElement('canvas');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
    wrap.append(canvas,overlay);stage.appendChild(wrap);
-   await page.render({canvasContext:canvas.getContext('2d'),viewport,transform:[renderPixelRatio,0,0,renderPixelRatio,0,0]}).promise;if(revision!==previewRevision)return;
-   const overlayContext=overlay.getContext('2d');overlayContext.save();overlayContext.scale(renderPixelRatio,renderPixelRatio);
+   async function paintSource(ratio){
+    const pixelWidth=Math.ceil(viewport.width*ratio),pixelHeight=Math.ceil(viewport.height*ratio);
+    canvas.width=pixelWidth;canvas.height=pixelHeight;overlay.width=pixelWidth;overlay.height=pixelHeight;
+    const context=canvas.getContext('2d');if(!context)throw new Error('Browser could not allocate the PDF preview canvas.');
+    await page.render({canvasContext:context,viewport,transform:[ratio,0,0,ratio,0,0]}).promise;
+   }
+   try{await paintSource(renderPixelRatio)}
+   catch(firstError){
+    if(revision!==previewRevision)return;
+    renderPixelRatio=Math.max(0.5,renderPixelRatio/2);
+    try{await paintSource(renderPixelRatio)}
+    catch(retryError){throw new Error('PDF page '+index+' could not be rasterized within browser canvas limits. Initial: '+firstError.message+'; retry: '+retryError.message)}
+   }
+   if(revision!==previewRevision)return;
+   const overlayContext=overlay.getContext('2d');if(!overlayContext)throw new Error('Browser could not allocate the PDF overlay canvas.');overlayContext.save();overlayContext.scale(renderPixelRatio,renderPixelRatio);
    drawLivePreview(overlayContext,manifest,answers,trialInfo,viewport.width/(manifest?.page?.width||base.width),viewport.height/(manifest?.page?.height||base.height),index);
    if(signature&&signatureBox(manifest)?.page===index)await drawSignaturePreview(overlayContext,signature,manifest,index,scale);
    overlayContext.restore();
