@@ -9,8 +9,16 @@
  let pending=false,pendingSha='',startedAt=0,timer=null,busy=false;
  const say=(message,type='')=>{status.textContent=message;status.classList.toggle('is-success',type==='success');status.classList.toggle('is-error',type==='error');};
  const admin=()=>document.body.dataset.yetiAuthRole==='admin';
- function showMode(isEdit){actions.hidden=!isEdit;read.classList.toggle('is-active',!isEdit);edit.classList.toggle('is-active',isEdit);}
- if(admin())panel.hidden=false;
+ function showMode(isEdit){actions.hidden=!isEdit;read.classList.toggle('is-active',!isEdit);edit.classList.toggle('is-active',isEdit);read.setAttribute('aria-pressed',String(!isEdit));edit.setAttribute('aria-pressed',String(isEdit));}
+ function syncAdminVisibility(){
+  const allowed=admin();
+  panel.hidden=!allowed;
+  if(!allowed)showMode(false);
+ }
+ // Auth is loaded before this file, but the Admin login event occurs later.
+ // Also handle a valid session restored before this script executes.
+ syncAdminVisibility();
+ document.addEventListener('yeti:auth-role-changed',syncAdminVisibility);
  read.addEventListener('click',()=>showMode(false));
  edit.addEventListener('click',()=>{if(!admin())return;showMode(true);say('Choose the replacement PDF. The current approved PDF remains active during candidate analysis and human review.');});
  file.addEventListener('change',async()=>{
