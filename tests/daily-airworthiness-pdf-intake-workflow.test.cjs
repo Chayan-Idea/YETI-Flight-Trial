@@ -11,7 +11,9 @@ assert(!workflow.includes("review_required"),"Automatic pipeline must not stop a
 assert(workflow.includes("git add assets/templates js/daily-airworthiness-pdf-manifest.js service-worker.js data/daily-airworthiness-publication-status.json"));
 assert(workflow.includes("git pull --rebase origin main"),"Status and publication commits must reconcile with main.");
 assert(publisher.includes("approved profile"));
-assert(publisher.includes("found_ids!=expected_ids"),"Checkpoint sequence mismatch must fail closed.");
+assert(publisher.includes("expected_set=set(expected_ids)") && publisher.includes("found_set=set(found_by_id)"),"Every expected checkpoint ID must exist exactly once.");
+assert(publisher.includes("if ident in found_by_id"),"Duplicate extracted checkpoint IDs must fail closed.");
+assert(publisher.includes("missing={missing}") && publisher.includes("unexpected={unexpected}"),"Missing and unexpected checkpoint IDs must be reported.");
 assert(publisher.includes("SequenceMatcher"),"Extracted checkpoint wording must be checked.");
 assert(publisher.includes("page.rotation!=0"),"Rotated pages must fail closed.");
 assert(publisher.includes("column map"));
