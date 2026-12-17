@@ -14,8 +14,9 @@
       if(!packageUrl)throw new Error('Published PDF package pointer is missing.');
       const candidate=await window.YETI_PDF_TEMPLATE_PACKAGE.load(packageUrl);
       const [pdfjs,PDFLib]=await window.YETI_PDF_OVERLAY_RENDERER.libraries();
+      const renderManifest={...candidate.package.template,sourcePages:candidate.package.document.pageCount};
       await window.YETI_PDF_OVERLAY_RENDERER.renderPreview(
-        document.getElementById('preview'),candidate,candidate.package.template,null,[],{},{});
+        document.getElementById('preview'),candidate,renderManifest,null,[],{},{});
       const renderedPages=document.querySelectorAll('#preview .yeti-pdf-source-page').length;
       if(renderedPages!==candidate.package.document.pageCount)throw new Error('Rendered '+renderedPages+' pages; expected '+candidate.package.document.pageCount+'.');
       const exported=await window.YETI_PDF_OVERLAY_RENDERER.exportPdf(candidate,candidate.package.template,null,[],{},{});
