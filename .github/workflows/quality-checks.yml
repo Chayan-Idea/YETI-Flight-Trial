@@ -193,7 +193,7 @@ jobs:
           grep -q 'cdn.jsdelivr.net/npm/pdfjs-dist' /tmp/yeti-pdf-renderer.js
           grep -q 'pdfJsWorkerUrl' /tmp/yeti-pdf-renderer.js
           grep -q 'disableWorker:true' /tmp/yeti-pdf-renderer.js
-          grep -Eq '^[[:space:]]*const pdf=await pdfjs\\.getDocument\\(' /tmp/yeti-pdf-renderer.js
+          grep -Eq '^[[:space:]]*const pdf=await pdfjs\.getDocument\(' /tmp/yeti-pdf-renderer.js
           grep -q '"status": "approved"' /tmp/yeti-daily-pdf-package.json
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-trial-sop-editor.js?v=26" -o /tmp/yeti-sop-editor.js
           curl --fail --silent --show-error --location "${SITE_URL}css/flight-trial-sop-reader.css?v=4" -o /tmp/yeti-sop-reader.css
