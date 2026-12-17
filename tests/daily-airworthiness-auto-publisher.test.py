@@ -49,7 +49,7 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert package["template"]["columns"]["failCenterX"]==527.5
         assert package["template"]["columns"]["notAvailableCenterX"]==569
         assert set(package["template"]["header"])=={"trialPhase","trialStage","flightPlace","flightDate"}
-        assert all(box["width"]>0 and box["height"]>0 for box in package["template"]["header"].values())
+        assert all(box["width"]>=24 and box["height"]>0 for box in package["template"]["header"].values())
         assert package["template"]["signatureMode"]=="append-signature-page"
         assert package["extraction"]["previousTemplateDependency"] is False
         assert "old/package" not in mod.MANIFEST.read_text()
