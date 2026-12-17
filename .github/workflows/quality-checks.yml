@@ -297,7 +297,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -Eq "yeti-flight-trial-shell-v[0-9]+" /tmp/yeti-service-worker.js
+          grep -q 'yeti-flight-trial-shell-v257' /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
@@ -311,6 +311,9 @@ jobs:
             curl --fail --silent --show-error --location "${SITE_URL}${asset}" -o "/tmp/$(basename "$asset")"
             test -s "/tmp/$(basename "$asset")"
           done
+          grep -q '3.11.174' /tmp/pdf.min.js
+          grep -q '3.11.174' /tmp/pdf.worker.min.js
+          grep -q 'PDFLib' /tmp/pdf-lib.min.js
           curl --fail --silent --show-error --location "${SITE_URL}tests/pdf-runtime-smoke.html" -o /tmp/yeti-pdf-runtime-smoke.html
           grep -q 'runYetiPdfRuntimeSmoke' /tmp/yeti-pdf-runtime-smoke.html
           SITE_URL="$SITE_URL" node tests/pdf-runtime-live.e2e.cjs
