@@ -23,9 +23,9 @@
 
 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Daily Airworthiness Checklist</h2><p class="muted" id="sourceMeta">Daily Airworthiness Checklist</p></div></div>
 <section class="card daily-pdf-admin-card" id="dailyAirworthinessPdfAdmin" hidden>
- <div class="daily-pdf-admin-heading"><div><b>Daily Airworthiness PDF — Admin Control</b><p class="muted">Upload a replacement reference PDF. The active approved checklist remains unchanged until the candidate is reviewed and formally approved.</p></div>
+ <div class="daily-pdf-admin-heading"><div><b>Daily Airworthiness PDF — Admin Control</b><p class="muted">Upload a replacement reference PDF. The newly uploaded PDF becomes the source of truth after automatic extraction and validation. Checkpoint count, sections and row geometry are generated from that PDF; no previous checklist is required.</p></div>
  <div class="row"><button type="button" class="btn alt" id="dailyPdfReadModeBtn">Read View Mode</button><button type="button" class="btn alt" id="dailyPdfEditModeBtn">Edit View Mode</button></div></div>
- <div id="dailyPdfEditActions" hidden><label for="dailyAirworthinessPdfInput"><b>UPLOAD REPLACEMENT REFERENCE DOCUMENT (PDF)</b></label><input id="dailyAirworthinessPdfInput" type="file" accept=".pdf,application/pdf"><p class="muted">PDF only · Maximum 18 MB recommended. Proceed creates a signed-checksum JSON submission package for GitHub. Extraction is review-only; it cannot replace the active checklist automatically.</p><button type="button" class="btn" id="dailyPdfProceedBtn" disabled>Proceed and Update in the Webpage</button></div>
+ <div id="dailyPdfEditActions" hidden><label for="dailyAirworthinessPdfInput"><b>UPLOAD REPLACEMENT REFERENCE DOCUMENT (PDF)</b></label><input id="dailyAirworthinessPdfInput" type="file" accept=".pdf,application/pdf"><p class="muted">PDF only · Maximum 18 MB recommended. Proceed creates a checksum-verified JSON submission package for GitHub. After you upload the JSON to template-inbox/ and commit it, GitHub automatically extracts every checkpoint and publishes the new PDF-native checklist.</p><button type="button" class="btn" id="dailyPdfProceedBtn" disabled>Proceed and Update in the Webpage</button></div>
  <p id="dailyPdfPublicationStatus" class="flight-trial-sop-status" role="status" aria-live="polite">The currently approved Daily Airworthiness PDF is active for all users.</p>
  <div id="dailyPdfCandidateLink" hidden></div>
 </section>
@@ -151,11 +151,11 @@
 
 <script src="./js/daily-airworthiness-template.js?v=3"></script>
 <script src="./js/daily-airworthiness-pdf-manifest.js?v=4"></script>
-<script src="./js/pdf-template-manager.js?v=1"></script>
+<script src="./js/pdf-template-manager.js?v=2"></script>
 <script src="./js/pdf-coordinate-mapper.js?v=3"></script>
-<script src="./js/pdf-template-package-loader.js?v=2"></script>
+<script src="./js/pdf-template-package-loader.js?v=3"></script>
 <script src="./js/pdf-overlay-renderer.js?v=31"></script>
-<script src="./js/pdf-template-bootstrap.js?v=1"></script>
+<script src="./js/pdf-template-bootstrap.js?v=2"></script>
 <script src="./js/flight-preparation.js?v=22"></script>
 <script src="./js/main-navigation.js?v=8"></script>
 <script src="./js/page-zoom-lock.js?v=2"></script>
