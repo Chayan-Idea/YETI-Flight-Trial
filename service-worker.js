@@ -68,6 +68,10 @@ self.addEventListener('fetch',event=>{
   }));
   return;
  }
+ // SOP reader retains its independently pinned PDF.js 4.10.38 cache path.
+ if((requestUrl.origin==='https://cdn.jsdelivr.net'||requestUrl.origin==='https://unpkg.com')&&requestUrl.pathname.includes('/pdfjs-dist@4.10.38/build/')){
+  event.respondWith(caches.open(CACHE).then(async cache=>{const cached=await cache.match(req);if(cached)return cached;const response=await fetch(req);if(response.ok)cache.put(req,response.clone()).catch(()=>{});return response;}));return;
+ }
  // Daily Airworthiness PDF.js and pdf-lib are same-origin shell assets; no CDN runtime cache is used.
  if(requestUrl.origin!==self.location.origin)return;
  const pathname=requestUrl.pathname.toLowerCase();
