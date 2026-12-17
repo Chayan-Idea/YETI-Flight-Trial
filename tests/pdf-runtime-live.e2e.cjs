@@ -16,7 +16,7 @@ const {chromium}=require('playwright');
   const page=await context.newPage();
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(error.message));
-  const response=await page.goto(site+'tests/pdf-runtime-smoke.html',{waitUntil:'domcontentloaded',timeout:30000});
+  const response=await page.goto(site+'pdf-runtime-smoke.html',{waitUntil:'domcontentloaded',timeout:30000});
   assert(response&&response.ok(), 'PDF runtime smoke page must load from GitHub Pages.');
   const report=await page.evaluate(()=>window.runYetiPdfRuntimeSmoke());
   assert.equal(report.status,'PASS');
