@@ -38,11 +38,12 @@
   return {x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2};
  }
  function getCheckpointAnchors(manifest,id){
-  const row=getRowCellBounds(manifest,id),cols=manifest?.columns;if(!row||!cols)return null;
-  const centerY=row.centerY;
-  return {page:row.page,row,pass:{x:cols.passCenterX,y:centerY},fail:{x:cols.failCenterX,y:centerY},notAvailable:{x:cols.notAvailableCenterX,y:centerY},
-   remarks:{x:(cols.remarksLeft+cols.remarksRight)/2,y:centerY},
-   remarksBounds:{x:cols.remarksLeft,y:row.y,width:cols.remarksRight-cols.remarksLeft,height:row.height}};
+  const row=getRowCellBounds(manifest,id),cols=manifest?.columns||{};if(!row)return null;
+  const centerY=row.centerY,point=x=>Number.isFinite(x)?{x,y:centerY}:null;
+  const hasRemarks=Number.isFinite(cols.remarksLeft)&&Number.isFinite(cols.remarksRight)&&cols.remarksRight>cols.remarksLeft;
+  return {page:row.page,row,pass:point(cols.passCenterX),fail:point(cols.failCenterX),notAvailable:point(cols.notAvailableCenterX),
+   remarks:hasRemarks?{x:(cols.remarksLeft+cols.remarksRight)/2,y:centerY}:null,
+   remarksBounds:hasRemarks?{x:cols.remarksLeft,y:row.y,width:cols.remarksRight-cols.remarksLeft,height:row.height}:null};
  }
  function statusAnchor(manifest,id,status){
   const anchors=getCheckpointAnchors(manifest,id);if(!anchors)return null;
