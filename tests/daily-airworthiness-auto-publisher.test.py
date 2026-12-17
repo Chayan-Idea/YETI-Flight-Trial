@@ -90,14 +90,6 @@ def test_source_checksum_mismatch_fails():
         except ValueError as error: assert "checksum" in str(error)
         else: raise AssertionError("Checksum mismatch must be rejected.")
 
-if __name__=="__main__":
-    test_new_64_checkpoint_pdf_is_independent()
-    test_same_pdf_retry_is_idempotent()
-    test_checkpoint_count_is_not_fixed()
-    test_duplicate_ids_fail_without_changing_active_pointer()
-    test_source_checksum_mismatch_fails()
-    test_missing_status_geometry_fails_closed()
-    print("PDF-native Daily Airworthiness publisher tests passed.")
 
 def test_missing_status_geometry_fails_closed():
     with tempfile.TemporaryDirectory() as folder:
@@ -114,3 +106,12 @@ def test_missing_status_geometry_fails_closed():
         assert mod.MANIFEST.read_text()==before
         assert not list((temp/"assets").rglob("template-package.json")) if (temp/"assets").exists() else True
 
+
+if __name__=="__main__":
+    test_new_64_checkpoint_pdf_is_independent()
+    test_same_pdf_retry_is_idempotent()
+    test_checkpoint_count_is_not_fixed()
+    test_duplicate_ids_fail_without_changing_active_pointer()
+    test_source_checksum_mismatch_fails()
+    test_missing_status_geometry_fails_closed()
+    print("PDF-native Daily Airworthiness publisher tests passed.")
