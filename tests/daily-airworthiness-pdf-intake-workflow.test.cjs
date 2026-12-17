@@ -20,5 +20,5 @@ assert(publisher.includes("_infer_columns"),"Status/remarks geometry must be inf
 assert(analyzer.includes('"words":['),"Analyzer must expose source word coordinates for dynamic column mapping.");
 assert(!workflow.includes("expected checkpoint sequence")&&!workflow.includes("baseline.json"));
 assert(workflow.includes('set(pkg["template"]["rows"])==set(ids)'),"Every extracted checkpoint must have a generated row mapping.");
-assert(workflow.includes("if not all(k in cols"),"Status columns must not be hardcoded as mandatory for every PDF.");
+assert(!workflow.includes("if not all(k in cols"),"Status columns must not be hardcoded as mandatory for every PDF.");
 console.log("Daily Airworthiness PDF-native intake workflow checks passed.");
