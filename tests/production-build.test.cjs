@@ -7,12 +7,21 @@ const root=path.resolve(__dirname,'..');
 const output=fs.mkdtempSync(path.join(os.tmpdir(),'yeti-production-site-'));
 try{
  execFileSync(process.execPath,[path.join(root,'scripts/build-site.mjs'),output],{cwd:root,stdio:'inherit'});
- for(const file of ['index.html','manifest.webmanifest','service-worker.js','flight-data-review/index.html','vendor/flight-data-review/plotly-basic-2.35.2.min.js','vendor/flight-data-review/papaparse-5.4.1.min.js','vendor/flight-data-review/jspdf-4.2.1.umd.min.js','js/flight-preparation.js','js/flight-trial-sop-editor.js','js/propulsion-analyser.js','js/propulsion-analysis-engine.js','css/app.css','css/propulsion-analyser.css','data/flight-trial-sop.json','data/sop-publication-status.json','assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json']){
+ for(const file of ['index.html','manifest.webmanifest','service-worker.js','flight-data-review/index.html','vendor/flight-data-review/plotly-basic-2.35.2.min.js','vendor/flight-data-review/papaparse-5.4.1.min.js','vendor/flight-data-review/jspdf-4.2.1.umd.min.js','js/flight-preparation.js','js/flight-trial-sop-editor.js','js/propulsion-analyser.js','js/propulsion-analysis-engine.js','css/app.css','css/propulsion-analyser.css','data/flight-trial-sop.json','data/sop-publication-status.json']){
   assert.ok(fs.existsSync(path.join(output,file)),'Production package must include '+file);
  }
  for(const file of ['.github','docs','scripts','tests','template-inbox','schemas','README.md','sw.js']){
   assert.ok(!fs.existsSync(path.join(output,file)),'Production package must exclude '+file);
  }
+ const manifestText=fs.readFileSync(path.join(output,'js/daily-airworthiness-pdf-manifest.js'),'utf8');
+ const pointer=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*["']([^"']+)["']/);
+ assert.ok(pointer,'Production build must contain the active Daily Airworthiness package pointer');
+ const packagePath=pointer[1].replace(/^\\.\\//,'');
+ const activePackage=JSON.parse(fs.readFileSync(path.join(output,packagePath),'utf8'));
+ assert.ok(fs.existsSync(path.join(output,activePackage.sourcePdf.path)),'Production build must include the active source PDF');
+ const templateRoot=path.join(output,'assets/templates/IF_YETI_TD0_FTR_CKT_005');
+ const shippedVersions=fs.readdirSync(templateRoot,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
+ assert.deepEqual(shippedVersions,[path.basename(path.dirname(packagePath))],'Production build must ship only the active checklist revision');
  const sw=fs.readFileSync(path.join(output,'service-worker.js'),'utf8');
  const start=sw.indexOf('const SHELL=['),end=sw.indexOf('];',start);
  assert.ok(start>=0&&end>start,'Production service-worker shell list must be present');
