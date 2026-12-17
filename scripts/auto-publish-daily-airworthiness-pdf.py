@@ -32,14 +32,20 @@ def _infer_columns(candidate, page_width):
         token=_norm(word.get("text",""))
         for key,values in aliases.items():
             if token in values:
-                hits.setdefault(key,[]).append((float(word["bbox"][0])+float(word["bbox"][2]))/2)
+                hits.setdefault(key,[]).append((float(word["bbox"][1]),float(word["bbox"][0]),float(word["bbox"][2])))
     columns={}
     if all(key in hits for key in ("pass","fail","notAvailable")):
-        values=[sum(hits[key])/len(hits[key]) for key in ("pass","fail","notAvailable")]
+        values=[]
+        for key in ("pass","fail","notAvailable"):
+            top=min(hit[0] for hit in hits[key])
+            header=[hit for hit in hits[key] if hit[0]<=top+8]
+            values.append(sum((hit[1]+hit[2])/2 for hit in header)/len(header))
         if values==sorted(values) and len(set(values))==3:
             columns.update(passCenterX=values[0],failCenterX=values[1],notAvailableCenterX=values[2])
     if hits.get("remarks"):
-        left=min(hits["remarks"])
+        top=min(hit[0] for hit in hits["remarks"])
+        header=[hit for hit in hits["remarks"] if hit[0]<=top+8]
+        left=min(hit[1] for hit in header)
         columns.update(remarksLeft=left,remarksRight=float(page_width))
     return columns
 
