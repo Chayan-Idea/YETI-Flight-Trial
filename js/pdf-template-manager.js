@@ -17,7 +17,13 @@
    const row=rows[id];
    if(!Array.isArray(row)||row.length!==2||!Number.isInteger(row[0])||row[0]<1||row[0]>template.sourcePages||!Number.isFinite(row[1])||row[1]<0||row[1]>template.page.height)errors.push('Missing or invalid PDF row mapping: '+id);
   });
-  Object.entries(template?.columns||{}).forEach(([key,value])=>{if(!Number.isFinite(value)||value<0||value>template.page.width)errors.push('Invalid column coordinate: '+key)});
+  const columns=template?.columns||{};
+  for(const key of ['passCenterX','failCenterX','notAvailableCenterX','remarksLeft','remarksRight']){
+   const value=columns[key];
+   if(!Number.isFinite(value)||value<0||value>template.page.width)errors.push('Missing or invalid required PDF cell coordinate: '+key);
+  }
+  if(['passCenterX','failCenterX','notAvailableCenterX'].every(key=>Number.isFinite(columns[key]))&&!(columns.passCenterX<columns.failCenterX&&columns.failCenterX<columns.notAvailableCenterX))errors.push('Status columns must be ordered Pass, Fail, Not Available.');
+  if(Number.isFinite(columns.notAvailableCenterX)&&Number.isFinite(columns.remarksLeft)&&columns.notAvailableCenterX>=columns.remarksLeft)errors.push('Not Available column must precede Remarks.');
   return {valid:errors.length===0,errors,checkpointCount:ids.length,coordinateCount:Object.keys(rows).length};
  }
  let active=null,activeValidation=null;const registry=new Map();
