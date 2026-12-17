@@ -235,3 +235,19 @@ window.addEventListener('yeti:pdf-template-activated',event=>{
  buildPreview(true);
  buildLoadingPreview(true);
 });
+
+/* Immediately purge the active Daily Airworthiness PDF/checklist when a valid replacement is selected. */
+window.YETI_DAILY_AIRWORTHINESS_BEGIN_REPLACEMENT=async function(){
+ try{localStorage.setItem('yetiDailyPdfReplacementPending','1');}catch(e){}
+ try{window.YETI_PDF_TEMPLATE_MANAGER?.clearActive('replacement-pending');}catch(e){}
+ window.YETI_ACTIVE_PDF_TEMPLATE=null;
+ clearTimeout(livePreviewTimer);livePreviewRevision++;previewBuildRevision++;
+ answers={};trialInfo={};sections=[];expandedDailySections.clear();
+ try{for(let index=localStorage.length-1;index>=0;index--){const key=localStorage.key(index);if(key?.startsWith(CHECKLIST_STATE_KEY+':')||key?.startsWith('yeti-answers:'))localStorage.removeItem(key);}}catch(e){}
+ ['trialPhase','trialStage','flightPlace','flightDate'].forEach(id=>{if($(id))$(id).value=''});
+ const signature=$('signaturePad');if(signature)signature.getContext('2d').clearRect(0,0,signature.width,signature.height);
+ try{dailyPhotoResetPromise=(async()=>{const stored=await photoDB('getAll');for(const photo of stored){if((photo.category||'daily')==='daily')await photoDB('delete',photo.id);}evidencePhotos=await photoDB('getAll');})();await dailyPhotoResetPromise;}catch(error){console.error('Could not completely clear Daily Airworthiness photo evidence.',error);}
+ window.YETI_PDF_OVERLAY_RENDERER?.invalidatePreview?.($('previewContent'),'Previous Daily Airworthiness PDF cleared. Waiting for replacement publication…');
+ render();stats();$('previewContent').textContent='Previous PDF cleared. The replacement PDF is being prepared; preview will appear after publication and verification.';
+ $('photoThumbs')?.replaceChildren();if($('photoStatus'))$('photoStatus').textContent='0 photos added.';
+};
