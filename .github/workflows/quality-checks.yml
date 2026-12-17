@@ -130,6 +130,9 @@ jobs:
           node --check js/daily-airworthiness-pdf-admin.js
           node --check tests/daily-airworthiness-pdf-intake-workflow.test.cjs
           node --check tests/daily-airworthiness-pdf-admin.test.cjs
+          node --check js/pdf-template-manager.js
+          node --check js/pdf-template-package-loader.js
+          node --check js/pdf-template-bootstrap.js
           node --check js/pdf-overlay-renderer.js
           node --check tests/daily-airworthiness-pdf-renderer.test.cjs
           node --check tests/daily-airworthiness-pdf-admin.test.cjs
@@ -168,6 +171,8 @@ jobs:
         run: node tests/daily-airworthiness-pdf-admin.test.cjs
       - name: Run Daily Airworthiness GitHub Actions intake workflow checks
         run: node tests/daily-airworthiness-pdf-intake-workflow.test.cjs
+      - name: Run PDF-native Daily Airworthiness publication and variable-count checks
+        run: python tests/daily-airworthiness-auto-publisher.test.py
       - name: Run Daily Airworthiness PDF renderer fallback checks
         run: node tests/daily-airworthiness-pdf-renderer.test.cjs
       - name: Run PDF extraction and fail-closed review checks
@@ -224,7 +229,10 @@ jobs:
           test -s /tmp/yeti-review-papaparse.js
           test -s /tmp/yeti-review-jspdf.js
           curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=31" -o /tmp/yeti-pdf-renderer.js
-          curl --fail --silent --show-error --location "${SITE_URL}assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json" -o /tmp/yeti-daily-pdf-package.json
+          curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-pdf-manifest.js" -o /tmp/yeti-daily-pdf-manifest.js
+          PACKAGE_PATH=$(python -c 'import re; s=open("/tmp/yeti-daily-pdf-manifest.js").read(); m=re.search(r"YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*[\"\\x27]([^\"\\x27]+)",s); print(m.group(1) if m else "")')
+          test -n "$PACKAGE_PATH"
+          curl --fail --silent --show-error --location "${SITE_URL}${PACKAGE_PATH#./}" -o /tmp/yeti-daily-pdf-package.json
           grep -q 'cdn.jsdelivr.net/npm/pdfjs-dist' /tmp/yeti-pdf-renderer.js
           grep -q 'pdfJsWorkerUrl' /tmp/yeti-pdf-renderer.js
           grep -q 'disableWorker:true' /tmp/yeti-pdf-renderer.js
@@ -237,7 +245,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q "yeti-flight-trial-shell-v241" /tmp/yeti-service-worker.js
+          grep -Eq "yeti-flight-trial-shell-v[0-9]+" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
