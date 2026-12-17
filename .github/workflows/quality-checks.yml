@@ -41,6 +41,8 @@ on:
       - 'js/pdf-overlay-renderer.js'
       - 'js/pdf-template-bootstrap.js'
       - 'js/pdf-template-package-loader.js'
+      - 'js/pdf-template-manager.js'
+      - 'js/pdf-template-manager.js'
       - 'js/daily-airworthiness-pdf-manifest.js'
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
       - 'tests/pdf-template-browser.e2e.cjs'
@@ -171,14 +173,12 @@ jobs:
         run: node tests/daily-airworthiness-pdf-admin.test.cjs
       - name: Run Daily Airworthiness GitHub Actions intake workflow checks
         run: node tests/daily-airworthiness-pdf-intake-workflow.test.cjs
-      - name: Run PDF-native Daily Airworthiness publication and variable-count checks
-        run: python tests/daily-airworthiness-auto-publisher.test.py
       - name: Run Daily Airworthiness PDF renderer fallback checks
         run: node tests/daily-airworthiness-pdf-renderer.test.cjs
       - name: Run PDF extraction and fail-closed review checks
         run: |
           python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
-          python -m py_compile scripts/auto-publish-daily-airworthiness-pdf.py
+          python -m py_compile scripts/analyze-pdf-template.py scripts/auto-publish-daily-airworthiness-pdf.py
           python tests/daily-airworthiness-auto-publisher.test.py
           python tests/pdf-intake.test.py
       - name: Run production package inclusion and cache checks
