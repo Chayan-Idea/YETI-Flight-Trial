@@ -97,7 +97,7 @@ def publish(pdf_path: Path, candidate_path: Path):
             raise ValueError("Checkpoint "+str(item.get("id"))+" lies outside its source page.")
         center=(y0+y1)/2
         rows[str(item["id"])]=[page,center]
-        by_page.setdefault(page,[]).append((center,str(item["id"])))
+        by_page.setdefault(page,[]).append((center,str(item["id"]),y1-y0))
     for page,items in by_page.items():
         items.sort()
         for index,(center,ident) in enumerate(items):
