@@ -20,7 +20,7 @@ def fixture(temp,count=64):
     for page in range(1,4):
         words.append({"text":"Pass","bbox":[495,70,510,80]})
         words.append({"text":"Fail","bbox":[520,70,535,80]})
-        words.append({"text":"N/A","bbox":[550,70,570,80]})
+        words.append({"text":"Not","bbox":[548,70,560,80]});words.append({"text":"Available","bbox":[561,70,590,80]})
         words.append({"text":"Remarks","bbox":[600,70,645,80]})
     for n in range(count):
         page=n//24+1;row=n%24;y=100+row*16
@@ -28,7 +28,7 @@ def fixture(temp,count=64):
         candidates.append({"id":ident,"page":page,"descriptionCandidate":f"New PDF checkpoint {n+1}",
             "sectionTitleCandidate":f"Section {n//8+1} - New section","bbox":[30,y,45,y+8]})
     candidate={"sha256":hashlib.sha256(raw).hexdigest(),"pageCount":3,"sourceFile":"new-checklist.pdf",
-        "pages":[{"page":n,"words":words[(n-1)*4:n*4]} for n in range(1,4)],
+        "pages":[{"page":n,"words":words[(n-1)*5:n*5],"drawingLines":[{"orientation":"vertical","x":500,"y0":70,"y1":570},{"orientation":"vertical","x":520,"y0":70,"y1":570},{"orientation":"vertical","x":540,"y0":70,"y1":570},{"orientation":"vertical","x":570,"y0":70,"y1":570}]} for n in range(1,4)],
         "checkpointCandidates":candidates,"duplicateCheckpointIds":[]}
     candidate_path=temp/"candidate.json";candidate_path.write_text(json.dumps(candidate))
     return pdf,candidate_path,count
@@ -44,6 +44,8 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert len(ids)==64 and len(package["template"]["rows"])==64
         assert package["document"]["pageCount"]==3
         assert package["template"]["columns"]["passCenterX"]==502.5
+        assert package["template"]["columns"]["failCenterX"]==527.5
+        assert package["template"]["columns"]["notAvailableCenterX"]==569
         assert package["template"]["signatureMode"]=="append-signature-page"
         assert package["extraction"]["previousTemplateDependency"] is False
         assert "old/package" not in mod.MANIFEST.read_text()
@@ -88,10 +90,28 @@ def test_source_checksum_mismatch_fails():
         except ValueError as error: assert "checksum" in str(error)
         else: raise AssertionError("Checksum mismatch must be rejected.")
 
+
+def test_missing_status_geometry_fails_closed():
+    with tempfile.TemporaryDirectory() as folder:
+        temp=Path(folder);pdf,candidate,_=fixture(temp,12)
+        data=json.loads(candidate.read_text())
+        for page in data["pages"]:
+            page["words"]=[w for w in page["words"] if w["text"]=="Remarks"]
+            page["drawingLines"]=[]
+        candidate.write_text(json.dumps(data))
+        before=mod.MANIFEST.read_text()
+        try: mod.publish(pdf,candidate)
+        except ValueError as error: assert "geometry" in str(error).lower() or "status" in str(error).lower()
+        else: raise AssertionError("Missing status geometry must block publication.")
+        assert mod.MANIFEST.read_text()==before
+        assert not list((temp/"assets").rglob("template-package.json")) if (temp/"assets").exists() else True
+
+
 if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
     test_same_pdf_retry_is_idempotent()
     test_checkpoint_count_is_not_fixed()
     test_duplicate_ids_fail_without_changing_active_pointer()
     test_source_checksum_mismatch_fails()
+    test_missing_status_geometry_fails_closed()
     print("PDF-native Daily Airworthiness publisher tests passed.")

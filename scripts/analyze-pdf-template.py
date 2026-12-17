@@ -57,6 +57,32 @@ def _rows(page, words=None):
         row["words"].sort(key=lambda w:w[0])
     return sorted(clusters,key=lambda row:row["cy"])
 
+def _drawing_geometry(page):
+    """Capture vector table rules in PDF points for deterministic cell mapping."""
+    lines=[]
+    for drawing in page.get_drawings():
+        for item in drawing.get("items",[]):
+            if item[0]=="l":
+                p1,p2=item[1],item[2]
+                x1,y1,x2,y2=map(float,(p1.x,p1.y,p2.x,p2.y))
+                if abs(x1-x2)<=0.8 and abs(y1-y2)>3:
+                    lines.append({"orientation":"vertical","x":round((x1+x2)/2,2),"y0":round(min(y1,y2),2),"y1":round(max(y1,y2),2)})
+                elif abs(y1-y2)<=0.8 and abs(x1-x2)>3:
+                    lines.append({"orientation":"horizontal","y":round((y1+y2)/2,2),"x0":round(min(x1,x2),2),"x1":round(max(x1,x2),2)})
+            elif item[0]=="re":
+                rect=item[1];x0,y0,x1,y1=map(float,(rect.x0,rect.y0,rect.x1,rect.y1))
+                if x1-x0>3 and y1-y0>3:
+                    lines.extend([
+                      {"orientation":"vertical","x":round(x0,2),"y0":round(y0,2),"y1":round(y1,2)},
+                      {"orientation":"vertical","x":round(x1,2),"y0":round(y0,2),"y1":round(y1,2)},
+                      {"orientation":"horizontal","y":round(y0,2),"x0":round(x0,2),"x1":round(x1,2)},
+                      {"orientation":"horizontal","y":round(y1,2),"x0":round(x0,2),"x1":round(x1,2)}])
+    unique={}
+    for line in lines:
+        key=tuple(sorted(line.items()))
+        unique[key]=line
+    return list(unique.values())
+
 def analyse(source: Path):
     raw=source.read_bytes()
     if not raw.startswith(b"%PDF-"):
@@ -130,7 +156,7 @@ def analyse(source: Path):
             "height":round(page.rect.height,3),"rotation":page.rotation,
             "text":page_text,"textLines":text_lines,"words":[{"text":str(w[4]),"bbox":[round(float(v),2) for v in w[:4]]} for w in words],"extractionMethod":extraction_method,
             "ocrMeanConfidence":ocr_confidence,"checkpointCandidates":page_candidates,
-            "drawingCount":len(page.get_drawings())})
+            "drawingCount":len(page.get_drawings()),"drawingLines":_drawing_geometry(page)})
     ids=[item["id"] for item in checkpoints]
     duplicates=sorted({ident for ident in ids if ids.count(ident)>1})
     child_numbers={}
