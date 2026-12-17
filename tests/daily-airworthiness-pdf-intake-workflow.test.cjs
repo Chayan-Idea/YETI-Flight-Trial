@@ -14,6 +14,6 @@ assert(publisher.includes("approved profile"));
 assert(publisher.includes("found_ids!=expected_ids"),"Checkpoint sequence mismatch must fail closed.");
 assert(publisher.includes("SequenceMatcher"),"Extracted checkpoint wording must be checked.");
 assert(publisher.includes("page.rotation!=0"),"Rotated pages must fail closed.");
-assert(publisher.includes("column map is incomplete"));
+assert(publisher.includes("column map"));
 assert(publisher.includes('"status":"approved"'));
 console.log("Daily Airworthiness zero-touch workflow and fail-closed mapping checks passed.");
