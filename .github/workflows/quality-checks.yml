@@ -52,7 +52,7 @@ on:
       - 'tests/pdf-template-browser.e2e.cjs'
       - 'vendor/pdf-runtime/**'
       - 'tests/pdf-runtime-live.e2e.cjs'
-      - 'tests/pdf-runtime-smoke.html'
+      - 'pdf-runtime-smoke.html'
       - '.github/workflows/daily-airworthiness-pdf-intake.yml'
       - '.github/workflows/publish-daily-airworthiness-pdf.yml'
       - 'scripts/publish-approved-pdf.py'
@@ -111,7 +111,7 @@ on:
       - 'tests/pdf-template-browser.e2e.cjs'
       - 'vendor/pdf-runtime/**'
       - 'tests/pdf-runtime-live.e2e.cjs'
-      - 'tests/pdf-runtime-smoke.html'
+      - 'pdf-runtime-smoke.html'
       - '.github/workflows/daily-airworthiness-pdf-intake.yml'
 
 permissions:
@@ -158,6 +158,7 @@ jobs:
           test -s vendor/pdf-runtime/pdf.worker.min.js
           test -s vendor/pdf-runtime/pdf-lib.min.js
           test -s vendor/pdf-runtime/runtime-lock.json
+          test -s pdf-runtime-smoke.html
           node --check tests/daily-airworthiness-pdf-renderer.test.cjs
           node --check tests/pdf-runtime-live.e2e.cjs
           node --check tests/daily-airworthiness-pdf-admin.test.cjs
@@ -314,7 +315,7 @@ jobs:
           grep -q '3.11.174' /tmp/pdf.min.js
           grep -q '3.11.174' /tmp/pdf.worker.min.js
           grep -q 'PDFLib' /tmp/pdf-lib.min.js
-          curl --fail --silent --show-error --location "${SITE_URL}tests/pdf-runtime-smoke.html" -o /tmp/yeti-pdf-runtime-smoke.html
+          curl --fail --silent --show-error --location "${SITE_URL}pdf-runtime-smoke.html" -o /tmp/yeti-pdf-runtime-smoke.html
           grep -q 'runYetiPdfRuntimeSmoke' /tmp/yeti-pdf-runtime-smoke.html
           SITE_URL="$SITE_URL" node tests/pdf-runtime-live.e2e.cjs
           echo "Stage 3 PASS — GitHub Pages serves the SOP reader and isolated Flight Data Review with all pinned local runtime assets."
