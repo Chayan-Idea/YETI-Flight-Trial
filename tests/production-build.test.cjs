@@ -14,9 +14,9 @@ try{
   assert.ok(!fs.existsSync(path.join(output,file)),'Production package must exclude '+file);
  }
  const manifestText=fs.readFileSync(path.join(output,'js/daily-airworthiness-pdf-manifest.js'),'utf8');
- const pointer=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*["']([^"']+)["']/);
+ const pointer=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["']([^"']+)["']/);
  assert.ok(pointer,'Production build must contain the active Daily Airworthiness package pointer');
- const packagePath=pointer[1].replace(/^\\.\\//,'');
+ const packagePath=pointer[1].replace(/^\.\//,'');
  const activePackage=JSON.parse(fs.readFileSync(path.join(output,packagePath),'utf8'));
  assert.ok(fs.existsSync(path.join(output,activePackage.sourcePdf.path)),'Production build must include the active source PDF');
  const templateRoot=path.join(output,'assets/templates/IF_YETI_TD0_FTR_CKT_005');
