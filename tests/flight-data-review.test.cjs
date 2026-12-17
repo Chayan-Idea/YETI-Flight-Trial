@@ -19,7 +19,7 @@ for(const name of ['plotly-basic-2.35.2.min.js','papaparse-5.4.1.min.js','jspdf-
  assert.ok(page.includes('../'+file));assert.ok(fs.existsSync(path.join(root,file)));assert.ok(sw.includes('./'+file));
 }
 assert.ok(page.includes('Upload a Veronte CSV to begin.'));
-assert.ok(sw.includes('yeti-flight-trial-shell-v241'));
+assert.ok(sw.includes('yeti-flight-trial-shell-v\\d+'));
 assert.ok(sw.includes('cache.put(cacheKey,copy)'),'nested iframe documents must be cached at their own URL');
 assert.ok(sw.includes('caches.match(cacheKey)'),'nested iframe documents must have an exact offline fallback');
 const start=page.indexOf('<script>')+8,end=page.lastIndexOf('</script>');
