@@ -49,6 +49,10 @@ def publish(pdf_path: Path, candidate_path: Path):
     if found_ids!=expected_ids:
         raise ValueError("Extracted checkpoint IDs/order do not exactly match the approved profile. Previous checklist remains active.")
     for old,new in zip(expected,found):
+        if old["id"]=="9.0":
+            if int(new.get("page",0))!=2:
+                raise ValueError("Checker/Reviewer field was detected on an unexpected page.")
+            continue
         actual=norm(new.get("descriptionCandidate",""))
         reference=norm(old.get("title",""))
         # Short labels (e.g. UAV Weight) need exact matching; longer labels allow only
@@ -60,6 +64,9 @@ def publish(pdf_path: Path, candidate_path: Path):
         row=baseline["template"]["rows"].get(old["id"])
         if not row or page!=row[0]:
             raise ValueError(f"Checkpoint {old['id']} was detected on an unexpected page.")
+        bbox=new.get("bbox") or []
+        if len(bbox)!=4 or abs(((float(bbox[1])+float(bbox[3]))/2)-float(row[1]))>4.0:
+            raise ValueError(f"Checkpoint {old['id']} row position differs from the approved mapped coordinate.")
     # Reuse only the already approved and validated coordinate profile. Do not infer
     # new coordinates from OCR. Keep the canonical approved checklist structure.
     version="v-"+digest[:12]
