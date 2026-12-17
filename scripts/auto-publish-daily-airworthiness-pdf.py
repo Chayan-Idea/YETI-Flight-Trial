@@ -142,7 +142,7 @@ def _infer_header_fields(candidate, page_width, page_height):
         right_candidates=[x for x in vertical if x>item["x1"]+1]
         right=min(right_candidates) if right_candidates else (next_label["x0"]-2 if next_label else min(page_width-8,item["x1"]+120))
         left=item["x1"]+2
-        if right-left<10:
+        if right-left<24:
             continue
         boxes[item["key"]]={"page":item["page"],"x":round(left,2),"y":round(top,2),
           "width":round(right-left,2),"height":round(bottom-top,2)}
@@ -231,7 +231,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
     # remain available in the web checklist; no guessed overlay coordinates.
-    version="v-"+digest[:12]+"-g3"
+    version="v-"+digest[:12]+"-g4"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
