@@ -31,9 +31,11 @@ on:
       - 'data/daily-airworthiness-publication-status.json'
       - 'template-inbox/daily-airworthiness-upload.json'
       - 'scripts/analyze-pdf-template.py'
+      - 'scripts/auto-publish-daily-airworthiness-pdf.py'
       - 'scripts/build-pdf-review-package.py'
       - 'tests/daily-airworthiness-pdf-admin.test.cjs'
       - 'tests/daily-airworthiness-pdf-intake-workflow.test.cjs'
+      - 'tests/daily-airworthiness-pdf-admin.test.cjs'
       - 'tests/daily-airworthiness-pdf-renderer.test.cjs'
       - 'js/pdf-overlay-renderer.js'
       - 'js/pdf-template-bootstrap.js'
@@ -78,6 +80,7 @@ on:
       - 'data/daily-airworthiness-publication-status.json'
       - 'template-inbox/daily-airworthiness-upload.json'
       - 'scripts/analyze-pdf-template.py'
+      - 'scripts/auto-publish-daily-airworthiness-pdf.py'
       - 'scripts/build-pdf-review-package.py'
       - 'tests/daily-airworthiness-pdf-admin.test.cjs'
       - 'tests/daily-airworthiness-pdf-renderer.test.cjs'
@@ -120,6 +123,8 @@ jobs:
           node --check tests/yeti-auth.test.js
           node --check tests/helpers/yeti-login.cjs
           node --check js/daily-airworthiness-pdf-admin.js
+          node --check tests/daily-airworthiness-pdf-intake-workflow.test.cjs
+          node --check tests/daily-airworthiness-pdf-admin.test.cjs
           node --check js/pdf-overlay-renderer.js
           node --check tests/daily-airworthiness-pdf-renderer.test.cjs
           node --check tests/daily-airworthiness-pdf-admin.test.cjs
@@ -209,7 +214,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q "yeti-flight-trial-shell-v240" /tmp/yeti-service-worker.js
+          grep -q "yeti-flight-trial-shell-v241" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
