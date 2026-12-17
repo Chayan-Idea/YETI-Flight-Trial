@@ -52,9 +52,28 @@ def publish(pdf_path: Path, candidate_path: Path):
     found=candidate.get("checkpointCandidates",[])
     expected_ids=[str(x["id"]) for x in expected]
     found_ids=[str(x["id"]) for x in found]
-    if found_ids!=expected_ids:
-        raise ValueError("Extracted checkpoint IDs/order do not exactly match the approved profile. Previous checklist remains active.")
-    for old,new in zip(expected,found):
+    # PDF text extraction order can differ from visual row order because some
+    # generators write text objects in column/content-stream order. Match by
+    # explicit checkpoint ID, then independently validate every item's wording,
+    # page and approved row coordinate below. Never sort or guess by proximity.
+    found_by_id={}
+    for item in found:
+        ident=str(item.get("id",""))
+        if ident in found_by_id:
+            raise ValueError(f"Duplicate extracted checkpoint ID {ident}; publication blocked.")
+        found_by_id[ident]=item
+    expected_set=set(expected_ids)
+    found_set=set(found_by_id)
+    missing=sorted(expected_set-found_set)
+    unexpected=sorted(found_set-expected_set)
+    if missing or unexpected or len(found)!=len(expected):
+        raise ValueError(
+            "Extracted checkpoint identity set differs from the approved profile "
+            f"(missing={missing}, unexpected={unexpected}, expected={len(expected)}, found={len(found)}). "
+            "Previous checklist remains active."
+        )
+    for old in expected:
+        new=found_by_id[str(old["id"])]
         if old["id"]=="9.0":
             if int(new.get("page",0))!=2:
                 raise ValueError("Checker/Reviewer field was detected on an unexpected page.")
