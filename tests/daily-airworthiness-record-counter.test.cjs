@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert');
 const source=fs.readFileSync('js/flight-preparation.js','utf8');
-const helper=source.split('\\n').find(line=>line.startsWith('function isItemRecorded('));
+const helper=source.split('\n').find(line=>line.startsWith('function isItemRecorded('));
 assert(helper,'Daily Airworthiness must define the shared recorded-checkpoint predicate.');
 const body=helper.slice(helper.indexOf('{')+1,helper.lastIndexOf('}'));
 function recorded(answer){const predicate=new Function('answers','return function(item){'+body+'}')(answer?{'1.1':answer}:{});return predicate({id:'1.1'});}
