@@ -1,12 +1,6 @@
 {
-  "state": "published",
+  "state": "validating",
   "sourceSha256": "001f13d68272d1995f5e5df266305e972ff23d33a40b82c34a14ab6fa26cd747",
-  "templateId": "IF_YETI_TD0_FTR_CKT_005",
-  "version": "v-001f13d68272",
-  "packageUrl": "./assets/templates/IF_YETI_TD0_FTR_CKT_005/v-001f13d68272/template-package.json",
-  "checkpointCount": 62,
-  "sectionCount": 9,
-  "pageCount": 2,
-  "message": "New PDF published with 62 dynamically extracted checkpoints. No previous checklist profile was used.",
-  "updatedAt": "2026-12-17T14:06:01.738066+00:00"
+  "message": "Upload received. Validating the PDF and its checksum.",
+  "updatedAt": "2026-12-17T14:12:32.898257+00:00"
 }
