@@ -14,6 +14,7 @@
  }
  async function start(){
   const list=document.getElementById('list');
+  try{if(localStorage.getItem('yetiDailyPdfReplacementPending')==='1'){root.YETI_PDF_TEMPLATE_MANAGER?.clearActive('replacement-pending');root.YETI_ACTIVE_PDF_TEMPLATE=null;failClosed('A replacement Daily Airworthiness PDF has been selected. The previous PDF and checklist are cleared. Waiting for the new PDF to be published and verified.');root.YETI_PDF_TEMPLATE_STATUS={status:'replacement-pending',valid:false,checkpointCount:0};return;}}catch(_){}
   if(list)list.textContent='Loading the latest published Daily Airworthiness PDF and its dynamically generated checklist…';
   const total=document.getElementById('total');if(total)total.textContent='—';
   const packageUrl=root.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL;
