@@ -188,18 +188,19 @@ jobs:
             sleep 5
           done
           test "$ready" = true
-          curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=29" -o /tmp/yeti-pdf-renderer.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=30" -o /tmp/yeti-pdf-renderer.js
           curl --fail --silent --show-error --location "${SITE_URL}assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json" -o /tmp/yeti-daily-pdf-package.json
           grep -q 'cdn.jsdelivr.net/npm/pdfjs-dist' /tmp/yeti-pdf-renderer.js
           grep -q 'pdfJsWorkerUrl' /tmp/yeti-pdf-renderer.js
           grep -q 'disableWorker:true' /tmp/yeti-pdf-renderer.js
+          grep -Eq '^[[:space:]]*const pdf=await pdfjs\.getDocument\(' /tmp/yeti-pdf-renderer.js
           grep -q '"status": "approved"' /tmp/yeti-daily-pdf-package.json
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-trial-sop-editor.js?v=26" -o /tmp/yeti-sop-editor.js
           curl --fail --silent --show-error --location "${SITE_URL}css/flight-trial-sop-reader.css?v=4" -o /tmp/yeti-sop-reader.css
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q "yeti-flight-trial-shell-v237" /tmp/yeti-service-worker.js
+          grep -q "yeti-flight-trial-shell-v238" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
