@@ -1,4 +1,4 @@
-name: YETI Daily Airworthiness PDF Candidate Intake
+name: YETI Daily Airworthiness PDF — Automatic Publication
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       package_path:
-        description: JSON intake package path inside template-inbox/
+        description: Intake JSON path in template-inbox
         required: true
         default: template-inbox/daily-airworthiness-upload.json
         type: string
@@ -17,121 +17,151 @@ permissions:
   contents: write
 
 concurrency:
-  group: yeti-daily-airworthiness-pdf-intake
+  group: yeti-daily-airworthiness-zero-touch
   cancel-in-progress: false
 
 jobs:
-  analyse:
-    name: Validate and analyse review-only PDF candidate
+  publish:
+    name: Validate, map, publish and verify Daily Airworthiness PDF
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install PDF analysis dependencies
+      - name: Install PDF extraction dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr
           python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
-      - name: Validate intake package and extract source PDF
+      - name: Validate intake JSON and extract source PDF
         id: intake
         env:
           PACKAGE_PATH: ${{ inputs.package_path || 'template-inbox/daily-airworthiness-upload.json' }}
         run: |
           set -euo pipefail
           python - <<'PY'
-          import base64,hashlib,json,os,pathlib,re
-          p=pathlib.Path(os.environ['PACKAGE_PATH'])
-          if not str(p).startswith('template-inbox/') or not p.is_file(): raise SystemExit('Intake JSON must exist inside template-inbox/.')
-          d=json.loads(p.read_text())
-          if d.get('schemaVersion')!=1 or d.get('packageType')!='yeti-daily-airworthiness-pdf-intake': raise SystemExit('Unsupported Daily Airworthiness intake package.')
-          raw=base64.b64decode(d.get('pdfBase64',''),validate=True)
-          if len(raw)<100 or len(raw)>18*1024*1024 or not raw.startswith(b'%PDF-'): raise SystemExit('Invalid PDF signature or size.')
+          import base64,hashlib,json,os,pathlib
+          path=pathlib.Path(os.environ["PACKAGE_PATH"])
+          if not str(path).startswith("template-inbox/") or not path.is_file(): raise SystemExit("Intake JSON must be committed under template-inbox/.")
+          data=json.loads(path.read_text(encoding="utf-8"))
+          if data.get("schemaVersion")!=1 or data.get("packageType")!="yeti-daily-airworthiness-pdf-intake": raise SystemExit("Unsupported intake JSON schema.")
+          raw=base64.b64decode(data.get("pdfBase64",""),validate=True)
+          if not raw.startswith(b"%PDF-") or not 100<=len(raw)<=18*1024*1024: raise SystemExit("PDF signature or size is invalid.")
           digest=hashlib.sha256(raw).hexdigest()
-          if digest!=d.get('sha256'): raise SystemExit('PDF SHA-256 mismatch.')
-          out=pathlib.Path('template-inbox/daily-airworthiness-source.pdf');out.write_bytes(raw)
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('sha256='+digest+'\n')
-          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('sha256='+digest+'\n')
+          if digest!=data.get("sha256"): raise SystemExit("PDF SHA-256 does not match the uploaded JSON.")
+          pathlib.Path("template-inbox/daily-airworthiness-source.pdf").write_bytes(raw)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("sha256="+digest+"\n")
           PY
-      - name: Publish validating status
-        env:
-          SHA: ${{ steps.intake.outputs.sha256 }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python - <<'PY'
-          import json,os,datetime,pathlib
-          d={'state':'analysing','sourceSha256':os.environ['SHA'],'message':'PDF accepted. Candidate extraction and review-package generation are running.','updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-          pathlib.Path('data/daily-airworthiness-publication-status.json').write_text(json.dumps(d,indent=2)+'\n')
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/daily-airworthiness-publication-status.json
-          git commit -m "Set Daily Airworthiness PDF candidate analysis status" || true
-          git push
-      - name: Extract PDF candidates and build review-only package
-        id: analyse
+      - name: Publish validation status
         env:
           SHA: ${{ steps.intake.outputs.sha256 }}
         run: |
           set -euo pipefail
-          mkdir -p template-candidates/daily-airworthiness-rendered
+          python - <<'PY'
+          import datetime,json,os,pathlib
+          pathlib.Path("data/daily-airworthiness-publication-status.json").write_text(json.dumps({
+            "state":"validating","sourceSha256":os.environ["SHA"],
+            "message":"Upload received. Validating the PDF and its checksum.",
+            "updatedAt":datetime.datetime.now(datetime.timezone.utc).isoformat()
+          },indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily-airworthiness-publication-status.json
+          git commit -m "Report Daily Airworthiness PDF validation started" || true
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Extract PDF checkpoints
+        env:
+          SHA: ${{ steps.intake.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p template-candidates
           python scripts/analyze-pdf-template.py template-inbox/daily-airworthiness-source.pdf --output template-candidates/daily-airworthiness-candidate.json
           python - <<'PY'
-          import json,os
-          d=json.load(open('template-candidates/daily-airworthiness-candidate.json'))
-          if d.get('duplicateCheckpointIds'): raise SystemExit('Duplicate checkpoint IDs detected; candidate package generation is blocked.')
-          if not d.get('checkpointCandidates'): raise SystemExit('No numbered checklist items extracted. Manual/OCR review required.')
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('template_id='+str(d.get('documentNumber') or 'DAILY_AIRWORTHINESS').replace(' ','_')+'\n')
-          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('TEMPLATE_ID='+str(d.get('documentNumber') or 'DAILY_AIRWORTHINESS').replace(' ','_')+'\n')
+          import datetime,json,os,pathlib
+          c=json.loads(pathlib.Path("template-candidates/daily-airworthiness-candidate.json").read_text())
+          pathlib.Path("data/daily-airworthiness-publication-status.json").write_text(json.dumps({
+            "state":"extracting","sourceSha256":os.environ["SHA"],
+            "checkpointCandidates":len(c.get("checkpointCandidates",[])),"pageCount":c.get("pageCount"),
+            "message":"PDF text and checkpoint identifiers extracted. Checking wording, order and page geometry.",
+            "updatedAt":datetime.datetime.now(datetime.timezone.utc).isoformat()
+          },indent=2)+"\n")
           PY
-      - name: Build review package and render source pages
+          git add data/daily-airworthiness-publication-status.json
+          git commit -m "Report Daily Airworthiness PDF extraction progress" || true
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Automatically map against the approved checklist geometry
         env:
           SHA: ${{ steps.intake.outputs.sha256 }}
-          TEMPLATE_ID: ${{ steps.analyse.outputs.template_id }}
         run: |
           set -euo pipefail
-          python scripts/build-pdf-review-package.py template-candidates/daily-airworthiness-candidate.json template-inbox/daily-airworthiness-source.pdf --template-id "$TEMPLATE_ID" --version "candidate-${SHA:0:12}" --output template-candidates/daily-airworthiness-review-package.json
-          python -c 'import fitz; d=fitz.open("template-inbox/daily-airworthiness-source.pdf"); [d[i].get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save("template-candidates/daily-airworthiness-rendered/page-%02d.png"%(i+1)) for i in range(len(d))]'
-      - name: Upload human-review artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: daily-airworthiness-pdf-review-${{ steps.intake.outputs.sha256 }}
-          path: |
-            template-candidates/daily-airworthiness-candidate.json
-            template-candidates/daily-airworthiness-review-package.json
-            template-candidates/daily-airworthiness-rendered/**
-          if-no-files-found: error
-      - name: Mark candidate as awaiting human review
-        if: success()
+          python - <<'PY'
+          import datetime,json,os,pathlib
+          p=pathlib.Path("data/daily-airworthiness-publication-status.json")
+          d=json.loads(p.read_text());d.update(state="mapping",message="Validating every checkpoint against the approved checklist geometry and wording profile.",updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+          p.write_text(json.dumps(d,indent=2)+"\n")
+          PY
+          git add data/daily-airworthiness-publication-status.json
+          git commit -m "Report Daily Airworthiness automatic mapping progress" || true
+          git pull --rebase origin main
+          git push origin HEAD:main
+          python scripts/auto-publish-daily-airworthiness-pdf.py --pdf template-inbox/daily-airworthiness-source.pdf --candidate template-candidates/daily-airworthiness-candidate.json
+      - name: Verify complete publication package before activation
         env:
           SHA: ${{ steps.intake.outputs.sha256 }}
         run: |
+          set -euo pipefail
           python - <<'PY'
-          import json,os,datetime,pathlib
-          p=pathlib.Path('template-candidates/daily-airworthiness-candidate.json')
-          c=json.loads(p.read_text())
-          d={'state':'review_required','sourceSha256':os.environ['SHA'],'checkpointCandidates':len(c.get('checkpointCandidates',[])),'pageCount':c.get('pageCount'),'numberingGaps':c.get('numberingGaps',[]),'duplicateCheckpointIds':c.get('duplicateCheckpointIds',[]),'message':'Candidate extraction complete. Human review of every page, wording, grouping and all PDF overlay coordinates is mandatory. No active template was changed. Download the workflow artifact to continue.','updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-          pathlib.Path('data/daily-airworthiness-publication-status.json').write_text(json.dumps(d,indent=2)+'\n')
+          import hashlib,json,pathlib,re
+          manifest=pathlib.Path("js/daily-airworthiness-pdf-manifest.js").read_text()
+          m=re.search(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["\']([^"\']+)["\']',manifest)
+          if not m: raise SystemExit("Active manifest pointer missing.")
+          pkg=json.loads(pathlib.Path(m.group(1).removeprefix("./")).read_text())
+          pdf=pathlib.Path(pkg["sourcePdf"]["path"]).read_bytes()
+          digest=hashlib.sha256(pdf).hexdigest()
+          if digest!=pkg["sourcePdf"]["sha256"] or pkg["activation"]["status"]!="approved": raise SystemExit("Published package verification failed.")
+          if len(pkg["template"]["rows"])!=sum(1 for s in pkg["sections"] for i in s["items"] if i["id"]!="9.0"): raise SystemExit("Not every checklist checkpoint has a row mapping.")
+          cols=pkg["template"]["columns"]
+          if not all(k in cols for k in ("passCenterX","failCenterX","notAvailableCenterX","remarksLeft","remarksRight")): raise SystemExit("Status/remarks column map is incomplete.")
+          print("Verified approved package, all checkpoint row mappings, status columns and PDF checksum:",digest)
           PY
+      - name: Commit publication atomically
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/daily-airworthiness-publication-status.json
-          git commit -m "Mark Daily Airworthiness PDF candidate ready for human review"
-          git push
-      - name: Preserve previous approved template on any failure
+          git add assets/templates js/daily-airworthiness-pdf-manifest.js service-worker.js data/daily-airworthiness-publication-status.json
+          git commit -m "Automatically publish validated Daily Airworthiness PDF"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Preserve current active checklist and report failure
         if: failure()
         env:
           SHA: ${{ steps.intake.outputs.sha256 }}
         run: |
+          set +e
           python - <<'PY'
-          import json,os,datetime,pathlib
-          d={'state':'failed','sourceSha256':os.environ.get('SHA',''),'message':'Candidate intake or extraction failed. The previously approved Daily Airworthiness PDF remains active. Inspect this workflow log for the validation error.','updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-          pathlib.Path('data/daily-airworthiness-publication-status.json').write_text(json.dumps(d,indent=2)+'\n')
+          import datetime,json,os,pathlib
+          p=pathlib.Path("data/daily-airworthiness-publication-status.json")
+          old={}
+          if p.exists():
+            try: old=json.loads(p.read_text())
+            except Exception: pass
+          old.update(state="failed",sourceSha256=os.environ.get("SHA",""),
+            message="Automatic PDF validation/publication failed. The previous active checklist is retained. See this GitHub Actions run for the exact validation error.",
+            updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+          p.write_text(json.dumps(old,indent=2)+"\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/daily-airworthiness-publication-status.json
-          git commit -m "Record failed Daily Airworthiness PDF candidate intake" || true
-          git push || true
+          git commit -m "Record Daily Airworthiness automatic publication failure" || true
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -1,4 +1,4 @@
-/* Admin-only Daily Airworthiness PDF intake. Candidate extraction never activates a template. */
+/* Admin-only Daily Airworthiness PDF intake with resumable zero-touch publication polling. */
 (() => {
  'use strict';
  const panel=document.getElementById('dailyAirworthinessPdfAdmin');
@@ -20,7 +20,7 @@
  syncAdminVisibility();
  document.addEventListener('yeti:auth-role-changed',syncAdminVisibility);
  read.addEventListener('click',()=>showMode(false));
- edit.addEventListener('click',()=>{if(!admin())return;showMode(true);say('Choose the replacement PDF. The current approved PDF remains active during candidate analysis and human review.');});
+ edit.addEventListener('click',()=>{if(!admin())return;showMode(true);say('Choose the replacement PDF. After the JSON is committed to GitHub, validation, mapping, publication and page refresh run automatically.');});
  file.addEventListener('change',async()=>{
   const f=file.files?.[0];proceed.disabled=true;if(!f)return;
   if((f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf'))||f.size<100||f.size>18*1024*1024){file.value='';say('Select a valid PDF between 100 bytes and 18 MB.','error');return;}
@@ -54,7 +54,7 @@
  }
  function showPublishedSuccess(){
   try{sessionStorage.setItem('yetiDailyPdfPublishedSuccess',pendingSha);}catch(_){}
-  pending=false;clearTimeout(timer);proceed.disabled=false;
+  pending=false;clearTimeout(timer);proceed.disabled=false;try{sessionStorage.removeItem('yetiDailyPdfPending');}catch(_){}
   say('SUCCESS: New Daily Airworthiness PDF and approved checkpoint mappings are published and verified. Refreshing the checklist now.','success');
   setTimeout(()=>location.reload(),1200);
  }
@@ -72,17 +72,10 @@
   try{
    const s=await readStatus();
    if(s.sourceSha256&&s.sourceSha256!==pendingSha){say('A different PDF submission is currently being processed. Your approved checklist remains active.');return;}
-   if(s.state==='validating'||s.state==='analysing'){say('GitHub Actions: '+(s.message||'Validating and analysing the PDF.')+' Next status check in 5 seconds.');return;}
+   if(['validating','analysing','extracting','mapping','publishing','quality_check'].includes(s.state)){say('GitHub Actions · '+s.state.toUpperCase()+': '+(s.message||'Automatic publication is in progress.')+' · Updated '+(s.updatedAt?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'medium',timeZone:'Asia/Kolkata'}).format(new Date(s.updatedAt))+' IST':'')+' · Next update in 5 seconds.');return;}
    if(s.state==='published'&&s.sourceSha256===pendingSha){
     const verified=await verifyPublished(s);
     if(verified){showPublishedSuccess();return;}
-   }
-   if(s.state==='review_required'&&s.sourceSha256===pendingSha){
-    pending=false;clearTimeout(timer);actions.hidden=true;
-    say('Candidate extraction completed. Human review is required; the active approved PDF has not changed. Open the GitHub Actions run and download the review artifact before preparing the approved review package.','success');
-    candidateLink.hidden=false;candidateLink.replaceChildren();
-    const a=document.createElement('a');a.href='https://github.com/'+owner+'/'+repo+'/actions';a.target='_blank';a.rel='noopener';a.textContent='Open GitHub Actions — download PDF review artifact';candidateLink.appendChild(a);
-    return;
    }
    if(s.state==='failed'){pending=false;proceed.disabled=false;say('PDF candidate analysis failed: '+(s.message||'GitHub rejected the submission')+'. The previous approved checklist remains active.','error');return;}
    say('Waiting for GitHub to start the PDF candidate analysis. Next check in 5 seconds.');
@@ -101,9 +94,11 @@
    if(blob.size>25*1024*1024)throw Error('The generated GitHub package is too large. Use a PDF below approximately 18 MB.');
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='daily-airworthiness-upload.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
    pending=true;pendingSha=sha256;startedAt=Date.now();showMode(true);
-   say('Submission package downloaded. Upload daily-airworthiness-upload.json to template-inbox/ in GitHub and commit it to main. This page will check status every 5 seconds. The currently approved PDF remains active.');
+   try{sessionStorage.setItem('yetiDailyPdfPending',JSON.stringify({sha256:sha256,startedAt:startedAt}));}catch(_){}
+   say('Submission package downloaded. Upload daily-airworthiness-upload.json to template-inbox/ in GitHub and commit it to main. From that point, processing and publication are automatic. This page checks progress every 5 seconds.');
    window.open('https://github.com/'+owner+'/'+repo+'/upload/main/template-inbox','_blank','noopener,noreferrer');poll();
   }catch(e){proceed.disabled=false;say('Could not create the PDF submission package: '+e.message,'error');}
  });
+ try{const saved=JSON.parse(sessionStorage.getItem('yetiDailyPdfPending')||'null');if(saved&&saved.sha256&&saved.startedAt){pendingSha=saved.sha256;startedAt=saved.startedAt;pending=true;proceed.disabled=true;showMode(true);say('Resuming automatic Daily Airworthiness publication tracking for '+pendingSha.slice(0,12)+'.');poll();}}catch(_){}
  document.addEventListener('visibilitychange',()=>{if(pending&&document.visibilityState==='visible')poll();});
 })();
