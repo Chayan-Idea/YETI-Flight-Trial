@@ -4,7 +4,7 @@ const js=fs.readFileSync('js/daily-airworthiness-pdf-admin.js','utf8');
 assert(html.includes('id="dailyAirworthinessPdfAdmin"'));
 assert(html.includes('id="dailyAirworthinessPdfInput"'));
 assert(html.includes('id="dailyPdfProceedBtn"'));
-assert(html.includes('daily-airworthiness-pdf-admin.js?v=4'));
+assert(html.includes('daily-airworthiness-pdf-admin.js?v=5'));
 assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
 assert(js.includes("setTimeout(poll,5000)"));
 assert(js.includes("s.state==='published'&&s.sourceSha256===pendingSha"));
@@ -20,5 +20,8 @@ assert(js.includes("sessionStorage.getItem('yetiDailyPdfPending'"),"Polling must
 for(const state of ['validating','extracting','mapping','publishing']) assert(js.includes(state),'Missing live status '+state);
 assert(js.includes("timeZone:'Asia/Kolkata'"),"Publication timestamps must display in IST.");
 assert(js.includes("document.addEventListener('yeti:auth-role-changed',syncAdminVisibility)"));
+assert(js.includes('YETI_DAILY_AIRWORTHINESS_BEGIN_REPLACEMENT'), 'Selecting a valid replacement must immediately clear the old active PDF.');
+assert(js.includes("localStorage.setItem('yetiDailyPdfReplacementPending','1')"), 'Replacement-pending state must survive refreshes.');
+assert(js.includes('previous PDF remains cleared'), 'Failure messages must not claim the previous checklist remains active.');
 assert(js.includes('panel.hidden=!allowed'));
 console.log('Daily Airworthiness zero-touch admin polling checks passed.');
