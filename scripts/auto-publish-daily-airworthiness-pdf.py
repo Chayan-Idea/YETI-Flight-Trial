@@ -90,6 +90,65 @@ def _infer_columns(candidate, page_width):
         raise ValueError("Detected PDF status/remarks columns are not in valid left-to-right order.")
     return columns
 
+def _infer_header_fields(candidate, page_width, page_height):
+    """Map optional Trial Information fields only when their labels are present in the PDF."""
+    patterns={
+      "trialPhase":r"\\btrial\\s*phase\\b",
+      "trialStage":r"\\btrial\\s*stage\\b",
+      "flightPlace":r"\\bflight\\s*(?:place|location)\\b",
+      "flightDate":r"\\bflight\\s*date\\b"
+    }
+    lines={}
+    for page_index,page in enumerate(candidate.get("pages",[])):
+        page_no=int(page.get("page",page_index+1))
+        for word in page.get("words",[]):
+            box=word.get("bbox") or []
+            if len(box)!=4: continue
+            x0,y0,x1,y1=map(float,box);cy=(y0+y1)/2
+            lines.setdefault((page_no,round(cy/3)*3),[]).append((x0,y0,x1,y1,str(word.get("text","")).strip()))
+    found=[]
+    for (page_no,_),words in lines.items():
+        words.sort(key=lambda item:item[0]);text=" ".join(item[4] for item in words)
+        for key,pattern in patterns.items():
+            match=re.search(pattern,text,re.I)
+            if not match: continue
+            cursor=0;selected=[]
+            for word in words:
+                token=word[4]
+                span=(cursor,cursor+len(token))
+                if span[0]<match.end() and span[1]>match.start(): selected.append(word)
+                cursor=span[1]+1
+            if selected:
+                found.append({"key":key,"page":page_no,"x0":min(w[0] for w in selected),
+                  "y0":min(w[1] for w in selected),"x1":max(w[2] for w in selected),
+                  "y1":max(w[3] for w in selected),"lineY":sum((w[1]+w[3])/2 for w in selected)/len(selected)})
+    boxes={}
+    drawings={int(page.get("page",i+1)):page.get("drawingLines",[]) for i,page in enumerate(candidate.get("pages",[]))}
+    for item in found:
+        same_line=[other for other in found if other["page"]==item["page"] and abs(other["lineY"]-item["lineY"])<=8 and other["x0"]>item["x1"]]
+        next_label=min(same_line,key=lambda other:other["x0"]) if same_line else None
+        horizontal=[float(line["y"]) for line in drawings.get(item["page"],[])
+          if line.get("orientation")=="horizontal" and float(line.get("x0",0))<=item["x0"]+1
+          and float(line.get("x1",0))>=item["x1"]-1]
+        above=[value for value in horizontal if value<=item["lineY"]]
+        below=[value for value in horizontal if value>item["lineY"]]
+        top=max(above) if above else max(0,item["y0"]-2)
+        bottom=min(below) if below else min(page_height,item["y1"]+3)
+        if not 3<=bottom-top<=24:
+            top=max(0,item["y0"]-2);bottom=min(page_height,item["y1"]+3)
+        vertical=[float(line["x"]) for line in drawings.get(item["page"],[])
+          if line.get("orientation")=="vertical" and float(line.get("y0",0))<=bottom
+          and float(line.get("y1",0))>=top]
+        right_candidates=[x for x in vertical if x>item["x1"]+1]
+        right=min(right_candidates) if right_candidates else (next_label["x0"]-2 if next_label else min(page_width-8,item["x1"]+120))
+        left=item["x1"]+2
+        if right-left<10:
+            continue
+        boxes[item["key"]]={"page":item["page"],"x":round(left,2),"y":round(top,2),
+          "width":round(right-left,2),"height":round(bottom-top,2)}
+    return boxes
+
+
 def _sections(candidate):
     grouped=OrderedDict()
     for item in candidate.get("checkpointCandidates",[]):
@@ -172,7 +231,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
     # remain available in the web checklist; no guessed overlay coordinates.
-    version="v-"+digest[:12]+"-g2"
+    version="v-"+digest[:12]+"-g3"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
@@ -202,7 +261,7 @@ def publish(pdf_path: Path, candidate_path: Path):
           "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
           "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
             "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
-            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,
+            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,"header":_infer_header_fields(candidate,page_width,page_height),
             "signatureMode":"append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"sectionCount":sections_count,
