@@ -236,7 +236,7 @@ jobs:
         env:
           SITE_URL: https://chayan-idea.github.io/YETI-Flight-Trial/
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           ready=false
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --location "$SITE_URL" -o /tmp/yeti-live-index.html 2>/dev/null \
