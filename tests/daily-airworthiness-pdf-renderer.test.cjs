@@ -8,7 +8,7 @@ const pdfLib=fs.readFileSync('vendor/pdf-runtime/pdf-lib.min.js','utf8');
 const lock=JSON.parse(fs.readFileSync('vendor/pdf-runtime/runtime-lock.json','utf8'));
 assert(pdfjs.includes('3.11.174'),'Vendored PDF.js must be the pinned 3.11.174 build');
 assert(worker.includes('3.11.174'),'Vendored PDF.js worker must match the main library version');
-assert(lock.pdfjs.version==='3.11.174'&&lock.pdfLib.version==='1.17.1','Runtime lock must pin both PDF dependencies');
+assert(lock.dependencies.pdfjs.version==='3.11.174'&&lock.dependencies.pdfLib.version==='1.17.1','Runtime lock must pin both PDF dependencies');
 assert(pdfLib.includes('PDFDocument')&&pdfLib.includes('PDFLib'),'Vendored pdf-lib UMD bundle must expose PDFLib.PDFDocument');
 assert(renderer.includes('./vendor/pdf-runtime/pdf.min.js'),'Renderer must load PDF.js from the same-origin vendor directory');
 assert(renderer.includes('./vendor/pdf-runtime/pdf.worker.min.js'),'Renderer must use the same-origin matching PDF.js worker');
