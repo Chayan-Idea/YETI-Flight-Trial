@@ -54,6 +54,28 @@ jobs:
           out=pathlib.Path('template-inbox/daily-airworthiness-source.pdf');out.write_bytes(raw)
           with open(os.environ['GITHUB_ENV'],'a') as f: f.write('sha256='+digest+'\n')
           PY
+      - name: Remove superseded Daily Airworthiness intake JSON files
+        env:
+          PACKAGE_PATH: ${{ inputs.package_path || 'template-inbox/daily-airworthiness-upload.json' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,pathlib
+          inbox=pathlib.Path('template-inbox')
+          current=pathlib.Path(os.environ['PACKAGE_PATH']).resolve()
+          removed=[]
+          for candidate in inbox.glob('daily-airworthiness-upload*.json'):
+              if candidate.resolve()!=current:
+                  candidate.unlink()
+                  removed.append(str(candidate))
+          print('Removed superseded intake JSON files:', removed if removed else 'none')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A template-inbox
+          git commit -m "Remove superseded Daily Airworthiness PDF intake JSON files" || true
+          git push
+
       - name: Publish validating status
         env:
           SHA: ${{ steps.intake.outputs.sha256 }}
