@@ -42,6 +42,17 @@ def test_valid_known_layout():
         assert len(package["template"]["rows"])==len(expected)-1
         assert mod.SW.read_text().startswith("const CACHE='yeti-flight-trial-shell-v241'")
 
+def test_reordered_extraction_is_mapped_by_checkpoint_id():
+    with tempfile.TemporaryDirectory() as folder:
+        temp=Path(folder);pdf,candidate,_=fixture(temp)
+        data=json.loads(candidate.read_text())
+        data["checkpointCandidates"]=list(reversed(data["checkpointCandidates"]))
+        candidate.write_text(json.dumps(data))
+        mod.publish(pdf,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        assert status["state"]=="published"
+        assert status["checkpointCount"]==61
+
 def test_changed_checkpoint_fails_closed():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,_=fixture(temp)
@@ -55,5 +66,6 @@ def test_changed_checkpoint_fails_closed():
 
 if __name__=="__main__":
     test_valid_known_layout()
+    test_reordered_extraction_is_mapped_by_checkpoint_id()
     test_changed_checkpoint_fails_closed()
     print("Daily Airworthiness automatic publisher tests passed.")
