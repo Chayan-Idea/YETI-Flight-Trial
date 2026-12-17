@@ -2,6 +2,7 @@
 (function(root){
  'use strict';
  const clone=value=>JSON.parse(JSON.stringify(value));
+ const plainTemplate=value=>value&&typeof value==='object'&&!Array.isArray(value);
  function validate(template,sections){
   const errors=[];
   if(!template||!template.templateId)errors.push('Missing template identity.');
@@ -34,7 +35,12 @@
  function listVersions(templateId){return [...registry.entries()].filter(([key])=>key.startsWith(templateId+'@')).map(([key,value])=>({version:value.template.version,status:value.status,valid:value.validation.valid})).sort((a,b)=>a.version.localeCompare(b.version,undefined,{numeric:true}))}
  function activateVersion(templateId,version,approval){const entry=registry.get(templateId+'@'+version);if(!entry)throw new Error('Requested template version is not registered.');return activate(entry,approval)}
  root.YETI_PDF_TEMPLATE_MANAGER=Object.freeze({validate,register,activate,getActiveTemplate,listVersions,activateVersion});
- const initial=register(root.YETI_DAILY_AIRWORTHINESS_PDF_MANIFEST,root.YETI_DAILY_AIRWORTHINESS_TEMPLATE);
- root.YETI_PDF_TEMPLATE_STATUS={templateId:initial.template.templateId,version:initial.template.version,...initial.validation};
- if(initial.validation.valid)activate(initial,true);
+ const hasLegacyBootstrap=plainTemplate(root.YETI_DAILY_AIRWORTHINESS_PDF_MANIFEST)&&Array.isArray(root.YETI_DAILY_AIRWORTHINESS_TEMPLATE)&&root.YETI_DAILY_AIRWORTHINESS_TEMPLATE.length>0;
+ if(hasLegacyBootstrap){
+  const initial=register(root.YETI_DAILY_AIRWORTHINESS_PDF_MANIFEST,root.YETI_DAILY_AIRWORTHINESS_TEMPLATE);
+  root.YETI_PDF_TEMPLATE_STATUS={templateId:initial.template.templateId,version:initial.template.version,...initial.validation};
+  if(initial.validation.valid)activate(initial,true);
+ }else{
+  root.YETI_PDF_TEMPLATE_STATUS={status:'awaiting-pdf-native-package',valid:false,checkpointCount:0};
+ }
 })(window);
