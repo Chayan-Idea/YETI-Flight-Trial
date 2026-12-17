@@ -13,6 +13,9 @@
   });
  }
  async function start(){
+  const list=document.getElementById('list');
+  if(list)list.textContent='Loading the latest published Daily Airworthiness PDF and its dynamically generated checklist…';
+  const total=document.getElementById('total');if(total)total.textContent='—';
   const packageUrl=root.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL;
   if(!packageUrl||!root.YETI_PDF_TEMPLATE_PACKAGE)return;
   try{
