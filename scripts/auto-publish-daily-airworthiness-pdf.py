@@ -93,10 +93,10 @@ def _infer_columns(candidate, page_width):
 def _infer_header_fields(candidate, page_width, page_height):
     """Map optional Trial Information fields only when their labels are present in the PDF."""
     patterns={
-      "trialPhase":r"\\btrial\\s*phase\\b",
-      "trialStage":r"\\btrial\\s*stage\\b",
-      "flightPlace":r"\\bflight\\s*(?:place|location)\\b",
-      "flightDate":r"\\bflight\\s*date\\b"
+      "trialPhase":r"\btrial\s*phase\b",
+      "trialStage":r"\btrial\s*stage\b",
+      "flightPlace":r"\bflight\s*(?:place|location)\b",
+      "flightDate":r"\bflight\s*date\b"
     }
     lines={}
     for page_index,page in enumerate(candidate.get("pages",[])):
