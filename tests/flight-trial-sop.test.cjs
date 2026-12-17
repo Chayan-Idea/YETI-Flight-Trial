@@ -87,7 +87,7 @@ assert.match(workflow,/state:'published'/,'Workflow exposes published status');
 assert.match(workflow,/state:'failed'/,'Workflow exposes failed status');
 assert.match(workflow,/contents: write/,'Workflow has the repository write permission needed for publication');
 
-assert.match(sw,/yeti-flight-trial-shell-v238/,'Service-worker shell cache is versioned for this release');
+assert.match(sw,/yeti-flight-trial-shell-v239/,'Service-worker shell cache is versioned for this release');
 assert.match(sw,/pdfjs-dist@4\.10\.38/,'Pinned PDF.js runtime is cached for repeat and offline reader loads');
 assert.match(sw,/unpkg\.com/,'Fallback PDF.js CDN is supported by the service worker');
 assert.match(sw,/SOP data is always network-first/,'SOP manifest and status use network-first fetching');
