@@ -150,17 +150,17 @@ def publish(pdf_path: Path, candidate_path: Path):
           "extraction":{"checkpointCount":len(ids),"sectionCount":sections_count,
             "pageCount":len(pages),"source":"uploaded-pdf","previousTemplateDependency":False}
         }
-        package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\\n",encoding="utf-8")
+        package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     manifest=MANIFEST.read_text(encoding="utf-8")
     package_pointer=f'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./assets/templates/{TEMPLATE_ID}/{version}/template-package.json";'
     if package_pointer not in manifest:
-        manifest,new_count=re.subn(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*"[^"]+";',package_pointer,manifest,count=1)
+        manifest,new_count=re.subn(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*"[^"]+";',package_pointer,manifest,count=1)
         if new_count!=1:
             if created_version: shutil.rmtree(version_dir)
             raise ValueError("Could not safely update the active package pointer.")
         MANIFEST.write_text(manifest,encoding="utf-8")
     sw=SW.read_text(encoding="utf-8")
-    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\\d+)';",sw)
+    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\d+)';",sw)
     if not match:
         if created_version: shutil.rmtree(version_dir)
         raise ValueError("Could not locate service-worker cache version.")
