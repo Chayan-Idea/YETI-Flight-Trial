@@ -73,7 +73,6 @@
  }
  async function libraries(){
   if(root.pdfjsLib&&root.pdfjsLib.version!=='3.11.174')throw pdfRuntimeError('PDFJS_VERSION_MISMATCH','Expected PDF.js 3.11.174 but found '+(root.pdfjsLib.version||'an unknown version')+'. Clear the stale browser runtime before retrying.');
-  if(!root.PDFLib&&pdfLibPromise===null)pdfLibPromise=null;
   if(!pdfJsPromise)pdfJsPromise=loadLocalScript('./vendor/pdf-runtime/pdf.min.js',()=>!!root.pdfjsLib&&root.pdfjsLib.version==='3.11.174','PDF.js 3.11.174').then(()=>{
    const workerUrl=new URL('./vendor/pdf-runtime/pdf.worker.min.js',document.baseURI);
    if(workerUrl.origin!==root.location.origin)throw pdfRuntimeError('PDFJS_WORKER_ORIGIN_MISMATCH','PDF.js worker must be served from the YETI application origin.');
