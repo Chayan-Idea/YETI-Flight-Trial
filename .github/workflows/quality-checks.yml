@@ -45,6 +45,9 @@ on:
       - '.github/workflows/publish-daily-airworthiness-pdf.yml'
       - 'scripts/publish-approved-pdf.py'
       - 'template-inbox/daily-airworthiness-review-package.json'
+      - '.github/workflows/publish-daily-airworthiness-pdf.yml'
+      - 'scripts/publish-approved-pdf.py'
+      - 'template-inbox/daily-airworthiness-review-package.json'
   push:
     branches: [main]
     paths:
