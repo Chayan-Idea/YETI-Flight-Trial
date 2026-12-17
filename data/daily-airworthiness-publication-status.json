@@ -1,13 +1,6 @@
 {
-  "state": "review_required",
+  "state": "analysing",
   "sourceSha256": "85a99dde812caf7367d56aeef59e4caea26927b7da3c898777f7b27bda759c17",
-  "checkpointCandidates": 61,
-  "pageCount": 2,
-  "numberingGaps": [
-    "4.4.5",
-    "6.3"
-  ],
-  "duplicateCheckpointIds": [],
-  "message": "Candidate extraction complete. Human review of every page, wording, grouping and all PDF overlay coordinates is mandatory. No active template was changed. Download the workflow artifact to continue.",
-  "updatedAt": "2026-12-17T10:26:51.567235+00:00"
+  "message": "PDF accepted. Candidate extraction and review-package generation are running.",
+  "updatedAt": "2026-12-17T10:29:08.972772+00:00"
 }
