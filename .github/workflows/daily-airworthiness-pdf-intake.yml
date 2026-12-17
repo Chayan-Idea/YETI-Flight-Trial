@@ -84,6 +84,17 @@ jobs:
           mkdir -p template-candidates
           python scripts/analyze-pdf-template.py template-inbox/daily-airworthiness-source.pdf --output template-candidates/daily-airworthiness-candidate.json
           python - <<'PY'
+          import json,pathlib
+          candidate=json.loads(pathlib.Path("template-candidates/daily-airworthiness-candidate.json").read_text())
+          baseline=json.loads(pathlib.Path("assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json").read_text())
+          expected=[str(item["id"]) for section in baseline["sections"] for item in section.get("items",[])]
+          found=[str(item["id"]) for item in candidate.get("checkpointCandidates",[])]
+          print("EXPECTED_CHECKPOINT_SEQUENCE="+json.dumps(expected))
+          print("EXTRACTED_CHECKPOINT_SEQUENCE="+json.dumps(found))
+          print("EXTRACTED_DUPLICATES="+json.dumps(candidate.get("duplicateCheckpointIds",[])))
+          print("EXTRACTED_CANDIDATES_WITH_PAGE_AND_TEXT="+json.dumps([{k:item.get(k) for k in ("id","page","descriptionCandidate","bbox")} for item in candidate.get("checkpointCandidates",[])],ensure_ascii=False))
+          PY
+          python - <<'PY'
           import datetime,json,os,pathlib
           c=json.loads(pathlib.Path("template-candidates/daily-airworthiness-candidate.json").read_text())
           pathlib.Path("data/daily-airworthiness-publication-status.json").write_text(json.dumps({
