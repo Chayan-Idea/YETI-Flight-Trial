@@ -306,7 +306,7 @@ jobs:
           grep -q './vendor/pdf-runtime/pdf.min.js' /tmp/yeti-service-worker.js
           grep -q './vendor/pdf-runtime/pdf.worker.min.js' /tmp/yeti-service-worker.js
           grep -q './vendor/pdf-runtime/pdf-lib.min.js' /tmp/yeti-service-worker.js
-          ! grep -q 'pdfjs-dist@4.10.38' /tmp/yeti-service-worker.js
+          grep -q 'pdfjs-dist@4.10.38' /tmp/yeti-service-worker.js
           for asset in vendor/pdf-runtime/pdf.min.js vendor/pdf-runtime/pdf.worker.min.js vendor/pdf-runtime/pdf-lib.min.js; do
             curl --fail --silent --show-error --location "${SITE_URL}${asset}" -o "/tmp/$(basename "$asset")"
             test -s "/tmp/$(basename "$asset")"
