@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert');
 const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake.yml','utf8');
 const publisher=fs.readFileSync('scripts/auto-publish-daily-airworthiness-pdf.py','utf8');
 assert(workflow.includes("template-inbox/daily-airworthiness-upload.json"));
-assert(workflow.includes("state":"validating")===false || workflow.includes('state":"validating'));
+assert(workflow.includes('"state":"validating"'));
 assert(workflow.includes("scripts/analyze-pdf-template.py"));
 assert(workflow.includes("scripts/auto-publish-daily-airworthiness-pdf.py"));
 assert(workflow.includes("Automatically publish validated Daily Airworthiness PDF"));
