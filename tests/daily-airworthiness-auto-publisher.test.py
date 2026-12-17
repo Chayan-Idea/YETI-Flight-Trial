@@ -28,7 +28,9 @@ def fixture(temp,count=64):
         candidates.append({"id":ident,"page":page,"descriptionCandidate":f"New PDF checkpoint {n+1}",
             "sectionTitleCandidate":f"Section {n//8+1} - New section","bbox":[30,y,45,y+8]})
     candidate={"sha256":hashlib.sha256(raw).hexdigest(),"pageCount":3,"sourceFile":"new-checklist.pdf",
-        "pages":[{"page":n,"words":words[(n-1)*5:n*5],"drawingLines":[{"orientation":"vertical","x":500,"y0":70,"y1":570},{"orientation":"vertical","x":520,"y0":70,"y1":570},{"orientation":"vertical","x":540,"y0":70,"y1":570},{"orientation":"vertical","x":570,"y0":70,"y1":570}]} for n in range(1,4)],
+        "pages":[{"page":n,"words":words[(n-1)*5:n*5]+([{"text":"Trial","bbox":[30,40,48,48]},{"text":"Phase","bbox":[49,40,78,48]},{"text":"Trial","bbox":[130,40,148,48]},{"text":"Stage","bbox":[149,40,178,48]},{"text":"Flight","bbox":[230,40,252,48]},{"text":"Place","bbox":[253,40,280,48]},{"text":"Flight","bbox":[340,40,362,48]},{"text":"Date","bbox":[363,40,385,48]}] if n==1 else []),
+            "drawingLines":[{"orientation":"vertical","x":110,"y0":35,"y1":52},{"orientation":"vertical","x":210,"y0":35,"y1":52},{"orientation":"vertical","x":320,"y0":35,"y1":52},{"orientation":"vertical","x":430,"y0":35,"y1":52},{"orientation":"horizontal","y":35,"x0":20,"x1":842},{"orientation":"horizontal","y":52,"x0":20,"x1":842},
+                            {"orientation":"vertical","x":500,"y0":70,"y1":570},{"orientation":"vertical","x":520,"y0":70,"y1":570},{"orientation":"vertical","x":540,"y0":70,"y1":570},{"orientation":"vertical","x":570,"y0":70,"y1":570}]} for n in range(1,4)],
         "checkpointCandidates":candidates,"duplicateCheckpointIds":[]}
     candidate_path=temp/"candidate.json";candidate_path.write_text(json.dumps(candidate))
     return pdf,candidate_path,count
@@ -46,6 +48,8 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert package["template"]["columns"]["passCenterX"]==502.5
         assert package["template"]["columns"]["failCenterX"]==527.5
         assert package["template"]["columns"]["notAvailableCenterX"]==569
+        assert set(package["template"]["header"])=={"trialPhase","trialStage","flightPlace","flightDate"}
+        assert all(box["width"]>0 and box["height"]>0 for box in package["template"]["header"].values())
         assert package["template"]["signatureMode"]=="append-signature-page"
         assert package["extraction"]["previousTemplateDependency"] is False
         assert "old/package" not in mod.MANIFEST.read_text()
