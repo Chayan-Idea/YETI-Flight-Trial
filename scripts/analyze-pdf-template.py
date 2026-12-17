@@ -10,6 +10,7 @@ import fitz
 CHECKPOINT = re.compile(r"^\d+(?:\.\d+){1,3}$")
 SECTION_NUMBER = re.compile(r"^\d+\.$")
 SERIAL_X_MAX = 120
+CONTENT_X_MIN = 88
 CONTENT_X_MAX = 500
 ROW_TOLERANCE = 2.2
 
@@ -98,7 +99,14 @@ def analyse(source: Path):
                 if content_row_index in section_rows:
                     continue
                 content_words=[w for w in rows[content_row_index]["words"]
-                               if float(w[0])>=SERIAL_X_MAX and float(w[0])<CONTENT_X_MAX]
+                               if float(w[0])>=CONTENT_X_MIN and float(w[0])<CONTENT_X_MAX]
+                # Subsection labels are positioned in the same horizontal band as
+                # some checklist descriptions. Exclude the label and everything
+                # after its standalone numbered marker, not the checklist wording.
+                section_marker=next((i for i,w in enumerate(content_words)
+                    if float(w[0])>250 and SECTION_NUMBER.fullmatch(w[4].strip())),None)
+                if section_marker is not None:
+                    content_words=content_words[:section_marker]
                 if content_words:
                     content_lines.append(" ".join(w[4] for w in content_words).strip())
             text=" ".join(line for line in content_lines if line).strip()
