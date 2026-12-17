@@ -50,13 +50,38 @@
   }
   function setPreviewZoom(container,value,anchorX,anchorY){return zoomAround(container,value,anchorX,anchorY)}
   function getPreviewZoom(){return previewZoom}
- function loadScript(url,test){
-  if(test())return Promise.resolve();
-  return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.async=true;script.onload=()=>test()?resolve():reject(new Error('PDF library API unavailable.'));script.onerror=()=>reject(new Error('PDF library failed to load.'));document.head.appendChild(script)});
+ async function loadScript(urls,test,label){
+  if(test())return;
+  const failures=[];
+  for(const url of urls){
+   if(test())return;
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement('script');script.src=url;script.async=true;
+     script.onload=()=>test()?resolve():reject(new Error('The script loaded but '+label+' API was unavailable.'));
+     script.onerror=()=>reject(new Error('Network request failed: '+url));
+     document.head.appendChild(script);
+    });
+    if(test())return;
+   }catch(error){failures.push(error.message)}
+  }
+  throw new Error(label+' could not be loaded from the primary or fallback CDN. '+failures.join(' | '));
  }
  async function libraries(){
-  if(!pdfJsPromise)pdfJsPromise=loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!root.pdfjsLib).then(()=>{root.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return root.pdfjsLib});
-  if(!pdfLibPromise)pdfLibPromise=loadScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',()=>!!root.PDFLib).then(()=>root.PDFLib);
+  const pdfJsUrls=[
+   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+   'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+  ];
+  const pdfLibUrls=[
+   'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+   'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+  ];
+  if(!pdfJsPromise)pdfJsPromise=loadScript(pdfJsUrls,()=>!!root.pdfjsLib,'PDF.js').then(()=>{
+   root.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   return root.pdfjsLib;
+  }).catch(error=>{pdfJsPromise=null;throw error});
+  if(!pdfLibPromise)pdfLibPromise=loadScript(pdfLibUrls,()=>!!root.PDFLib,'pdf-lib').then(()=>root.PDFLib).catch(error=>{pdfLibPromise=null;throw error});
   return Promise.all([pdfJsPromise,pdfLibPromise]);
  }
  function dataBytes(data){const raw=String(data||'').split(',')[1];if(!raw)throw new Error('Invalid image data.');const binary=atob(raw),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes}
