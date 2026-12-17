@@ -1,0 +1,37 @@
+{
+  "runtime": "YETI Daily Airworthiness local PDF runtime",
+  "revision": 1,
+  "dependencies": {
+    "pdfjs": {
+      "version": "3.11.174",
+      "library": "vendor/pdf-runtime/pdf.min.js",
+      "worker": "vendor/pdf-runtime/pdf.worker.min.js",
+      "license": "Apache-2.0",
+      "upstream": "https://github.com/hzwlille/pdf-chrome",
+      "sourceFiles": [
+        "lib/pdf.min.js",
+        "lib/pdf.worker.min.js"
+      ],
+      "gitBlobShas": [
+        "1e2923bf6d1c63ec4885729a40d984c073fecc51",
+        "bd223b5473a0e82636b321831310384eeb472d7c"
+      ],
+      "upstreamVersionVerified": "Embedded PDF.js build version string 3.11.174"
+    },
+    "pdfLib": {
+      "version": "1.17.1",
+      "library": "vendor/pdf-runtime/pdf-lib.min.js",
+      "license": "MIT",
+      "upstream": "https://github.com/IainFielding/dnd-pdf-character-sheet",
+      "sourceFile": "lib/pdf-lib.min.js",
+      "gitBlobSha": "edb12c72cdaa11b608eb5967cf1531892b7f3b31",
+      "upstreamRelease": "https://github.com/Hopding/pdf-lib/releases/tag/v1.17.1"
+    }
+  },
+  "policy": {
+    "runtimeCdnRequests": false,
+    "pdfjsWorkerMustMatchLibraryVersion": true,
+    "workerOrigin": "same-origin",
+    "mainThreadFallback": true
+  }
+}
