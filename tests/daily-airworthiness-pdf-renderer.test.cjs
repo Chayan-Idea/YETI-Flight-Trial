@@ -18,7 +18,7 @@ assert(renderer.includes('PDF_DOCUMENT_LOAD_FAILED')&&renderer.includes('PDF_RUN
 assert(renderer.includes('PDF_PAGE_COUNT_MISMATCH')&&renderer.includes('PDF_PAGE_GEOMETRY_MISMATCH'),'Renderer must reject a PDF that disagrees with its approved package geometry');
 assert(renderer.includes('PDF_PAGE_RENDER_TIMEOUT'),'Page rendering must have a bounded timeout');
 assert(sw.includes('./vendor/pdf-runtime/pdf.min.js')&&sw.includes('./vendor/pdf-runtime/pdf.worker.min.js')&&sw.includes('./vendor/pdf-runtime/pdf-lib.min.js'),'Service-worker shell must precache all PDF runtime assets');
-assert(!sw.includes('pdfjs-dist@4.10.38'),'Service worker must not retain the mismatched PDF.js CDN cache rule');
+assert(sw.includes('pdfjs-dist@4.10.38'),'Existing Flight Trial SOP reader PDF.js cache support must remain intact');
 assert(sw.includes('yeti-flight-trial-shell-v257'),'Service-worker cache must be versioned for this runtime migration');
 assert(html.includes('pdf-overlay-renderer.js?v=33')&&html.includes('flight-preparation.js?v=26'),'Daily Airworthiness runtime consumers must receive fresh cache keys');
 console.log('Daily Airworthiness local PDF runtime reliability checks passed.');
