@@ -1,0 +1,95 @@
+name: Publish Approved Daily Airworthiness PDF
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'template-inbox/daily-airworthiness-review-package.json'
+permissions:
+  contents: write
+concurrency:
+  group: yeti-daily-airworthiness-pdf-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Validate reviewed package and publish approved checklist
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF analysis dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
+      - name: Reconstruct and verify the exact submitted source PDF
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,hashlib,json,pathlib
+          intake=json.loads(pathlib.Path('template-inbox/daily-airworthiness-upload.json').read_text())
+          raw=base64.b64decode(intake.get('pdfBase64',''),validate=True)
+          digest=hashlib.sha256(raw).hexdigest()
+          if digest!=intake.get('sha256') or not raw.startswith(b'%PDF-'):
+              raise SystemExit('The original uploaded PDF failed signature/checksum verification.')
+          pathlib.Path('template-inbox/daily-airworthiness-source.pdf').write_bytes(raw)
+          review=json.loads(pathlib.Path('template-inbox/daily-airworthiness-review-package.json').read_text())
+          attestation=review.get('extractionReview',{})
+          if attestation.get('reviewStatus')!='reviewed' or not all(attestation.get(k) is True for k in ('reviewedAllPages','reviewedWording','reviewedGrouping','reviewedCoordinates')):
+              raise SystemExit('Human review attestations are incomplete.')
+          if attestation.get('sourceSha256')!=digest:
+              raise SystemExit('Reviewed package does not refer to the latest uploaded PDF.')
+          if not str(attestation.get('reviewedBy','')).strip() or not str(attestation.get('approvalReference','')).strip():
+              raise SystemExit('Reviewer name and approval reference are mandatory.')
+          PY
+      - name: Publish immutable approved PDF and activate manifest
+        run: |
+          set -euo pipefail
+          REVIEWER="$(python -c "import json;print(json.load(open('template-inbox/daily-airworthiness-review-package.json'))['extractionReview']['reviewedBy'])")"
+          APPROVAL="$(python -c "import json;print(json.load(open('template-inbox/daily-airworthiness-review-package.json'))['extractionReview']['approvalReference'])")"
+          python scripts/publish-approved-pdf.py --pdf template-inbox/daily-airworthiness-source.pdf --review-package template-inbox/daily-airworthiness-review-package.json --approved-by "$REVIEWER" --approval-reference "$APPROVAL"
+      - name: Record verified publication status
+        run: |
+          python - <<'PY'
+          import datetime,hashlib,json,pathlib,re
+          manifest=pathlib.Path('js/daily-airworthiness-pdf-manifest.js').read_text()
+          match=re.search(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="([^"]+)"',manifest)
+          if not match: raise SystemExit('Active manifest pointer was not found after publication.')
+          package_path=pathlib.Path(match.group(1).removeprefix('./'))
+          pkg=json.loads(package_path.read_text())
+          source=pathlib.Path('template-inbox/daily-airworthiness-source.pdf').read_bytes()
+          digest=hashlib.sha256(source).hexdigest()
+          if pkg.get('activation',{}).get('status')!='approved' or pkg.get('sourcePdf',{}).get('sha256')!=digest:
+              raise SystemExit('Published package is not approved for the exact uploaded source PDF.')
+          status={
+            'state':'published','sourceSha256':digest,
+            'templateId':pkg['document']['templateId'],'version':pkg['document']['version'],
+            'packageUrl':match.group(1),'checkpointCount':sum(len(x.get('items',[])) for x in pkg.get('sections',[])),
+            'pageCount':pkg['document']['pageCount'],
+            'message':'The reviewed PDF, checkpoint mappings and active manifest were published and checksum-verified. Admin pages may now refresh.',
+            'updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()
+          }
+          pathlib.Path('data/daily-airworthiness-publication-status.json').write_text(json.dumps(status,indent=2)+'\\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/templates js/daily-airworthiness-pdf-manifest.js service-worker.js data/daily-airworthiness-publication-status.json
+          git commit -m "Publish approved Daily Airworthiness PDF template"
+          git push origin HEAD:main
+      - name: Preserve previous approved checklist and report failure
+        if: failure()
+        run: |
+          python - <<'PY'
+          import datetime,json,pathlib
+          status={'state':'failed','message':'Approved PDF publication failed validation. The previous approved checklist remains active unless the manifest publication step completed; inspect this workflow run before retrying.','updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+          pathlib.Path('data/daily-airworthiness-publication-status.json').write_text(json.dumps(status,indent=2)+'\\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily-airworthiness-publication-status.json
+          git commit -m "Record failed Daily Airworthiness PDF publication" || true
+          git push origin HEAD:main || true
