@@ -52,7 +52,7 @@ jobs:
           digest=hashlib.sha256(raw).hexdigest()
           if digest!=d.get('sha256'): raise SystemExit('PDF SHA-256 mismatch.')
           out=pathlib.Path('template-inbox/daily-airworthiness-source.pdf');out.write_bytes(raw)
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('sha256='+digest+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('sha256='+digest+'\n')
           PY
       - name: Publish validating status
         env:
@@ -82,9 +82,9 @@ jobs:
           d=json.load(open('template-candidates/daily-airworthiness-candidate.json'))
           if d.get('duplicateCheckpointIds'): raise SystemExit('Duplicate checkpoint IDs detected; candidate package generation is blocked.')
           if not d.get('checkpointCandidates'): raise SystemExit('No numbered checklist items extracted. Manual/OCR review required.')
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('template_id='+str(d.get('documentNumber') or 'DAILY_AIRWORTHINESS').replace(' ','_')+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('TEMPLATE_ID='+str(d.get('documentNumber') or 'DAILY_AIRWORTHINESS').replace(' ','_')+'\n')
           PY
-          python scripts/build-pdf-review-package.py template-candidates/daily-airworthiness-candidate.json template-inbox/daily-airworthiness-source.pdf --template-id "${{ steps.analyse.outputs.template_id || 'DAILY_AIRWORTHINESS' }}" --version "candidate-${SHA:0:12}" --output template-candidates/daily-airworthiness-review-package.json
+          python scripts/build-pdf-review-package.py template-candidates/daily-airworthiness-candidate.json template-inbox/daily-airworthiness-source.pdf --template-id "$TEMPLATE_ID" --version "candidate-${SHA:0:12}" --output template-candidates/daily-airworthiness-review-package.json
           python -c 'import fitz,os; d=fitz.open("template-inbox/daily-airworthiness-source.pdf"); [d[i].get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save("template-candidates/daily-airworthiness-rendered/page-%02d.png"%(i+1)) for i in range(len(d))]'
       - name: Upload human-review artifact
         uses: actions/upload-artifact@v4
