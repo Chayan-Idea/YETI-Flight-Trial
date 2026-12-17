@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('index.html','utf8');
+const js=fs.readFileSync('js/daily-airworthiness-pdf-admin.js','utf8');
+const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake.yml','utf8');
+assert(html.includes('id="dailyAirworthinessPdfAdmin"'));
+assert(html.includes('id="dailyAirworthinessPdfInput"'));
+assert(html.includes('id="dailyPdfProceedBtn"'));
+assert(html.includes('daily-airworthiness-pdf-admin.js?v=1'));
+assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
+assert(js.includes("setTimeout(poll,5000)"));
+assert(js.includes("packageType:'yeti-daily-airworthiness-pdf-intake'"));
+assert(js.includes("daily-airworthiness-upload.json"));
+assert(workflow.includes("state':'review_required") || workflow.includes("'review_required'"));
+assert(workflow.includes('build-pdf-review-package.py'));
+assert(workflow.includes('No active template was changed.'));
+console.log('Daily Airworthiness PDF admin intake integration checks passed.');
