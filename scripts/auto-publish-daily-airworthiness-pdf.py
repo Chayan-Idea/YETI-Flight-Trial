@@ -43,6 +43,12 @@ def publish(pdf_path: Path, candidate_path: Path):
         if page.rotation!=0 or abs(rect.width-842)>0.75 or abs(rect.height-595)>0.75:
             raise ValueError(f"Page {index+1} geometry/rotation differs from the approved 842 x 595 pt landscape layout.")
     expected=flat_items(baseline)
+    columns=baseline.get("template",{}).get("columns",{})
+    required_columns=("passCenterX","failCenterX","notAvailableCenterX","remarksLeft","remarksRight")
+    if any(not isinstance(columns.get(key),(int,float)) for key in required_columns):
+        raise ValueError("Status/remarks column map is incomplete; publication blocked.")
+    if len(baseline.get("template",{}).get("rows",{})) != sum(1 for item in expected if item.get("id")!="9.0"):
+        raise ValueError("Checkpoint row map is incomplete; publication blocked.")
     found=candidate.get("checkpointCandidates",[])
     expected_ids=[str(x["id"]) for x in expected]
     found_ids=[str(x["id"]) for x in found]
