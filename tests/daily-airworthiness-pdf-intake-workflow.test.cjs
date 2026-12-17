@@ -3,11 +3,12 @@ const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake
 const intake=workflow.split('      - name: Validate intake package and extract source PDF')[1].split('      - name: Publish validating status')[0];
 assert(intake.includes("GITHUB_OUTPUT"),'Intake SHA-256 must be exposed as a step output');
 assert(intake.includes("sha256='+digest"),'Intake SHA-256 output must be populated');
-const analyse=workflow.split('      - name: Extract PDF candidates and build review-only package')[1].split('      - name: Upload human-review artifact')[0];
+const analyse=workflow.split('      - name: Extract PDF candidates and build review-only package')[1].split('      - name: Build review package and render source pages')[0];
 assert(analyse.includes("id: analyse"),'Candidate extraction step must expose outputs');
 assert(analyse.includes("GITHUB_OUTPUT"),'Template ID must be exposed as a step output');
 assert(!analyse.includes('$TEMPLATE_ID'),'Template ID must not be read in the same shell step that writes GITHUB_OUTPUT');
 assert(workflow.includes('steps.intake.outputs.sha256'),'Downstream steps must receive the verified PDF checksum');
 assert(workflow.includes('steps.analyse.outputs.template_id'),'Package generation must receive the extracted document ID');
 assert(workflow.includes('Build review package and render source pages'),'Package build must run in a later step after outputs are available');
+assert(workflow.includes('GITHUB_OUTPUT'),'Workflow must explicitly publish GitHub Actions step outputs');
 console.log('Daily Airworthiness PDF intake workflow output checks passed.');
