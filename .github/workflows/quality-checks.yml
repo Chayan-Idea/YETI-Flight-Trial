@@ -188,7 +188,7 @@ jobs:
             sleep 5
           done
           test "$ready" = true
-          curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=30" -o /tmp/yeti-pdf-renderer.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=31" -o /tmp/yeti-pdf-renderer.js
           curl --fail --silent --show-error --location "${SITE_URL}assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json" -o /tmp/yeti-daily-pdf-package.json
           grep -q 'cdn.jsdelivr.net/npm/pdfjs-dist' /tmp/yeti-pdf-renderer.js
           grep -q 'pdfJsWorkerUrl' /tmp/yeti-pdf-renderer.js
@@ -200,7 +200,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q "yeti-flight-trial-shell-v238" /tmp/yeti-service-worker.js
+          grep -q "yeti-flight-trial-shell-v239" /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
