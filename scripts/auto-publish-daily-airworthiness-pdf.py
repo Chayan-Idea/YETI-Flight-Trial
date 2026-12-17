@@ -39,10 +39,10 @@ def _infer_columns(candidate, page_width):
             ranges.append((cursor,cursor+len(token),x0,x1,token))
             cursor+=len(token)+1
         for key,pattern in {
-          "pass":r"\\bpass(?:ed)?\\b",
-          "fail":r"\\bfail(?:ed)?\\b",
-          "notAvailable":r"\\bnot\\s+available\\b|\\bn/?a\\b",
-          "remarks":r"\\bremarks?\\b|\\bcomments?\\b|\\bobservations?\\b"
+          "pass":r"\bpass(?:ed)?\b",
+          "fail":r"\bfail(?:ed)?\b",
+          "notAvailable":r"\bnot\s+available\b|\bn/?a\b",
+          "remarks":r"\bremarks?\b|\bcomments?\b|\bobservations?\b"
         }.items():
             match=re.search(pattern,text,re.I)
             if not match: continue
