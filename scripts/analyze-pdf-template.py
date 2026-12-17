@@ -128,7 +128,7 @@ def analyse(source: Path):
         page_text="\n".join(item["text"] for item in text_lines)
         pages.append({"page":page_index+1,"width":round(page.rect.width,3),
             "height":round(page.rect.height,3),"rotation":page.rotation,
-            "text":page_text,"textLines":text_lines,"extractionMethod":extraction_method,
+            "text":page_text,"textLines":text_lines,"words":[{"text":str(w[4]),"bbox":[round(float(v),2) for v in w[:4]]} for w in words],"extractionMethod":extraction_method,
             "ocrMeanConfidence":ocr_confidence,"checkpointCandidates":page_candidates,
             "drawingCount":len(page.get_drawings())})
     ids=[item["id"] for item in checkpoints]
