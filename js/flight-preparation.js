@@ -29,7 +29,6 @@ const LOADING_BASE=[
 {id:"4.5",title:"Remove tool trolleys, verify trolley IDs, and ensure wheel brakes are engaged",expected:"Tool trolleys unloaded safely; IDs verified; brakes engaged"}
 ]}
 ];
-const BASE=[];
 let sections=structuredClone(window.YETI_PDF_TEMPLATE_MANAGER?.getActiveTemplate()?.template?.checklistSections||window.YETI_DAILY_AIRWORTHINESS_TEMPLATE||[]),sourceKey='IF_YETI_TD0_FTR_CKT_005',answers={},trialInfo={};
 const $=x=>document.getElementById(x),answerKey=()=> 'yeti-answers:'+sourceKey;
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
