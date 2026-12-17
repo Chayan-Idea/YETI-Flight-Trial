@@ -1,27 +1,60 @@
 #!/usr/bin/env python3
-"""Zero-touch publisher for structurally identical Daily Airworthiness PDF revisions.
+"""Publish a Daily Airworthiness checklist generated solely from the newly uploaded PDF.
 
-The known v3 checklist is the only supported geometry profile. The uploaded PDF
-is activated automatically only when page geometry, checkpoint sequence, and
-extracted wording match the approved profile. Any ambiguity fails closed.
+No previous checklist, checkpoint count, ID set, wording profile, page count or
+coordinate profile is consulted. The uploaded PDF is the sole content source.
 """
 import argparse, hashlib, json, re, shutil
+from collections import OrderedDict
 from datetime import datetime, timezone
-from difflib import SequenceMatcher
 from pathlib import Path
 import fitz
 
 ROOT=Path(__file__).resolve().parents[1]
-BASELINE=ROOT/"assets/templates/IF_YETI_TD0_FTR_CKT_005/v3/template-package.json"
 MANIFEST=ROOT/"js/daily-airworthiness-pdf-manifest.js"
 STATUS=ROOT/"data/daily-airworthiness-publication-status.json"
 SW=ROOT/"service-worker.js"
+TEMPLATE_ID="IF_YETI_TD0_FTR_CKT_005"
 
-def flat_items(package):
-    return [item for section in package["sections"] for item in section.get("items",[])]
-
-def norm(value):
+def _norm(value):
     return re.sub(r"[^a-z0-9]+","",str(value).casefold())
+
+def _infer_columns(candidate, page_width):
+    words=[w for page in candidate.get("pages",[]) for w in page.get("words",[])]
+    hits={}
+    aliases={
+      "pass":{"pass","passed"},
+      "fail":{"fail","failed"},
+      "notAvailable":{"na","n/a","notavailable","notapplicable"},
+      "remarks":{"remark","remarks","comments","observation","observations"}
+    }
+    for word in words:
+        token=_norm(word.get("text",""))
+        for key,values in aliases.items():
+            if token in values:
+                hits.setdefault(key,[]).append((float(word["bbox"][0])+float(word["bbox"][2]))/2)
+    columns={}
+    if all(key in hits for key in ("pass","fail","notAvailable")):
+        values=[sum(hits[key])/len(hits[key]) for key in ("pass","fail","notAvailable")]
+        if values==sorted(values) and len(set(values))==3:
+            columns.update(passCenterX=values[0],failCenterX=values[1],notAvailableCenterX=values[2])
+    if hits.get("remarks"):
+        left=min(hits["remarks"])
+        columns.update(remarksLeft=left,remarksRight=float(page_width))
+    return columns
+
+def _sections(candidate):
+    grouped=OrderedDict()
+    for item in candidate.get("checkpointCandidates",[]):
+        ident=str(item.get("id","")).strip()
+        title=str(item.get("descriptionCandidate","")).strip()
+        if not ident or not title:
+            raise ValueError("A checkpoint is missing its extracted ID or description; publication blocked.")
+        section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
+        if not section or section.lower().startswith("page "):
+            section="Extracted checklist"
+        grouped.setdefault(section,[]).append({"id":ident,"title":title,"criteria":[]})
+    return [{"title":title,"items":items} for title,items in grouped.items()]
 
 def publish(pdf_path: Path, candidate_path: Path):
     raw=pdf_path.read_bytes()
@@ -29,115 +62,99 @@ def publish(pdf_path: Path, candidate_path: Path):
         raise ValueError("Uploaded source is not a valid PDF.")
     digest=hashlib.sha256(raw).hexdigest()
     candidate=json.loads(candidate_path.read_text(encoding="utf-8"))
-    baseline=json.loads(BASELINE.read_text(encoding="utf-8"))
+    if candidate.get("sha256") and candidate["sha256"].lower()!=digest:
+        raise ValueError("Extracted candidate checksum does not match the uploaded PDF.")
     if candidate.get("duplicateCheckpointIds"):
-        raise ValueError("Duplicate checkpoint IDs detected; publication blocked.")
+        raise ValueError("Duplicate checkpoint IDs detected in the new PDF; publication blocked.")
+    found=candidate.get("checkpointCandidates",[])
+    if not found:
+        raise ValueError("No checklist checkpoints could be extracted from the new PDF.")
+    ids=[str(item.get("id","")).strip() for item in found]
+    if any(not ident for ident in ids) or len(set(ids))!=len(ids):
+        raise ValueError("Every checkpoint in the new PDF must have one unique, non-empty ID.")
+    sections=_sections(candidate)
     doc=fitz.open(stream=raw,filetype="pdf")
     if doc.is_encrypted and not doc.authenticate(""):
         raise ValueError("Encrypted PDF cannot be processed.")
-    if len(doc)!=baseline["document"]["pageCount"]:
-        raise ValueError("Page count differs from the approved Daily Airworthiness layout.")
-    expected_pages=baseline["document"]["pageCount"]
-    for index,page in enumerate(doc):
-        rect=page.rect
-        if page.rotation!=0 or abs(rect.width-842)>0.75 or abs(rect.height-595)>0.75:
-            raise ValueError(f"Page {index+1} geometry/rotation differs from the approved 842 x 595 pt landscape layout.")
-    expected=flat_items(baseline)
-    columns=baseline.get("template",{}).get("columns",{})
-    required_columns=("passCenterX","failCenterX","notAvailableCenterX","remarksLeft","remarksRight")
-    if any(not isinstance(columns.get(key),(int,float)) for key in required_columns):
-        raise ValueError("Status/remarks column map is incomplete; publication blocked.")
-    if len(baseline.get("template",{}).get("rows",{})) != sum(1 for item in expected if item.get("id")!="9.0"):
-        raise ValueError("Checkpoint row map is incomplete; publication blocked.")
-    found=candidate.get("checkpointCandidates",[])
-    expected_ids=[str(x["id"]) for x in expected]
-    found_ids=[str(x["id"]) for x in found]
-    # PDF text extraction order can differ from visual row order because some
-    # generators write text objects in column/content-stream order. Match by
-    # explicit checkpoint ID, then independently validate every item's wording,
-    # page and approved row coordinate below. Never sort or guess by proximity.
-    found_by_id={}
+    if len(doc)<1 or len(doc)!=int(candidate.get("pageCount",0)):
+        raise ValueError("PDF page count and extracted page metadata do not match.")
+    pages=list(doc)
+    dimensions={(round(p.rect.width,2),round(p.rect.height,2)) for p in pages}
+    if len(dimensions)!=1:
+        raise ValueError("Mixed page sizes are not yet supported for source-PDF overlay mapping.")
+    page_width,page_height=next(iter(dimensions))
+    if any(p.rotation!=0 for p in pages):
+        raise ValueError("Rotated PDF pages must be normalized before automatic overlay mapping.")
+    rows={}
+    row_heights={}
+    by_page={}
     for item in found:
-        ident=str(item.get("id",""))
-        if ident in found_by_id:
-            raise ValueError(f"Duplicate extracted checkpoint ID {ident}; publication blocked.")
-        found_by_id[ident]=item
-    expected_set=set(expected_ids)
-    found_set=set(found_by_id)
-    missing=sorted(expected_set-found_set)
-    unexpected=sorted(found_set-expected_set)
-    if missing or unexpected or len(found)!=len(expected):
-        raise ValueError(
-            "Extracted checkpoint identity set differs from the approved profile "
-            f"(missing={missing}, unexpected={unexpected}, expected={len(expected)}, found={len(found)}). "
-            "Previous checklist remains active."
-        )
-    for old in expected:
-        new=found_by_id[str(old["id"])]
-        if old["id"]=="9.0":
-            if int(new.get("page",0))!=2:
-                raise ValueError("Checker/Reviewer field was detected on an unexpected page.")
-            continue
-        actual=norm(new.get("descriptionCandidate",""))
-        reference=norm(old.get("title",""))
-        # Short labels (e.g. UAV Weight) need exact matching; longer labels allow only
-        # minor extraction whitespace/punctuation loss, never a materially changed phrase.
-        ratio=SequenceMatcher(None,actual,reference).ratio()
-        if not actual or ratio < (1.0 if len(reference)<12 else 0.96):
-            raise ValueError(f"Checkpoint {old['id']} wording differs or is ambiguous (text match {ratio:.3f}); publication blocked.")
-        page=int(new.get("page",0))
-        row=baseline["template"]["rows"].get(old["id"])
-        if not row or page!=row[0]:
-            raise ValueError(f"Checkpoint {old['id']} was detected on an unexpected page.")
-        bbox=new.get("bbox") or []
-        if len(bbox)!=4 or abs(((float(bbox[1])+float(bbox[3]))/2)-float(row[1]))>4.0:
-            raise ValueError(f"Checkpoint {old['id']} row position differs from the approved mapped coordinate.")
-    # Reuse only the already approved and validated coordinate profile. Do not infer
-    # new coordinates from OCR. Keep the canonical approved checklist structure.
+        page=int(item.get("page",0));bbox=item.get("bbox") or []
+        if page<1 or page>len(pages) or len(bbox)!=4:
+            raise ValueError("Checkpoint "+str(item.get("id"))+" has invalid page geometry.")
+        x0,y0,x1,y1=map(float,bbox)
+        if not (0<=x0<=x1<=page_width and 0<=y0<=y1<=page_height):
+            raise ValueError("Checkpoint "+str(item.get("id"))+" lies outside its source page.")
+        center=(y0+y1)/2
+        rows[str(item["id"])]=[page,center]
+        by_page.setdefault(page,[]).append((center,str(item["id"])))
+    for page,items in by_page.items():
+        items.sort()
+        for index,(center,ident) in enumerate(items):
+            next_center=items[index+1][0] if index+1<len(items) else None
+            gap=(next_center-center) if next_center is not None else None
+            row_heights[ident]=min(max(gap, y1-y0),40) if gap and gap>0 else max(6,min(18,(y1-y0)*2))
+    columns=_infer_columns(candidate,page_width)
+    # A source with no explicit status/remarks headers still becomes a working
+    # checklist. In that case the original PDF is shown unchanged and answers
+    # remain available in the web checklist; no guessed overlay coordinates.
     version="v-"+digest[:12]
-    template_id=baseline["document"]["templateId"]
-    version_dir=ROOT/"assets"/"templates"/template_id/version
+    version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     if version_dir.exists():
         raise ValueError("Immutable version already exists.")
     version_dir.mkdir(parents=True)
     filename="Daily-Airworthiness-Checklist.pdf"
     (version_dir/filename).write_bytes(raw)
-    package=baseline
-    package["document"]["version"]=version
-    package["document"]["pageCount"]=expected_pages
-    package["template"]["version"]=version
-    package["template"]["sourceFile"]=filename
-    package["sourcePdf"]={"path":f"assets/templates/{template_id}/{version}/{filename}","sha256":digest}
-    package["activation"]={
-      "status":"approved","reviewRequired":False,
-      "approvedAt":datetime.now(timezone.utc).isoformat(),
-      "approvedBy":"Automated validated publication",
-      "approvalReference":"GitHub Actions automated profile, geometry, wording, sequence and SHA-256 checks",
-      "sourceSha256":digest
+    sections_count=len(sections)
+    package={
+      "packageVersion":1,
+      "activation":{"status":"approved","approvedAt":datetime.now(timezone.utc).isoformat(),
+        "approvedBy":"Automated PDF-native publication",
+        "approvalReference":"GitHub Actions: source PDF checksum, extraction completeness, unique checkpoint identity and geometry validation",
+        "approvalNote":"Checklist content, checkpoint count, IDs, sections, page count and row geometry were generated from this uploaded PDF only."},
+      "document":{"templateId":TEMPLATE_ID,"version":version,"pageCount":len(pages),
+        "pageWidth":page_width,"pageHeight":page_height,"orientation":"landscape" if page_width>=page_height else "portrait",
+        "title":Path(candidate.get("sourceFile","Daily Airworthiness Checklist")).stem},
+      "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
+      "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
+        "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
+        "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,
+        "signatureMode":"append-signature-page"},
+      "sections":sections,
+      "extraction":{"checkpointCount":len(ids),"sectionCount":sections_count,
+        "pageCount":len(pages),"source":"uploaded-pdf","previousTemplateDependency":False}
     }
-    (version_dir/"template-package.json").write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    package_path=version_dir/"template-package.json"
+    package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     manifest=MANIFEST.read_text(encoding="utf-8")
-    manifest,new_count=re.subn(r'(YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["\'])[^"\']+(["\'];)',
-       lambda m:m.group(1)+f"./assets/templates/{template_id}/{version}/template-package.json"+m.group(2),manifest,count=1)
+    manifest,new_count=re.subn(r'(YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*["\\'])[^"\\']+(["\\'];)',
+       lambda m:m.group(1)+f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json"+m.group(2),manifest,count=1)
     if new_count!=1:
         shutil.rmtree(version_dir)
         raise ValueError("Could not safely update the active package pointer.")
     sw=SW.read_text(encoding="utf-8")
-    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\d+)';",sw)
+    match=re.search(r"const CACHE='yeti-flight-trial-shell-v(\\d+)';",sw)
     if not match:
         shutil.rmtree(version_dir)
         raise ValueError("Could not locate service-worker cache version.")
     new_sw=sw[:match.start()]+f"const CACHE='yeti-flight-trial-shell-v{int(match.group(1))+1}';"+sw[match.end():]
-    # Stage all generated data; workflow commits the pointer and assets atomically.
     MANIFEST.write_text(manifest,encoding="utf-8")
     SW.write_text(new_sw,encoding="utf-8")
-    status={
-      "state":"published","sourceSha256":digest,"templateId":template_id,"version":version,
-      "packageUrl":f"./assets/templates/{template_id}/{version}/template-package.json",
-      "checkpointCount":len(expected),"pageCount":expected_pages,
-      "message":"Automated validation passed. The new Daily Airworthiness PDF and matching checklist are published.",
-      "updatedAt":datetime.now(timezone.utc).isoformat()
-    }
+    status={"state":"published","sourceSha256":digest,"templateId":TEMPLATE_ID,"version":version,
+      "packageUrl":f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json",
+      "checkpointCount":len(ids),"sectionCount":sections_count,"pageCount":len(pages),
+      "message":f"New PDF published with {len(ids)} dynamically extracted checkpoints. No previous checklist profile was used.",
+      "updatedAt":datetime.now(timezone.utc).isoformat()}
     STATUS.write_text(json.dumps(status,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(status,indent=2))
 
