@@ -1,8 +1,9 @@
 const fs=require('fs'),assert=require('assert');
 const source=fs.readFileSync('js/flight-preparation.js','utf8');
-const match=source.match(/function isItemRecorded\\(item\\)\\{([\\s\\S]*?)\\}\\nfunction stats/);
-assert(match,'Daily Airworthiness must define the shared recorded-checkpoint predicate.');
-function recorded(answer){const predicate=new Function('answers','return function(item){'+match[1]+'}')(answer?{'1.1':answer}:{});return predicate({id:'1.1'});}
+const helper=source.split('\\n').find(line=>line.startsWith('function isItemRecorded('));
+assert(helper,'Daily Airworthiness must define the shared recorded-checkpoint predicate.');
+const body=helper.slice(helper.indexOf('{')+1,helper.lastIndexOf('}'));
+function recorded(answer){const predicate=new Function('answers','return function(item){'+body+'}')(answer?{'1.1':answer}:{});return predicate({id:'1.1'});}
 for(const [label,answer,expected] of [
  ['untouched checkpoint',null,false],['Pass status',{status:'Pass'},true],['Fail status',{status:'Fail'},true],['N/A status',{status:'Not Available'},true],
  ['text value',{values:{weight:'512'}},true],['text remarks',{remarks:'Verified'},true],
