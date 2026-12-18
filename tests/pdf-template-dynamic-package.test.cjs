@@ -17,7 +17,13 @@ const rows=Object.fromEntries(sections[0].items.map((item,i)=>[item.id,[Math.flo
 const pkg={packageVersion:1,activation:{status:'approved'},document:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-dynamic',pageCount:3,pageWidth:612,pageHeight:792},
  sourcePdf:{path:'assets/templates/new.pdf',sha256:'a'.repeat(64)},
  template:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-dynamic',sourcePages:3,page:{width:612,height:792},rows,rowGeometry:{heights:{}},columns:{passCenterX:500,failCenterX:530,notAvailableCenterX:560,remarksLeft:590,remarksRight:612},signatureMode:'append-signature-page'},sections};
+sections[0].items[0].valueFields=[{key:'totalWeight',label:'UAV Total Weight',type:'number'}];
+pkg.template.fieldBoxes={totalWeight:{page:1,x:300,y:100,width:200,height:12}};
 const validation=sandbox.window.YETI_PDF_TEMPLATE_PACKAGE.validatePackage(pkg);
+assert.equal(validation.dynamicFieldCount,1);
+const broken=JSON.parse(JSON.stringify(pkg));delete broken.template.fieldBoxes.totalWeight;
+const brokenValidation=sandbox.window.YETI_PDF_TEMPLATE_PACKAGE.validatePackage(broken);
+assert.equal(brokenValidation.valid,false,'A dynamic field without a verified PDF cell must be rejected.');
 assert.equal(validation.valid,true,validation.errors.join(' '));
 assert.equal(validation.checkpointCount,64);
 const anchors=sandbox.window.YETI_PDF_COORDINATE_MAPPER.getCheckpointAnchors({page:{width:612,height:792},rows:{'1.1':[1,100]},columns:{}},'1.1');
