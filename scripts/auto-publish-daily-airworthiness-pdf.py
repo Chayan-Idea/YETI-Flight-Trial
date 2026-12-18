@@ -209,11 +209,16 @@ def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
     result={}
     boxes={}
     seen=set()
+    def cluster_edges(values,tolerance=0.8):
+        groups=[]
+        for value in sorted(float(v) for v in values):
+            if not groups or value-groups[-1][-1]>tolerance: groups.append([value])
+            else: groups[-1].append(value)
+        return [round(sum(group)/len(group),2) for group in groups]
     for page_index,page in enumerate(candidate.get("pages",[])):
         page_no=int(page.get("page",page_index+1))
         lines=page.get("drawingLines",[])
-        horizontals=sorted({round(float(v["y"]),2) for v in lines
-            if v.get("orientation")=="horizontal"})
+        horizontals=cluster_edges(line["y"] for line in lines if line.get("orientation")=="horizontal")
         vertical_lines=[v for v in lines if v.get("orientation")=="vertical"]
         words=[]
         for word in page.get("words",[]):
@@ -240,8 +245,8 @@ def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
         for top,bottom in zip(horizontals,horizontals[1:]):
             height=bottom-top
             if height<4 or height>24: continue
-            verticals=sorted({round(float(v["x"]),2) for v in vertical_lines
-                if float(v.get("y0",0))<=bottom+0.5 and float(v.get("y1",0))>=top-0.5})
+            verticals=cluster_edges(v["x"] for v in vertical_lines
+                if float(v.get("y0",0))<=bottom+0.5 and float(v.get("y1",0))>=top-0.5)
             if len(verticals)<4: continue
             row_words=[w for w in words if top-0.5<=(w[1]+w[3])/2<=bottom+0.5]
             if not row_words: continue
