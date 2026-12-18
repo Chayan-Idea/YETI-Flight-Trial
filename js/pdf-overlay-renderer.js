@@ -318,7 +318,7 @@
   const groups=[];
   for(let offset=0;offset<clean.length;offset+=6){
    const groupIndex=offset/6;
-   groups.push({pageIndex:groupIndex===0?first.pageIndex:sourcePages+groupIndex-1,top:groupIndex===0?first.top:28,height:groupIndex===0?first.height:pageHeight-56,photos:clean.slice(offset,offset+6)});
+   groups.push({pageIndex:groupIndex===0?first.pageIndex:sourcePages+groupIndex-1,top:groupIndex===0?first.top:28,height:groupIndex===0?first.height:pageHeight-56,startIndex:offset,photos:clean.slice(offset,offset+6)});
   }
   return groups.map(group=>({...group,pageWidth}));
  }
@@ -449,7 +449,7 @@
     for(const word of words){const next=line?line+' '+word:word;if(regular.widthOfTextAtSize(next,6.2)>cellW-14&&line){lines.push(line);line=word}else line=next;}
     if(line)lines.push(line);if(lines.length>3){lines.length=3;lines[2]=lines[2].replace(/\s+$/,'')+'…';}
     page.drawText('Remarks: '+lines.join('\n'),{x:x+7,y:y+20,size:6.2,font:photoRegular,lineHeight:7.2,maxWidth:cellW-14});
-    const caption=String(photo.name||('Photo '+(group.pageIndex*6+k+1))).slice(0,90);
+    const caption=String(photo.name||('Photo '+(group.startIndex+k+1))).slice(0,90);
     page.drawText(caption,{x:x+6,y:y+7,size:6,font:photoRegular,maxWidth:cellW-12});
    }
   }
