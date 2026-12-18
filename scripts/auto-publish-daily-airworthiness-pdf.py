@@ -119,8 +119,7 @@ def _horizontal_cell_band(candidate, page_number, center_y):
     if not above or not below: return None
     top=max(above);bottom=min(below)
     next_rows=[y for y in horizontals if y>bottom+0.5]
-    if not next_rows: return None
-    return top,bottom,min(next_rows)
+    return top,bottom,(min(next_rows) if next_rows else None)
 
 def _vertical_cell_edges(candidate,page_number,top,bottom,anchor_x):
     verticals=sorted({round(float(line["x"]),2) for line in _page_lines(candidate,page_number)
@@ -180,6 +179,7 @@ def _infer_special_fields(candidate,page_width,page_height):
         if not band: continue
         header_top,header_bottom,cell_bottom=band
         cell_top=header_bottom
+        if cell_bottom is None: continue
         for key,pattern in patterns.items():
             match=re.search(pattern,group["text"],re.I)
             if not match: continue
