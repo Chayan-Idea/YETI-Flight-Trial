@@ -1,0 +1,120 @@
+name: YETI Loading-Unloading PDF — Automatic Publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'template-inbox/loading-unloading-*.json'
+  workflow_dispatch:
+    inputs:
+      intake_path:
+        description: Loading-Unloading JSON package path in template-inbox
+        required: true
+        default: template-inbox/loading-unloading-source.json
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: yeti-loading-unloading-pdf-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Validate, map and publish Loading-Unloading PDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF extraction dependencies
+        run: python -m pip install --disable-pip-version-check pymupdf
+      - name: Reconstruct and verify uploaded PDF JSON
+        id: intake
+        env:
+          INPUT_PATH: \${{ inputs.intake_path || '' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,hashlib,json,os,pathlib,subprocess
+          selected=os.environ.get("INPUT_PATH","").strip()
+          if not selected:
+            changed=subprocess.check_output(["git","diff-tree","--root","--no-commit-id","--name-only","-r",os.environ["GITHUB_SHA"]],text=True).splitlines()
+            candidates=[]
+            for name in changed:
+              if not name.startswith("template-inbox/loading-unloading-") or not name.endswith(".json"): continue
+              path=pathlib.Path(name)
+              if path.is_file():
+                try:
+                  payload=json.loads(path.read_text(encoding="utf-8"))
+                  if payload.get("schemaVersion")==1 and payload.get("packageType")=="yeti-loading-unloading-pdf-intake": candidates.append(path)
+                except Exception: pass
+            if len(candidates)!=1: raise SystemExit("Expected exactly one changed Loading-Unloading PDF JSON intake.")
+            path=candidates[0]
+          else: path=pathlib.Path(selected)
+          if not str(path).startswith("template-inbox/loading-unloading-") or path.suffix.lower()!=".json" or not path.is_file():
+            raise SystemExit("Select a Loading-Unloading JSON intake under template-inbox/.")
+          data=json.loads(path.read_text(encoding="utf-8"))
+          if data.get("schemaVersion")!=1 or data.get("packageType")!="yeti-loading-unloading-pdf-intake": raise SystemExit("Unsupported JSON intake schema.")
+          raw=base64.b64decode(data.get("pdfBase64",""),validate=True);digest=hashlib.sha256(raw).hexdigest()
+          if digest.lower()!=str(data.get("sha256","")).lower(): raise SystemExit("PDF SHA-256 mismatch.")
+          if not raw.startswith(b"%PDF-") or not 100<=len(raw)<=18*1024*1024: raise SystemExit("Invalid PDF signature or size.")
+          pathlib.Path("template-inbox/loading-unloading-source.pdf").write_bytes(raw)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("sha256="+digest+"\n")
+          PY
+      - name: Run PDF publisher regression suite
+        run: |
+          set -euo pipefail
+          mkdir -p tests/fixtures
+          python -m unittest discover -s tests -p 'test_loading_unloading_publication.py' -v
+      - name: Publish PDF-native Loading-Unloading package
+        env:
+          SHA: \${{ steps.intake.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python scripts/auto-publish-loading-unloading-pdf.py --pdf template-inbox/loading-unloading-source.pdf
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re
+          manifest=pathlib.Path("js/loading-unloading-pdf-manifest.js").read_text()
+          match=re.search(r'YETI_LOADING_UNLOADING_PDF_PACKAGE_URL\s*=\s*["\']([^"\']+)["\']',manifest)
+          if not match: raise SystemExit("Active LUC package pointer missing.")
+          pkg=json.loads(pathlib.Path(match.group(1).removeprefix("./")).read_text())
+          digest=hashlib.sha256(pathlib.Path(pkg["sourcePdf"]["path"]).read_bytes()).hexdigest()
+          ids=[i["id"] for s in pkg["sections"] for i in s["items"]]
+          if digest!=os.environ["SHA"] or digest!=pkg["sourcePdf"]["sha256"]: raise SystemExit("Source PDF checksum mismatch.")
+          if pkg["activation"]["status"]!="approved" or len(ids)!=pkg["extraction"]["checkpointCount"] or len(set(ids))!=len(ids): raise SystemExit("Package identity/activation validation failed.")
+          if len(pkg["template"]["rows"])!=len(ids): raise SystemExit("Every checkpoint must have a PDF row mapping.")
+          print("Verified",len(ids),"checkpoints in",len(pkg["sections"]),"major PDF sections.")
+          PY
+      - name: Commit active package and status
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/templates/IF_YETI_TD0_FTR_CKT_003 js/loading-unloading-pdf-manifest.js service-worker.js data/loading-unloading-publication-status.json
+          git commit -m "Publish validated Loading-Unloading PDF template"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Record safe failure without replacing active package
+        if: failure()
+        env:
+          SHA: \${{ steps.intake.outputs.sha256 }}
+        run: |
+          set +e
+          python - <<'PY'
+          import datetime,json,os,pathlib
+          path=pathlib.Path("data/loading-unloading-publication-status.json");old={}
+          if path.exists():
+            try:old=json.loads(path.read_text())
+            except Exception:pass
+          old.update(state="failed",sourceSha256=os.environ.get("SHA",""),message="Loading-Unloading PDF validation/publication failed. Previous approved package remains active. See this Actions run for the exact error.",updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+          path.write_text(json.dumps(old,indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/loading-unloading-publication-status.json
+          git commit -m "Record Loading-Unloading PDF publication failure" || true
+          git pull --rebase origin main
+          git push origin HEAD:main
