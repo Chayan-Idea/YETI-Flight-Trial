@@ -19,6 +19,9 @@ try{
  const packagePath=pointer[1].replace(/^\.\//,'');
  const activePackage=JSON.parse(fs.readFileSync(path.join(output,packagePath),'utf8'));
  assert.ok(fs.existsSync(path.join(output,activePackage.sourcePdf.path)),'Production build must include the active source PDF');
+ assert.ok(activePackage.template.header?.trialPhase&&activePackage.template.header?.trialStage&&activePackage.template.header?.flightPlace&&activePackage.template.header?.flightDate,'Active package must map all Trial Information fields');
+ assert.ok(activePackage.template.specialFields?.otherDetails&&activePackage.template.specialFields?.checkerReviewer,'Active package must map Other Details and Checker/Reviewer cells');
+ assert.equal(activePackage.template.signatureMode,'mapped-source-cell','Signature must be mapped into the source PDF cell');
  const templateRoot=path.join(output,'assets/templates/IF_YETI_TD0_FTR_CKT_005');
  const shippedVersions=fs.readdirSync(templateRoot,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
  assert.deepEqual(shippedVersions,[path.basename(path.dirname(packagePath))],'Production build must ship only the active checklist revision');
