@@ -1,6 +1,8 @@
 {
-  "state": "validating",
+  "state": "mapping",
   "sourceSha256": "76bd0ec023cd643709ec99658abb61393b3aea3b533a85574e54579a78515f23",
-  "message": "Upload received. Validating the PDF and its checksum.",
-  "updatedAt": "2026-12-18T08:40:38.107526+00:00"
-}
+  "message": "Generating checklist sections, checkpoint IDs and PDF coordinates directly from the uploaded document.",
+  "updatedAt": "2026-12-18T08:40:39.873983+00:00",
+  "checkpointCandidates": 63,
+  "pageCount": 2
+}\n
