@@ -35,6 +35,8 @@ on:
       - 'scripts/auto-publish-loading-unloading-pdf.py'
       - 'tests/test_loading_unloading_publication.py'
       - 'tests/loading-unloading-pdf-admin.test.cjs'
+      - 'tests/loading-unloading-checklist-live.e2e.cjs'
+      - 'tests/loading-unloading-checklist-live.e2e.cjs'
       - '.github/workflows/loading-unloading-pdf-intake.yml'
       - 'data/loading-unloading-publication-status.json'
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_003/**'
