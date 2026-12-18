@@ -423,10 +423,10 @@ def publish(pdf_path: Path, candidate_path: Path):
         bottom=min(below) if below else None
         if bottom is not None and 4<=bottom-top<=20:
             row_top=top
-            row_heights[str(item["id"])]=bottom-top
+            row_heights[str(item["rowKey"])]=bottom-top
         else:
             row_top=y0
-            row_heights[str(item["id"])]=max(6,min(18,y1-y0+3))
+            row_heights[str(item["rowKey"])]=max(6,min(18,y1-y0+3))
         row_key=str(item["rowKey"])
         rows[row_key]=[page,row_top]
         by_page.setdefault(page,[]).append((row_top,row_key,y1-y0))
