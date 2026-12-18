@@ -18,14 +18,31 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
    items:document.querySelectorAll('#loadingList .loading-item').length,
    resultInputs:document.querySelectorAll('#loadingList select[data-load-k="status"]').length,
    remarksInputs:document.querySelectorAll('#loadingList input[data-load-k="remark"]').length,
-   visible:!document.querySelector('#loadingChecklistSection').hidden
+   visible:!document.querySelector('#loadingChecklistSection').hidden,
+   previewButtonCount:document.querySelectorAll('#loadingPreviewBtn').length,
+   previewPanelVisible:document.querySelector('#loadingPreviewPanel')?.classList.contains('show')===true,
+   closePreviewButtonCount:document.querySelectorAll('#loadingClosePreview').length
   }));
   assert.equal(result.sections.length,4,'The four source-PDF major sections must render.');
   assert.equal(result.items,21,'All 21 source-PDF checkpoints must render.');
   assert.equal(result.resultInputs,21,'Every checkpoint must have a result selector.');
   assert.equal(result.remarksInputs,21,'Every checkpoint must have a remarks input.');
   assert.equal(result.visible,true,'Loading-Unloading checklist tab must be visible after selection.');
+  assert.equal(result.previewButtonCount,0,'The manual Preview filled checklist button must be removed.');
+  assert.equal(result.previewPanelVisible,true,'The PDF preview must remain visible without a manual open action.');
+  assert.equal(result.closePreviewButtonCount,0,'The always-live PDF preview must not be manually closable.');
   await page.waitForFunction(()=>Boolean(window.YETI_ACTIVE_LOADING_PDF_TEMPLATE&&window.YETI_PDF_OVERLAY_RENDERER),{timeout:20000});
+  await page.evaluate(()=>{
+   const renderer=window.YETI_PDF_OVERLAY_RENDERER,original=renderer.renderPreview.bind(renderer);
+   window.__loadingPreviewLast=null;
+   renderer.renderPreview=async(...args)=>{window.__loadingPreviewLast={trialInfo:args[6],answers:args[5]};return original(...args)};
+  });
+  await page.locator('#loadingUavNameId').fill('AUTO REFRESH TEST UAV');
+  await page.waitForFunction(()=>window.__loadingPreviewLast?.trialInfo?.loadingUavNameId==='AUTO REFRESH TEST UAV',{timeout:10000});
+  await page.locator('#loadingList select[data-load-id="1.1"][data-load-k="status"]').selectOption('Pass');
+  await page.waitForFunction(()=>window.__loadingPreviewLast?.answers?.['1.1']?.status==='Pass',{timeout:10000});
+  await page.locator('#loadingList input[data-load-id="1.1"][data-load-k="remark"]').fill('AUTOMATIC REMARK REFRESH TEST');
+  await page.waitForFunction(()=>window.__loadingPreviewLast?.answers?.['1.1']?.remarks==='AUTOMATIC REMARK REFRESH TEST',{timeout:10000});
   const exportDiagnostics=await page.evaluate(async()=>{
    const active=window.YETI_ACTIVE_LOADING_PDF_TEMPLATE,renderer=window.YETI_PDF_OVERLAY_RENDERER;
    const trial={loadingUavNameId:'YETI TEST 900',loadingFrom:'ORIGIN TEST',unloadingAt:'DESTINATION TEST',loadingDate:'18-12-2026',unloadingDate:'19-12-2026'};
