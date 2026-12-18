@@ -287,7 +287,7 @@ jobs:
               && grep -q 'pdf-overlay-renderer.js?v=41' /tmp/yeti-live-index.html \
               && grep -q 'daily-airworthiness-template.js?v=4' /tmp/yeti-live-index.html \
               && grep -q 'daily-airworthiness-pdf-manifest.js?v=12' /tmp/yeti-live-index.html \
-              && grep -q 'flight-preparation.js?v=35' /tmp/yeti-live-index.html \
+              && grep -q 'flight-preparation.js?v=36' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-package-loader.js?v=6' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-bootstrap.js?v=3' /tmp/yeti-live-index.html \
               && grep -q 'pdf-coordinate-mapper.js?v=6' /tmp/yeti-live-index.html \
@@ -325,7 +325,7 @@ jobs:
           grep -q 'web-checklist-fallback' /tmp/yeti-pdf-template-manager.js
           curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-template.js?v=4" -o /tmp/yeti-daily-template.js
           grep -q 'YETI_DAILY_AIRWORTHINESS_TEMPLATE=\[\]' /tmp/yeti-daily-template.js
-          curl --fail --silent --show-error --location "${SITE_URL}js/flight-preparation.js?v=35" -o /tmp/yeti-flight-preparation.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/flight-preparation.js?v=36" -o /tmp/yeti-flight-preparation.js
           curl --fail --silent --show-error --location "${SITE_URL}js/loading-unloading-pdf-bootstrap.js?v=2" -o /tmp/yeti-loading-bootstrap.js
           curl --fail --silent --show-error --location "${SITE_URL}js/loading-unloading-pdf-admin.js?v=2" -o /tmp/yeti-loading-admin.js
           grep -q 'YETI_LOADING_UNLOADING_PDF_PACKAGE_URL' /tmp/yeti-loading-bootstrap.js
