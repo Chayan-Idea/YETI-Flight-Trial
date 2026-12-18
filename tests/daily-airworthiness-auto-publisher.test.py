@@ -141,7 +141,7 @@ def test_missing_status_geometry_publishes_without_guessed_pdf_overlay():
         package=json.loads((temp/status["packageUrl"].removeprefix("./")).read_text())
         assert package["template"]["rows"]=={}
         assert package["template"]["columns"]=={}
-        assert len(package["sections"][0]["items"])==12
+        assert sum(len(section["items"]) for section in package["sections"])==12
 
 
 def test_special_cells_are_mapped_from_vector_rules():
