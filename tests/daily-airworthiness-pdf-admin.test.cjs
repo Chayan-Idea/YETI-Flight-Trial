@@ -1,12 +1,14 @@
 const fs=require('fs'),assert=require('assert');
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('js/daily-airworthiness-pdf-admin.js','utf8');
+const flight=fs.readFileSync('js/flight-preparation.js','utf8');
 assert(html.includes('id="dailyAirworthinessPdfAdmin"'));
 assert(html.includes('id="dailyPdfActiveIndicator"'), 'The PDF success indicator must exist in the Admin panel.');
 assert(!html.includes('<h2>Daily Airworthiness Checklist <span id="dailyPdfActiveIndicator"'), 'The PDF indicator must not appear in the shared user checklist heading.');
 assert(html.includes('id="dailyPdfActiveIndicator" class="daily-pdf-active-indicator" role="status" aria-live="polite" hidden'), 'The indicator must start hidden.');
 assert(js.includes('yeti:daily-checklist-rendered'), 'The indicator must wait for the post-refresh checklist render event.');
 assert(js.includes('checklistAccurate') && js.includes('previewReady'), 'The indicator must require exact checklist and PDF preview render verification.');
+assert(flight.includes("querySelector('.yeti-pdf-source-page canvas')"), 'Post-refresh success requires a rendered source-PDF canvas.');
 assert(js.includes("indicator.classList.add('is-verified')"), 'Verified new PDF must use green indicator styling.');
 assert(!js.includes('refreshActiveIndicator'), 'Do not show a generic active-PDF indicator on normal page loads.');
 assert(js.includes("sessionStorage.getItem('yetiDailyPdfPublishedSuccess')"), 'The green indicator must be tied to the just-uploaded PDF checksum.');
