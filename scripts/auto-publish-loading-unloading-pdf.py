@@ -76,7 +76,7 @@ def analyse(pdf_path):
   for cy,ws in lines:
    if not ws:continue
    first=ws[0]
-   if first[0]<cols[1] and re.fullmatch(r"\d+\.",str(first[4]).strip()):
+   if cols[1]-2<=first[0]<=cols[2]+2 and re.fullmatch(r"\d+\.",str(first[4]).strip()):
     title=norm(str(first[4]).strip()+" "+" ".join(w[4] for w in ws[1:]))
     if title:current={"title":title,"items":[]};sections.append(current)
    serial=next((w for w in ws if cols[0]-2<=((w[0]+w[2])/2)<=cols[1]+2 and re.fullmatch(r"\d+\.\d+",str(w[4]).strip())),None)
@@ -105,7 +105,7 @@ def analyse(pdf_path):
  header_lines=grouped_lines(doc[0]);header={}
  for key,needles in {"loadingUavNameId":["uav","name/id"],"loadingFrom":["loading","location"],"loadingDate":["loading","date"],"unloadingAt":["unloading","location"],"unloadingDate":["unloading","date"]}.items():
   y=label_y(header_lines,needles)
-  if y is not None:header[key]={"page":1,"x":536.0,"y":round(y-4.5,2),"width":247.0,"height":9.0}
+  if y is not None:header[key]={"page":1,"x":552.0,"y":round(y-4.5,2),"width":231.0,"height":9.0}
  if not header.get("loadingDate") or not header.get("unloadingDate"):raise ValueError("Loading Date / Unloading Date header fields were not detected.")
  first=geometries[0];cols=next(iter(page_columns.values()));special={}
  if signature_page:
