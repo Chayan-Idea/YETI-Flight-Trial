@@ -22,6 +22,9 @@ try{
  if(activePackage.sourcePdf.sha256==='169557ba81bc4d05de3e33be527e340aef3afe511ab7054b64b5fc0ab00659d1'){
   assert.ok(activePackage.template.specialFields?.checkerReviewer,'The current approved Daily Airworthiness PDF must map Checker/Reviewer signature into its source table cell');
   assert.equal(activePackage.template.signatureMode,'mapped-source-cell','The current approved PDF must not append a separate signature page');
+  assert.deepEqual(activePackage.template.specialFields.checkerReviewer,
+   {page:2,x:107.22,y:424.32,width:682.8,height:48.3},
+   'Checker Signature must occupy the merged source-PDF table cell on page 2');
  }
  assert.ok(activePackage.template.header?.trialPhase&&activePackage.template.header?.trialStage&&activePackage.template.header?.flightPlace&&activePackage.template.header?.flightDate,'Active package must map all Trial Information fields');
  if(activePackage.template.signatureMode==='mapped-source-cell'){
