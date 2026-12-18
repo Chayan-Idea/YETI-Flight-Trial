@@ -448,3 +448,4 @@ if __name__=="__main__":
     parser.add_argument("--candidate",type=Path,required=True)
     args=parser.parse_args()
     publish(args.pdf,args.candidate)
+
