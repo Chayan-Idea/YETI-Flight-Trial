@@ -69,9 +69,32 @@ class PublicationIdentityTests(unittest.TestCase):
         sections = PUBLISHER._sections({"checkpointCandidates": assigned})
         by_title = {section["title"]: [item["displayId"] for item in section["items"]]
                     for section in sections}
-        self.assertEqual(by_title["UAV WEIGHT"], ["1.1"])
-        self.assertEqual(by_title["UAV CG POINT"], ["1.2", "1.3", "1.4"])
-        self.assertEqual(by_title["GENERAL CHECKS"], ["2.1"])
+        self.assertEqual(by_title["UAV Specification"], ["1.1", "1.2", "1.3", "1.4", "2.1"])
+
+
+    def test_only_source_major_heading_is_a_section_not_decimal_subheadings(self):
+        analyzer_spec = importlib.util.spec_from_file_location(
+            "pdf_analyzer", ROOT / "scripts" / "analyze-pdf-template.py"
+        )
+        analyzer = importlib.util.module_from_spec(analyzer_spec)
+        analyzer_spec.loader.exec_module(analyzer)
+        columns = {"checklistLeft": 100, "checklistRight": 800, "gridDetected": True}
+        def row(number, title):
+            return {"words": [
+                (120, 100, 140, 112, number),
+                (150, 100, 190, 112, title),
+            ]}
+        self.assertEqual(analyzer._is_section_heading(row("1.", "UAV Specification"), columns),
+                         "UAV Specification")
+        self.assertIsNone(analyzer._is_section_heading(row("1.1", "UAV WEIGHT"), columns))
+        self.assertIsNone(analyzer._is_section_heading(row("1.2", "UAV CG POINT"), columns))
+
+    def test_renderer_does_not_infer_subgroups_from_checkpoint_ids(self):
+        renderer = (ROOT / "js" / "flight-preparation.js").read_text(encoding="utf-8")
+        self.assertNotIn("function subsectionFor", renderer)
+        self.assertNotIn("function groupedItems", renderer)
+        self.assertIn("let content=items.map(i=>{", renderer)
+        self.assertNotIn("subsection-heading", renderer)
 
     def test_row_keys_are_stable_and_page_scoped(self):
         source = [{"id": "1.1", "page": 2}, {"id": "1.1", "page": 3}]
