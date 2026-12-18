@@ -194,6 +194,22 @@ def test_uploaded_reference_pdf_maps_all_four_uav_specification_cells():
     assert all(box["page"]==1 for box in boxes.values())
 
 
+def test_checkpoint_description_separates_subsection_and_corrects_known_ocr_error():
+    candidate={"checkpointCandidates":[{
+        "id":"1.1","page":1,"sectionTitleCandidate":"UAV Weight",
+        "descriptionCandidate":"UAV Weight UAV Total weight along x /loggituninal axis"
+    }]}
+    sections=mod._sections(candidate)
+    assert sections[0]["title"]=="UAV Weight"
+    assert sections[0]["items"][0]["title"]=="UAV Total weight along X / longitudinal axis"
+    # Prefix removal must be boundary-aware; do not strip partial words.
+    other=mod._sections({"checkpointCandidates":[{
+        "id":"1.2","page":1,"sectionTitleCandidate":"UAV Weight",
+        "descriptionCandidate":"UAV Weighting sensor calibration"
+    }]})
+    assert other[0]["items"][0]["title"]=="UAV Weighting sensor calibration"
+
+
 if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
     test_same_pdf_retry_is_idempotent()
@@ -204,4 +220,5 @@ if __name__=="__main__":
     test_special_cells_are_mapped_from_vector_rules()
     test_dynamic_uav_specification_fields_map_to_individual_cells()
     test_uploaded_reference_pdf_maps_all_four_uav_specification_cells()
+    test_checkpoint_description_separates_subsection_and_corrects_known_ocr_error()
     print("PDF-native Daily Airworthiness publisher tests passed.")
