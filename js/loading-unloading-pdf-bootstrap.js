@@ -22,6 +22,8 @@
    if(Object.keys(template.rows||{}).length!==items.length||items.some(i=>!template.rows[i.id]))throw new Error('One or more checkpoints do not have a source-PDF row mapping.');
    if(!Number.isFinite(columns.passCenterX)||!Number.isFinite(columns.failCenterX)||!(columns.passCenterX<columns.failCenterX)||!Number.isFinite(columns.remarksLeft)||!Number.isFinite(columns.remarksRight)||columns.remarksRight<=columns.remarksLeft)throw new Error('Source-PDF Pass/Fail/Remark columns could not be verified.');
    if(template.signatureMode!=='append-signature-page'&&!template.specialFields?.checkerReviewer)throw new Error('Signature destination is neither mapped nor explicitly configured as a safe appendix.');
+   const continuation=template.specialFields?.continuationDetails,signature=template.specialFields?.checkerReviewer;
+   if(continuation){const page=Number(continuation.page),geometry=(template.pageGeometries||[]).find(x=>Number(x.page)===page);if(page!==2||!geometry||![continuation.x,continuation.y,continuation.width,continuation.height].every(Number.isFinite)||continuation.x<0||continuation.y<0||continuation.x+continuation.width>geometry.width||continuation.y+continuation.height>geometry.height)throw new Error('Page-2 user-detail mapping is outside the approved PDF page.');if(signature&&Number(signature.page)===page&&continuation.y+continuation.height>=signature.y)throw new Error('Page-2 user-detail mapping overlaps the signature cell.');}
    const pdfUrl=new URL(pkg.sourcePdf.path,root.location.href);
    const pdfResponse=await fetch(pdfUrl.href,{cache:'no-store'});
    if(!pdfResponse.ok)throw new Error('Loading-Unloading source PDF fetch failed: '+pdfResponse.status);
