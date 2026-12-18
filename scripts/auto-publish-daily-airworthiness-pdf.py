@@ -200,7 +200,7 @@ def _infer_special_fields(candidate,page_width,page_height):
     """
     found={}
     patterns={"otherDetails":r"\bother\s+details\b",
-              "checkerReviewer":r"\bchecker\s*(?:/|&|\+|and)\s*reviewer\b(?:\s+signature)?|\bchecker\s+reviewer\b(?:\s+signature)?"}
+              "checkerReviewer":r"\b(?:checker(?:\s*(?:/|&|\+|and)\s*reviewer)?|reviewer)\s+signature\b|\bchecker\s*(?:/|&|\+|and)\s*reviewer\b"}
     for group in _label_groups(candidate):
         band=_horizontal_cell_band(candidate,group["page"],group["centerY"])
         if not band: continue
@@ -492,7 +492,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # In fallback mode the original PDF remains the reference preview and all
     # checklist answers are collected in the web interface; no guessed overlay
     # coordinates are emitted for mixed-size, rotated or unfamiliar layouts.
-    version="v-"+digest[:12]+"-g12"
+    version="v-"+digest[:12]+"-g13"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
