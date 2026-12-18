@@ -1,0 +1,1060 @@
+{
+  "packageVersion": 1,
+  "activation": {
+    "status": "approved",
+    "approvedAt": "2026-12-18T08:23:21.640176+00:00",
+    "approvedBy": "Automated PDF-native publication",
+    "approvalReference": "GitHub Actions: source PDF checksum, extraction completeness, unique checkpoint identity and geometry validation",
+    "approvalNote": "Checklist content, checkpoint count, IDs, sections, page count and row geometry were generated from this uploaded PDF only."
+  },
+  "document": {
+    "templateId": "IF_YETI_TD0_FTR_CKT_005",
+    "version": "v-169557ba81bc-g10",
+    "pageCount": 2,
+    "pageWidth": 842.0,
+    "pageHeight": 595.0,
+    "pageGeometries": [
+      {
+        "page": 1,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      },
+      {
+        "page": 2,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      }
+    ],
+    "orientation": "landscape",
+    "title": "daily-airworthiness-source"
+  },
+  "sourcePdf": {
+    "path": "assets/templates/IF_YETI_TD0_FTR_CKT_005/v-169557ba81bc-g10/Daily-Airworthiness-Checklist.pdf",
+    "sha256": "169557ba81bc4d05de3e33be527e340aef3afe511ab7054b64b5fc0ab00659d1"
+  },
+  "template": {
+    "templateId": "IF_YETI_TD0_FTR_CKT_005",
+    "version": "v-169557ba81bc-g10",
+    "sourcePages": 2,
+    "sourceFile": "Daily-Airworthiness-Checklist.pdf",
+    "mappingMode": "source-pdf-overlay",
+    "pageGeometries": [
+      {
+        "page": 1,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      },
+      {
+        "page": 2,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      }
+    ],
+    "page": {
+      "width": 842.0,
+      "height": 595.0,
+      "unit": "pt",
+      "orientation": "landscape"
+    },
+    "rows": {
+      "p001-r0001": [
+        1,
+        108.35
+      ],
+      "p001-r0002": [
+        1,
+        118.05
+      ],
+      "p001-r0003": [
+        1,
+        127.93
+      ],
+      "p001-r0004": [
+        1,
+        137.81
+      ],
+      "p001-r0005": [
+        1,
+        157.75
+      ],
+      "p001-r0006": [
+        1,
+        167.63
+      ],
+      "p001-r0007": [
+        1,
+        187.39
+      ],
+      "p001-r0008": [
+        1,
+        197.09
+      ],
+      "p001-r0009": [
+        1,
+        206.97
+      ],
+      "p001-r0010": [
+        1,
+        216.85
+      ],
+      "p001-r0011": [
+        1,
+        236.79
+      ],
+      "p001-r0012": [
+        1,
+        246.49
+      ],
+      "p001-r0013": [
+        1,
+        256.37
+      ],
+      "p001-r0014": [
+        1,
+        266.25
+      ],
+      "p001-r0015": [
+        1,
+        286.19
+      ],
+      "p001-r0016": [
+        1,
+        295.89
+      ],
+      "p001-r0017": [
+        1,
+        305.77
+      ],
+      "p001-r0018": [
+        1,
+        315.65
+      ],
+      "p001-r0019": [
+        1,
+        335.59
+      ],
+      "p001-r0020": [
+        1,
+        345.28
+      ],
+      "p001-r0021": [
+        1,
+        355.16
+      ],
+      "p001-r0022": [
+        1,
+        365.04
+      ],
+      "p001-r0023": [
+        1,
+        374.92
+      ],
+      "p001-r0024": [
+        1,
+        384.8
+      ],
+      "p001-r0025": [
+        1,
+        394.68
+      ],
+      "p001-r0026": [
+        1,
+        414.63
+      ],
+      "p001-r0027": [
+        1,
+        424.32
+      ],
+      "p001-r0028": [
+        1,
+        434.2
+      ],
+      "p001-r0029": [
+        1,
+        444.08
+      ],
+      "p001-r0030": [
+        1,
+        453.96
+      ],
+      "p001-r0031": [
+        1,
+        473.9
+      ],
+      "p001-r0032": [
+        1,
+        483.6
+      ],
+      "p001-r0033": [
+        1,
+        493.48
+      ],
+      "p001-r0034": [
+        1,
+        503.36
+      ],
+      "p001-r0035": [
+        1,
+        523.3
+      ],
+      "p001-r0036": [
+        1,
+        533.0
+      ],
+      "p001-r0037": [
+        1,
+        542.88
+      ],
+      "p001-r0038": [
+        1,
+        552.76
+      ],
+      "p002-r0039": [
+        2,
+        98.48
+      ],
+      "p002-r0040": [
+        2,
+        118.23
+      ],
+      "p002-r0041": [
+        2,
+        127.93
+      ],
+      "p002-r0042": [
+        2,
+        137.81
+      ],
+      "p002-r0043": [
+        2,
+        147.69
+      ],
+      "p002-r0044": [
+        2,
+        157.57
+      ],
+      "p002-r0045": [
+        2,
+        177.51
+      ],
+      "p002-r0046": [
+        2,
+        187.21
+      ],
+      "p002-r0047": [
+        2,
+        207.15
+      ],
+      "p002-r0048": [
+        2,
+        216.85
+      ],
+      "p002-r0049": [
+        2,
+        226.73
+      ],
+      "p002-r0050": [
+        2,
+        236.61
+      ],
+      "p002-r0051": [
+        2,
+        256.55
+      ],
+      "p002-r0052": [
+        2,
+        266.25
+      ],
+      "p002-r0053": [
+        2,
+        286.19
+      ],
+      "p002-r0054": [
+        2,
+        295.89
+      ],
+      "p002-r0055": [
+        2,
+        305.77
+      ],
+      "p002-r0056": [
+        2,
+        315.65
+      ],
+      "p002-r0057": [
+        2,
+        335.59
+      ],
+      "p002-r0058": [
+        2,
+        345.28
+      ],
+      "p002-r0059": [
+        2,
+        355.16
+      ],
+      "p002-r0060": [
+        2,
+        365.04
+      ],
+      "p002-r0061": [
+        2,
+        384.99
+      ],
+      "p002-r0062": [
+        2,
+        394.68
+      ],
+      "p002-r0063": [
+        2,
+        404.56
+      ]
+    },
+    "rowGeometry": {
+      "heights": {
+        "p001-r0001": 9.700000000000003,
+        "p001-r0002": 9.88000000000001,
+        "p001-r0003": 9.879999999999995,
+        "p001-r0004": 9.699999999999989,
+        "p001-r0005": 9.699999999999989,
+        "p001-r0006": 9.52000000000001,
+        "p001-r0007": 9.700000000000017,
+        "p001-r0008": 9.879999999999995,
+        "p001-r0009": 9.879999999999995,
+        "p001-r0010": 9.700000000000017,
+        "p001-r0011": 9.700000000000017,
+        "p001-r0012": 9.879999999999995,
+        "p001-r0013": 9.879999999999995,
+        "p001-r0014": 9.689999999999998,
+        "p001-r0015": 9.699999999999989,
+        "p001-r0016": 9.879999999999995,
+        "p001-r0017": 9.879999999999995,
+        "p001-r0018": 9.689999999999998,
+        "p001-r0019": 9.689999999999998,
+        "p001-r0020": 9.880000000000052,
+        "p001-r0021": 9.879999999999995,
+        "p001-r0022": 9.879999999999995,
+        "p001-r0023": 9.879999999999995,
+        "p001-r0024": 9.879999999999995,
+        "p001-r0025": 9.699999999999989,
+        "p001-r0026": 9.689999999999998,
+        "p001-r0027": 9.879999999999995,
+        "p001-r0028": 9.879999999999995,
+        "p001-r0029": 9.879999999999995,
+        "p001-r0030": 9.700000000000045,
+        "p001-r0031": 9.700000000000045,
+        "p001-r0032": 9.879999999999995,
+        "p001-r0033": 9.879999999999995,
+        "p001-r0034": 9.699999999999932,
+        "p001-r0035": 9.700000000000045,
+        "p001-r0036": 9.879999999999995,
+        "p001-r0037": 9.879999999999995,
+        "p001-r0038": 9.879999999999995,
+        "p002-r0039": 9.509999999999991,
+        "p002-r0040": 9.700000000000003,
+        "p002-r0041": 9.879999999999995,
+        "p002-r0042": 9.879999999999995,
+        "p002-r0043": 9.879999999999995,
+        "p002-r0044": 9.700000000000017,
+        "p002-r0045": 9.700000000000017,
+        "p002-r0046": 9.699999999999989,
+        "p002-r0047": 9.699999999999989,
+        "p002-r0048": 9.879999999999995,
+        "p002-r0049": 9.880000000000024,
+        "p002-r0050": 9.689999999999998,
+        "p002-r0051": 9.699999999999989,
+        "p002-r0052": 9.689999999999998,
+        "p002-r0053": 9.699999999999989,
+        "p002-r0054": 9.879999999999995,
+        "p002-r0055": 9.879999999999995,
+        "p002-r0056": 9.689999999999998,
+        "p002-r0057": 9.689999999999998,
+        "p002-r0058": 9.880000000000052,
+        "p002-r0059": 9.879999999999995,
+        "p002-r0060": 9.699999999999989,
+        "p002-r0061": 9.689999999999998,
+        "p002-r0062": 9.879999999999995,
+        "p002-r0063": 9.699999999999989
+      }
+    },
+    "columns": {
+      "passCenterX": 496.05,
+      "failCenterX": 520.86,
+      "notAvailableCenterX": 557.67,
+      "remarksLeft": 671.64,
+      "remarksRight": 842.0
+    },
+    "sourceColumns": [
+      {
+        "page": 1,
+        "gridEdges": [
+          53.25,
+          53.43,
+          107.22,
+          483.75,
+          508.63,
+          533.51,
+          582.54,
+          790.02,
+          790.2
+        ],
+        "regions": [
+          {
+            "left": 53.43,
+            "right": 107.22,
+            "header": "Sl. No"
+          },
+          {
+            "left": 107.22,
+            "right": 483.75,
+            "header": "Checklist"
+          },
+          {
+            "left": 483.75,
+            "right": 508.63,
+            "header": "Pass"
+          },
+          {
+            "left": 508.63,
+            "right": 533.51,
+            "header": "Fail"
+          },
+          {
+            "left": 533.51,
+            "right": 582.54,
+            "header": "Not Available"
+          },
+          {
+            "left": 582.54,
+            "right": 790.02,
+            "header": "Remarks"
+          }
+        ]
+      },
+      {
+        "page": 2,
+        "gridEdges": [
+          53.25,
+          53.43,
+          53.61,
+          107.22,
+          483.75,
+          508.63,
+          533.51,
+          582.54,
+          790.02,
+          790.2
+        ],
+        "regions": [
+          {
+            "left": 53.61,
+            "right": 107.22,
+            "header": "Sl. No"
+          },
+          {
+            "left": 107.22,
+            "right": 483.75,
+            "header": "Checklist"
+          },
+          {
+            "left": 483.75,
+            "right": 508.63,
+            "header": "Pass"
+          },
+          {
+            "left": 508.63,
+            "right": 533.51,
+            "header": "Fail"
+          },
+          {
+            "left": 533.51,
+            "right": 582.54,
+            "header": "Not Available"
+          },
+          {
+            "left": 582.54,
+            "right": 790.02,
+            "header": "Remarks"
+          }
+        ]
+      }
+    ],
+    "header": {
+      "trialPhase": {
+        "page": 2,
+        "x": 533.51,
+        "y": 42.67,
+        "width": 256.51,
+        "height": 10.98
+      },
+      "trialStage": {
+        "page": 2,
+        "x": 533.51,
+        "y": 53.65,
+        "width": 256.51,
+        "height": 10.98
+      },
+      "flightPlace": {
+        "page": 2,
+        "x": 533.51,
+        "y": 64.63,
+        "width": 256.51,
+        "height": 10.98
+      },
+      "flightDate": {
+        "page": 2,
+        "x": 533.51,
+        "y": 75.61,
+        "width": 49.03,
+        "height": 10.79
+      }
+    },
+    "fieldBoxes": {},
+    "specialFields": {},
+    "signatureMode": "append-signature-page"
+  },
+  "sections": [
+    {
+      "title": "UAV Specification",
+      "items": [
+        {
+          "id": "p001-r0001",
+          "displayId": "1.1",
+          "title": "UAV Total weight",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0002",
+          "displayId": "1.2",
+          "title": "CG Point along X / longitudinal axis",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0003",
+          "displayId": "1.3",
+          "title": "CG Point along y /lateral axis",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0004",
+          "displayId": "1.4",
+          "title": "CG Point along z /vertical axis",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Safety & Crew",
+      "items": [
+        {
+          "id": "p001-r0005",
+          "displayId": "2.1",
+          "title": "Safety, V&V, Integration, Autopilot, FTI, and Propulsion teams are present.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0006",
+          "displayId": "2.2",
+          "title": "Team is briefed on flight trial emergency procedures.",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "General Setup",
+      "items": [
+        {
+          "id": "p001-r0007",
+          "displayId": "3.1",
+          "title": "Setup Description",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0008",
+          "displayId": "3.2",
+          "title": "UAV positioned at the center of the test area & test area is clear.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0009",
+          "displayId": "3.3",
+          "title": "Fire extinguisher, first-aid kit, and emergency tools available and accessible.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0010",
+          "displayId": "3.4",
+          "title": "DG placed at safe & appropriate distance considering noise and safety hazards; dedicated junction boxes installed at required locations.",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Airframe - Posrt-Side Wing Check",
+      "items": [
+        {
+          "id": "p001-r0011",
+          "displayId": "4.1",
+          "title": "Cracks, dents and aesthetics",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0012",
+          "displayId": "4.2",
+          "title": "Screws fitment and loose parts",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0013",
+          "displayId": "4.3",
+          "title": "Antenna mounting, routing and",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0014",
+          "displayId": "4.4",
+          "title": "FOD in the wing",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Airframe - Star-Board Side Wing Check",
+      "items": [
+        {
+          "id": "p001-r0015",
+          "displayId": "5.1",
+          "title": "Cracks, dents and aesthetics",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0016",
+          "displayId": "5.1",
+          "title": "Screws fitment and loose parts",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0017",
+          "displayId": "5.2",
+          "title": "Antenna mounting, routing and",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0018",
+          "displayId": "5.3",
+          "title": "FOD in the wing",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Airframe - VTOL Propulsion",
+      "items": [
+        {
+          "id": "p001-r0019",
+          "displayId": "6.1",
+          "title": "VTOL Motor fitment and tightness",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0020",
+          "displayId": "6.2",
+          "title": "Propeller direction (CW ; CCW), fitment and tightness",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0021",
+          "displayId": "6.3",
+          "title": "Cable ties on the VTOL arms are in place , no loose cable holders.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0022",
+          "displayId": "6.4",
+          "title": "The cooling line is not loose at the motor inlet, motor mount and not fouling with the motor.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0023",
+          "displayId": "6.5",
+          "title": "HV terminals and LV terminals are intact and properly insulated.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0024",
+          "displayId": "6.6",
+          "title": "Ensure no nicks, cuts or delamination to VTOL propellers",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0025",
+          "displayId": "6.7",
+          "title": "No FOD in VTOL motors",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Airframe - FW Propulsion",
+      "items": [
+        {
+          "id": "p001-r0026",
+          "displayId": "7.1",
+          "title": "Cable ties on the FW arms are in place , no loose cable holders.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0027",
+          "displayId": "7.2",
+          "title": "HV terminals and LV terminals are intact and properly insulated.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0028",
+          "displayId": "7.3",
+          "title": "FW Motor fitment and tightness",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0029",
+          "displayId": "7.4",
+          "title": "Propeller direction (CW ; CCW), fitment and tightness",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0030",
+          "displayId": "7.5",
+          "title": "No FOD in FW motors",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Airframe - Tail Assembly",
+      "items": [
+        {
+          "id": "p001-r0031",
+          "displayId": "8.1",
+          "title": "No damages, dents, chipped edges and aesthetics on the tail surface and control surface hinge points",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0032",
+          "displayId": "8.2",
+          "title": "Control surface horn fitment and movement is ok",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0033",
+          "displayId": "8.3",
+          "title": "Screws fitment is proper and no loose parts",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0034",
+          "displayId": "8.4",
+          "title": "No FOD in Tail Assembly",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "HV Floor (No-Battery Area)",
+      "items": [
+        {
+          "id": "p001-r0035",
+          "displayId": "9.1",
+          "title": "No Cracks, dents, chipped edges, asthetics is ok. No loose cables and cable tie bases are not loose.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0036",
+          "displayId": "9.2",
+          "title": "LV battery fitment",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0037",
+          "displayId": "9.3",
+          "title": "PDU fasteners are tightened.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p001-r0038",
+          "displayId": "9.4",
+          "title": "ESC fasteners are tightened.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0039",
+          "displayId": "9.5",
+          "title": "No FOD in the HV floor",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "HV Floor (Battery Area)",
+      "items": [
+        {
+          "id": "p002-r0040",
+          "displayId": "10.1",
+          "title": "Battery locking Velcro is intact.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0041",
+          "displayId": "10.2",
+          "title": "No leakages from battery cooling system.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0042",
+          "displayId": "10.3",
+          "title": "No loose cables.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0043",
+          "displayId": "10.4",
+          "title": "Electrical connector is intact.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0044",
+          "displayId": "10.5",
+          "title": "No FOD in the battery structure.",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "LV Floor",
+      "items": [
+        {
+          "id": "p002-r0045",
+          "displayId": "11.1",
+          "title": "No loose cables.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0046",
+          "displayId": "11.2",
+          "title": "GNSS antena are intact and in the correct direction.",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Propulsion Cooling System",
+      "items": [
+        {
+          "id": "p002-r0047",
+          "displayId": "12.1",
+          "title": "No loose cooling pipes or its mounts & No leakage",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0048",
+          "displayId": "12.2",
+          "title": "Ensure PWM duty cycle is not between 11 to 55%.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0049",
+          "displayId": "12.3",
+          "title": "Ensure reservoir is adequately filled with no leaks",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0050",
+          "displayId": "12.4",
+          "title": "Ensure radiator is securely mounted and free from any visible damage",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Battery & PDU Check (Before Power On)",
+      "items": [
+        {
+          "id": "p002-r0051",
+          "displayId": "13.1",
+          "title": "The LV Battery Voltage should be between 12 V to 13.9 V.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0052",
+          "displayId": "13.2",
+          "title": "Verify after contactor HV voltage (U2) is Zero and before contactor voltage (U1) is 550 or above",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Battery & PDU Check (After Power On)",
+      "items": [
+        {
+          "id": "p002-r0053",
+          "displayId": "14.1",
+          "title": "Both U1 and U2 should read 550V, and U2 is 95 percent of U1",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0054",
+          "displayId": "14.2",
+          "title": "DC-DC Voltage should be 14 Volts",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0055",
+          "displayId": "14.3",
+          "title": "Maximum battery temeprature should be between 28 to 35 degrees",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0056",
+          "displayId": "14.4",
+          "title": "Ensure safety beacon is ON (Red Light)",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Avionics & Software",
+      "items": [
+        {
+          "id": "p002-r0057",
+          "displayId": "15.1",
+          "title": "Flight controller powered ON; firmware version verified.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0058",
+          "displayId": "15.2",
+          "title": "FTI sensors are calibrated and reporting correctly",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0059",
+          "displayId": "15.3",
+          "title": "GCS Status Check (Green Light)",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0060",
+          "displayId": "15.4",
+          "title": "Communication link established with GCS.",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    },
+    {
+      "title": "Data recording and transmission",
+      "items": [
+        {
+          "id": "p002-r0061",
+          "displayId": "16.1",
+          "title": "Camera placed and working ok.",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0062",
+          "displayId": "16.2",
+          "title": "Sound recording is ok",
+          "criteria": [],
+          "valueFields": []
+        },
+        {
+          "id": "p002-r0063",
+          "displayId": "16.3",
+          "title": "Communication check completed with pilot and responsible team members.",
+          "criteria": [],
+          "valueFields": []
+        }
+      ]
+    }
+  ],
+  "extraction": {
+    "checkpointCount": 63,
+    "dynamicFieldCount": 0,
+    "sectionCount": 16,
+    "checkpointIdentity": "unique-source-row-key-v1",
+    "duplicatePrintedIds": [
+      "5.1"
+    ],
+    "numberingGaps": [],
+    "numberingGapsAreInformational": true,
+    "pageCount": 2,
+    "source": "uploaded-pdf",
+    "mappingMode": "source-pdf-overlay",
+    "layoutStrategy": "adaptive-header-grid-v2",
+    "sourceColumnCount": 6,
+    "previousTemplateDependency": false
+  }
+}
