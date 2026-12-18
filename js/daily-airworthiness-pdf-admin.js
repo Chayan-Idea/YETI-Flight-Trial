@@ -86,14 +86,21 @@
   busy=true;
   try{
    const s=await readStatus(),statusTime=Date.parse(s.updatedAt||'');
+   // Surface a recent failed run even when intake failed before its PDF SHA
+   // could be extracted. Otherwise the stale/missing SHA guard hides failure
+   // forever and leaves the Admin UI saying "JSON package ready".
+   if(s.state==='failed'&&Number.isFinite(statusTime)&&statusTime>=startedAt-2000&&(!s.sourceSha256||String(s.sourceSha256).toLowerCase()===pendingSha.toLowerCase())){
+    pending=false;proceed.disabled=false;
+    say('PDF publication failed: '+(s.message||'GitHub Actions could not process the uploaded package')+'. The previously approved PDF and checklist remain active.','error');
+    return;
+   }
    if(!Number.isFinite(statusTime)||statusTime<startedAt-2000||String(s.sourceSha256||'').toLowerCase()!==pendingSha.toLowerCase()){
-    say('JSON package ready. Upload daily-airworthiness-source.json to the opened GitHub template-inbox folder and click Commit changes. This page will detect the new publication automatically.');return;
+    say('JSON package ready. Waiting for GitHub to detect the committed upload. The page will continue checking automatically.');return;
    }
    if(['validating','analysing','extracting','mapping','publishing','quality_check'].includes(s.state)){
     say('GitHub Actions · '+String(s.state).toUpperCase()+': '+(s.message||'Automatic extraction, mapping and publication are in progress.')+' · Next check in 5 seconds.');return;
    }
    if(s.state==='published'){if(await verifyPublished(s)){showPublishedSuccess();return;}}
-   if(s.state==='failed'){pending=false;proceed.disabled=false;say('PDF candidate analysis failed: '+(s.message||'GitHub rejected the submission')+'. The previously approved PDF and checklist remain active.','error');return;}
    say('Waiting for GitHub Actions to process the uploaded JSON package. Next check in 5 seconds.');
   }catch(e){say('Could not read GitHub publication status: '+e.message+'. Retrying in 5 seconds.','error');}
   finally{busy=false;if(pending)timer=setTimeout(poll,5000);}
