@@ -1,17 +1,25 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
-const html=read('index.html'),domain=read('js/yeti-work-domain.js'),nav=read('js/main-navigation.js'),qcJs=read('js/qc-workspace.js'),sw=read('service-worker.js'),build=read('scripts/build-site.mjs');
+const html=read('index.html'),domain=read('js/yeti-work-domain.js'),nav=read('js/main-navigation.js'),qcJs=read('js/qc-workspace.js'),sw=read('service-worker.js'),build=read('scripts/build-site.mjs'),css=read('css/app.css');
 assert.match(html,/id="qcDomainWorkspace"/);
+assert.match(html,/id="qcToolTabs"[^>]*role="tablist"/);
+for(const id of ['qcDimensionalTab','qcVisualTab','qcCalibrationTab'])assert.match(html,new RegExp('id="'+id+'"[^>]*role="tab"'));
 for(const p of ['\.\/qc\/index\.html','\.\/qc\/visual-inspection\.html','\.\/qc\/calibration-tracker\.html'])assert.match(html,new RegExp('data-src="'+p+'"'));
 assert.match(html,/id="qcToolFrame"/);
 assert.match(html,/sandbox="allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"/);
-assert.match(html,/qc-workspace\.js\?v=1/);
+assert.match(html,/qc-workspace\.js\?v=2/);
 assert.match(domain,/yeti:work-domain-changed/);
 assert.match(nav,/if\(isQc\)[\s\S]*?panel\.hidden=true/);
-assert.match(qcJs,/event\.target\.closest\('\[data-qc-tool\]'\)/);
+assert.match(qcJs,/ArrowRight/);
+assert.match(qcJs,/ArrowLeft/);
+assert.match(qcJs,/aria-selected/);
 assert.match(qcJs,/frame\.src=src/);
+assert.match(css,/\.qc-tool-tabs\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(css,/\.qc-tool-tab\.active\{background:linear-gradient\(115deg,#087e83,#176f74\)/);
+assert.match(css,/@media\(max-width:760px\)[\s\S]*?overflow-x:auto/);
 for(const p of ['\.\/qc\/index\.html','\.\/qc\/visual-inspection\.html','\.\/qc\/calibration-tracker\.html'])assert.match(sw,new RegExp(p));
+assert.match(sw,/yeti-flight-trial-shell-v297/);
 assert.match(build,/'qc'/);
 const dimensional=read('qc/index.html'),visual=read('qc/visual-inspection.html'),calibration=read('qc/calibration-tracker.html');
 assert.match(dimensional,/const KEY = 'yeti-qc-ir-draft-v1:' \+ QC_USER_SCOPE/);
@@ -23,4 +31,4 @@ for(const source of [dimensional,visual,calibration]){
  assert.match(source,/QC_USER_SCOPE/);
  assert.doesNotMatch(source,/<link\s+rel=["']manifest["']/i);
 }
-console.log('YETI QC integration checks passed.');
+console.log('YETI QC tab redesign checks passed.');
