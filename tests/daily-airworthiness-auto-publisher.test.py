@@ -192,6 +192,31 @@ def test_special_cells_are_mapped_from_vector_rules():
     and_fields=mod._infer_special_fields(and_candidate,842,595)
     assert and_fields["checkerReviewer"]==fields["checkerReviewer"]
 
+    # Exact label and table geometry from the approved two-page PDF:
+    # "17. Checker Signature" in the checklist column, with its signature
+    # input in the following blank table cell.
+    source_signature={
+        "pages":[{
+            "page":2,
+            "words":[
+                {"text":"17.","bbox":[391.72,416.46,400.24,423.12]},
+                {"text":"Checker","bbox":[401.74,416.46,423.69,423.12]},
+                {"text":"Signature","bbox":[425.2,416.46,451.44,423.12]}
+            ],
+            "drawingLines":[
+                {"orientation":"horizontal","y":414.63,"x0":53.25,"x1":790.2},
+                {"orientation":"horizontal","y":424.32,"x0":53.25,"x1":790.2},
+                {"orientation":"horizontal","y":472.62,"x0":53.25,"x1":790.2},
+                *[{"orientation":"vertical","x":x,"y0":424.32,"y1":472.62}
+                  for x in (53.25,53.43,53.61,107.22,483.75,508.63,533.51,582.54,790.02,790.2)]
+            ]
+        }]
+    }
+    source_fields=mod._infer_special_fields(source_signature,842,595)
+    assert source_fields["checkerReviewer"]=={
+        "page":2,"x":107.22,"y":424.32,"width":376.53,"height":48.3
+    }
+
 
 
 def test_dynamic_uav_specification_fields_map_to_individual_cells():
