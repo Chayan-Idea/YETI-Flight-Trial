@@ -34,4 +34,27 @@ const registration=sandbox.window.YETI_PDF_TEMPLATE_MANAGER.register(template,se
 assert.equal(registration.validation.valid,true,registration.validation.errors.join(' '));
 assert.equal(registration.validation.checkpointCount,64);
 assert.equal(sandbox.window.YETI_PDF_TEMPLATE_MANAGER.activate(registration,true).template.checklistSections[0].items.length,64);
-console.log('Dynamic PDF package loader and template manager accept 64 checkpoints without legacy columns or profile dependencies.');
+
+// Mixed-size and rotated source pages publish in web-checklist fallback mode.
+// They retain their exact source PDF preview but deliberately carry no guessed
+// overlay coordinates.
+const fallbackPkg={
+ packageVersion:1,activation:{status:'approved'},
+ document:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-fallback',pageCount:2,pageWidth:612,pageHeight:792,
+  pageGeometries:[{page:1,width:612,height:792,rotation:0},{page:2,width:842,height:595,rotation:90}]},
+ sourcePdf:{path:'assets/templates/fallback.pdf',sha256:'b'.repeat(64)},
+ template:{templateId:'IF_YETI_TD0_FTR_CKT_005',version:'v-fallback',sourcePages:2,mappingMode:'web-checklist-fallback',
+  page:{width:612,height:792},pageGeometries:[{page:1,width:612,height:792,rotation:0},{page:2,width:842,height:595,rotation:90}],
+  rows:{},rowGeometry:{heights:{}},columns:{},header:{},fieldBoxes:{},specialFields:{},signatureMode:'append-signature-page'},
+ sections:[{title:'Mixed layout',items:[{id:'p001-r0001',displayId:'1.1',title:'Safe fallback item',criteria:[]}]}]
+};
+const fallbackValidation=sandbox.window.YETI_PDF_TEMPLATE_PACKAGE.validatePackage(fallbackPkg);
+assert.equal(fallbackValidation.valid,true,fallbackValidation.errors.join(' '));
+const fallbackRegistration=sandbox.window.YETI_PDF_TEMPLATE_MANAGER.register(fallbackPkg.template,fallbackPkg.sections);
+assert.equal(fallbackRegistration.validation.valid,true,fallbackRegistration.validation.errors.join(' '));
+const pageTwoBounds=sandbox.window.YETI_PDF_COORDINATE_MAPPER.getRowCellBounds({
+ page:{width:612,height:792},pageGeometries:fallbackPkg.template.pageGeometries,
+ rows:{'row-p2':[2,100]},rowGeometry:{heights:{'row-p2':10}}
+},'row-p2');
+assert.equal(pageTwoBounds.width,842);
+console.log('Dynamic PDF package loader supports 64 checkpoints, mixed-page geometry and safe web-checklist fallback.');
