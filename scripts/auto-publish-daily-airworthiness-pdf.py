@@ -325,8 +325,8 @@ def _clean_checkpoint_description(description, section_title):
             title=remainder.lstrip(" \\t:–—-")
     # This exact token is a known OCR/PDF text-layer corruption of the
     # aviation term. Correct it without applying broad spell-check guesses.
-    title=re.sub(r"\\bloggituninal\\b","longitudinal",title,flags=re.I)
-    title=re.sub(r"\\balong\\s+x\\s*/\\s*longitudinal\\s+axis\\b",
+    title=re.sub(r"\bloggituninal\b","longitudinal",title,flags=re.I)
+    title=re.sub(r"\balong\s+x\s*/\s*longitudinal\s+axis\b",
                  "along X / longitudinal axis",title,flags=re.I)
     return title.strip()
 
