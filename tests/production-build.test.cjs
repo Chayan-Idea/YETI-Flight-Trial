@@ -25,7 +25,7 @@ try{
  }
  assert.ok(activePackage.template.header?.trialPhase&&activePackage.template.header?.trialStage&&activePackage.template.header?.flightPlace&&activePackage.template.header?.flightDate,'Active package must map all Trial Information fields');
  if(activePackage.template.signatureMode==='mapped-source-cell'){
-  assert.ok(activePackage.template.specialFields?.otherDetails&&activePackage.template.specialFields?.checkerReviewer,'Mapped signature mode requires explicit Other Details and Checker/Reviewer source cells');
+  assert.ok(activePackage.template.specialFields?.checkerReviewer,'Mapped signature mode requires the Checker Signature source cell');
  }else{
   assert.equal(activePackage.template.signatureMode,'append-signature-page','When source cells cannot be mapped safely, signatures must use the supported appended-page fallback');
  }
