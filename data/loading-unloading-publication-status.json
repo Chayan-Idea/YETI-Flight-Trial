@@ -1,0 +1,8 @@
+{
+  "state": "awaiting-upload",
+  "sourceSha256": "",
+  "checkpointCount": 21,
+  "sectionCount": 4,
+  "message": "No PDF-native Loading-Unloading package has been published yet. Use Admin → Edit PDF to generate and upload the JSON package.",
+  "updatedAt": "2026-12-18T09:08:28.294Z"
+}
