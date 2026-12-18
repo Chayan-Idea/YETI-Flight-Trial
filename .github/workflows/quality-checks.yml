@@ -29,6 +29,15 @@ on:
       - 'tests/production-build.test.cjs'
       - 'js/daily-airworthiness-pdf-admin.js'
       - 'js/flight-preparation.js'
+      - 'js/loading-unloading-pdf-admin.js'
+      - 'js/loading-unloading-pdf-bootstrap.js'
+      - 'js/loading-unloading-pdf-manifest.js'
+      - 'scripts/auto-publish-loading-unloading-pdf.py'
+      - 'tests/test_loading_unloading_publication.py'
+      - 'tests/loading-unloading-pdf-admin.test.cjs'
+      - '.github/workflows/loading-unloading-pdf-intake.yml'
+      - 'data/loading-unloading-publication-status.json'
+      - 'assets/templates/IF_YETI_TD0_FTR_CKT_003/**'
       - 'tests/daily-airworthiness-record-counter.test.cjs'
       - 'data/daily-airworthiness-publication-status.json'
       - 'template-inbox/daily-airworthiness-upload.json'
@@ -92,6 +101,15 @@ on:
       - 'tests/production-build.test.cjs'
       - 'js/daily-airworthiness-pdf-admin.js'
       - 'js/flight-preparation.js'
+      - 'js/loading-unloading-pdf-admin.js'
+      - 'js/loading-unloading-pdf-bootstrap.js'
+      - 'js/loading-unloading-pdf-manifest.js'
+      - 'scripts/auto-publish-loading-unloading-pdf.py'
+      - 'tests/test_loading_unloading_publication.py'
+      - 'tests/loading-unloading-pdf-admin.test.cjs'
+      - '.github/workflows/loading-unloading-pdf-intake.yml'
+      - 'data/loading-unloading-publication-status.json'
+      - 'assets/templates/IF_YETI_TD0_FTR_CKT_003/**'
       - 'tests/daily-airworthiness-record-counter.test.cjs'
       - 'data/daily-airworthiness-publication-status.json'
       - 'template-inbox/daily-airworthiness-upload.json'
@@ -152,6 +170,8 @@ jobs:
           node --check tests/yeti-auth.test.js
           node --check tests/helpers/yeti-login.cjs
           node --check js/daily-airworthiness-pdf-admin.js
+          node --check js/loading-unloading-pdf-admin.js
+          node --check js/loading-unloading-pdf-bootstrap.js
           node --check js/flight-preparation.js
           node --check tests/daily-airworthiness-record-counter.test.cjs
           node --check tests/daily-airworthiness-pdf-intake-workflow.test.cjs
@@ -183,6 +203,7 @@ jobs:
           grep -q 'main-navigation.js?v=8' index.html
           grep -q 'id="yetiAuthDomain"' index.html
           node tests/daily-airworthiness-pdf-renderer.test.cjs
+          node tests/loading-unloading-pdf-admin.test.cjs
           echo "Stage 1 PASS — implementation syntax and local PDF runtime assets are present."
 
   stage-2:
@@ -253,13 +274,16 @@ jobs:
               && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
               && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-manager.js?v=6' /tmp/yeti-live-index.html \
-              && grep -q 'pdf-overlay-renderer.js?v=35' /tmp/yeti-live-index.html \
+              && grep -q 'pdf-overlay-renderer.js?v=36' /tmp/yeti-live-index.html \
               && grep -q 'daily-airworthiness-template.js?v=4' /tmp/yeti-live-index.html \
-              && grep -q 'daily-airworthiness-pdf-manifest.js?v=6' /tmp/yeti-live-index.html \
-              && grep -q 'flight-preparation.js?v=29' /tmp/yeti-live-index.html \
+              && grep -q 'daily-airworthiness-pdf-manifest.js?v=12' /tmp/yeti-live-index.html \
+              && grep -q 'flight-preparation.js?v=31' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-package-loader.js?v=6' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-bootstrap.js?v=3' /tmp/yeti-live-index.html \
               && grep -q 'pdf-coordinate-mapper.js?v=6' /tmp/yeti-live-index.html \
+              && grep -q 'loading-unloading-pdf-manifest.js?v=1' /tmp/yeti-live-index.html \\
+              && grep -q 'loading-unloading-pdf-bootstrap.js?v=1' /tmp/yeti-live-index.html \\
+              && grep -q 'loading-unloading-pdf-admin.js?v=1' /tmp/yeti-live-index.html \\
               && grep -q 'flight-trial-sop-reader.css?v=4' /tmp/yeti-live-index.html; then
               ready=true
               break
@@ -292,6 +316,10 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-template.js?v=4" -o /tmp/yeti-daily-template.js
           grep -q 'YETI_DAILY_AIRWORTHINESS_TEMPLATE=\[\]' /tmp/yeti-daily-template.js
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-preparation.js?v=29" -o /tmp/yeti-flight-preparation.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/loading-unloading-pdf-bootstrap.js?v=1" -o /tmp/yeti-loading-bootstrap.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/loading-unloading-pdf-admin.js?v=1" -o /tmp/yeti-loading-admin.js
+          grep -q 'YETI_LOADING_UNLOADING_PDF_PACKAGE_URL' /tmp/yeti-loading-bootstrap.js
+          grep -q 'yeti-loading-unloading-pdf-intake' /tmp/yeti-loading-admin.js
           ! grep -q 'const BASE=\[' /tmp/yeti-flight-preparation.js
           curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-pdf-manifest.js" -o /tmp/yeti-daily-pdf-manifest.js
           PACKAGE_PATH=$(python -c 'import re; s=open("/tmp/yeti-daily-pdf-manifest.js").read(); s=s.split("YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL=",1)[1].split(";",1)[0].strip(); print(s.strip(chr(34)+chr(39)))')
