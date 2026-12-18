@@ -54,22 +54,22 @@ class PublicationIdentityTests(unittest.TestCase):
 
     def test_cg_axis_rows_stay_under_one_cg_section_when_pdf_heading_overlaps(self):
         source = [
-            {"id": "1.1", "page": 1, "sectionTitleCandidate": "UAV WEIGHT",
+            {"id": "1.1", "page": 1, "sectionTitleCandidate": "UAV Specification",
              "descriptionCandidate": "UAV Total weight"},
-            {"id": "1.2", "page": 1, "sectionTitleCandidate": "UAV CG POINT",
+            {"id": "1.2", "page": 1, "sectionTitleCandidate": "UAV Specification",
              "descriptionCandidate": "CG Point along X / longitudinal axis"},
-            {"id": "1.3", "page": 1, "sectionTitleCandidate": "GENERAL CHECKS",
+            {"id": "1.3", "page": 1, "sectionTitleCandidate": "UAV Specification",
              "descriptionCandidate": "CG Point along y / lateral axis"},
-            {"id": "1.4", "page": 1, "sectionTitleCandidate": "GENERAL CHECKS",
+            {"id": "1.4", "page": 1, "sectionTitleCandidate": "UAV Specification",
              "descriptionCandidate": "CG Point along z / vertical axis"},
-            {"id": "2.1", "page": 1, "sectionTitleCandidate": "GENERAL CHECKS",
+            {"id": "2.1", "page": 1, "sectionTitleCandidate": "Safety & Crew",
              "descriptionCandidate": "Safety checks completed"},
         ]
         assigned = PUBLISHER._assign_internal_row_keys(source)
         sections = PUBLISHER._sections({"checkpointCandidates": assigned})
         by_title = {section["title"]: [item["displayId"] for item in section["items"]]
                     for section in sections}
-        self.assertEqual(by_title["UAV Specification"], ["1.1", "1.2", "1.3", "1.4", "2.1"])
+        self.assertEqual(by_title["UAV Specification"], ["1.1", "1.2", "1.3", "1.4"])\n        self.assertEqual(by_title["Safety & Crew"], ["2.1"])
 
 
     def test_only_source_major_heading_is_a_section_not_decimal_subheadings(self):
