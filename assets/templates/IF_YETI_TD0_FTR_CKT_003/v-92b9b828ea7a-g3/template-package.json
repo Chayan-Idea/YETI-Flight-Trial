@@ -1,0 +1,433 @@
+{
+  "packageVersion": 1,
+  "activation": {
+    "status": "approved",
+    "approvedAt": "2026-12-18T10:02:16.652945+00:00",
+    "approvedBy": "YETI Loading-Unloading PDF intake validation",
+    "approvalReference": "Automatic source-PDF structural, text and geometry validation"
+  },
+  "document": {
+    "templateId": "IF_YETI_TD0_FTR_CKT_003",
+    "version": "v-92b9b828ea7a-g3",
+    "pageCount": 2,
+    "pageWidth": 842.0,
+    "pageHeight": 595.0,
+    "pageGeometries": [
+      {
+        "page": 1,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      },
+      {
+        "page": 2,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      }
+    ],
+    "orientation": "landscape",
+    "title": "Loading & Unloading Checklist"
+  },
+  "sourcePdf": {
+    "path": "assets/templates/IF_YETI_TD0_FTR_CKT_003/v-92b9b828ea7a-g3/Loading-Unloading-Checklist.pdf",
+    "sha256": "92b9b828ea7ab1c7025c7cdb99f648aae832934a7846a4ce91655be76ea2a6c8"
+  },
+  "template": {
+    "templateId": "IF_YETI_TD0_FTR_CKT_003",
+    "version": "v-92b9b828ea7a-g3",
+    "sourcePages": 2,
+    "mappingMode": "source-pdf-overlay",
+    "pageGeometries": [
+      {
+        "page": 1,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      },
+      {
+        "page": 2,
+        "width": 842.0,
+        "height": 595.0,
+        "rotation": 0
+      }
+    ],
+    "page": {
+      "width": 842.0,
+      "height": 595.0
+    },
+    "rows": {
+      "p001-r0001": [
+        1,
+        120.52
+      ],
+      "p001-r0002": [
+        1,
+        138.73
+      ],
+      "p001-r0003": [
+        1,
+        156.94
+      ],
+      "p001-r0004": [
+        1,
+        175.15
+      ],
+      "p001-r0005": [
+        1,
+        193.36
+      ],
+      "p001-r0006": [
+        1,
+        211.57
+      ],
+      "p001-r0007": [
+        1,
+        239.81
+      ],
+      "p001-r0008": [
+        1,
+        258.02
+      ],
+      "p001-r0009": [
+        1,
+        276.23
+      ],
+      "p001-r0010": [
+        1,
+        294.44
+      ],
+      "p001-r0011": [
+        1,
+        312.65
+      ],
+      "p001-r0012": [
+        1,
+        330.86
+      ],
+      "p001-r0013": [
+        1,
+        359.11
+      ],
+      "p001-r0014": [
+        1,
+        377.32
+      ],
+      "p001-r0015": [
+        1,
+        395.53
+      ],
+      "p001-r0016": [
+        1,
+        413.74
+      ],
+      "p001-r0017": [
+        1,
+        441.98
+      ],
+      "p001-r0018": [
+        1,
+        460.19
+      ],
+      "p001-r0019": [
+        1,
+        478.41
+      ],
+      "p001-r0020": [
+        1,
+        496.62
+      ],
+      "p001-r0021": [
+        1,
+        514.83
+      ]
+    },
+    "rowGeometry": {
+      "defaultHeight": 13.04,
+      "heights": {
+        "p001-r0001": 18.21,
+        "p001-r0002": 18.21,
+        "p001-r0003": 18.21,
+        "p001-r0004": 18.21,
+        "p001-r0005": 18.21,
+        "p001-r0006": 18.02,
+        "p001-r0007": 18.21,
+        "p001-r0008": 18.21,
+        "p001-r0009": 18.21,
+        "p001-r0010": 18.21,
+        "p001-r0011": 18.21,
+        "p001-r0012": 18.02,
+        "p001-r0013": 18.21,
+        "p001-r0014": 18.21,
+        "p001-r0015": 18.21,
+        "p001-r0016": 18.02,
+        "p001-r0017": 18.21,
+        "p001-r0018": 18.21,
+        "p001-r0019": 18.21,
+        "p001-r0020": 18.21,
+        "p001-r0021": 18.02
+      }
+    },
+    "sourceColumns": {
+      "boundaries": [
+        53.242679595947266,
+        108.0596923828125,
+        490.4780578613281,
+        535.8182373046875,
+        582.2733154296875,
+        790.0205078125
+      ]
+    },
+    "columns": {
+      "passCenterX": 513.15,
+      "failCenterX": 559.05,
+      "remarksLeft": 582.2733154296875,
+      "remarksRight": 790.0205078125
+    },
+    "header": {
+      "loadingUavNameId": {
+        "page": 1,
+        "x": 583.07,
+        "y": 43.24,
+        "width": 206.15,
+        "height": 10.35
+      },
+      "loadingFrom": {
+        "page": 1,
+        "x": 583.07,
+        "y": 54.39,
+        "width": 206.15,
+        "height": 10.35
+      },
+      "loadingDate": {
+        "page": 1,
+        "x": 583.07,
+        "y": 65.54,
+        "width": 206.15,
+        "height": 10.35
+      },
+      "unloadingAt": {
+        "page": 1,
+        "x": 583.07,
+        "y": 76.69,
+        "width": 206.15,
+        "height": 10.35
+      },
+      "unloadingDate": {
+        "page": 1,
+        "x": 583.07,
+        "y": 87.84,
+        "width": 206.15,
+        "height": 10.16
+      }
+    },
+    "headerPages": [
+      {
+        "page": 2,
+        "fields": {
+          "loadingUavNameId": {
+            "page": 2,
+            "x": 583.07,
+            "y": 43.24,
+            "width": 206.15,
+            "height": 10.35
+          },
+          "loadingFrom": {
+            "page": 2,
+            "x": 583.07,
+            "y": 54.39,
+            "width": 206.15,
+            "height": 10.35
+          },
+          "loadingDate": {
+            "page": 2,
+            "x": 583.07,
+            "y": 65.54,
+            "width": 206.15,
+            "height": 10.35
+          },
+          "unloadingAt": {
+            "page": 2,
+            "x": 583.07,
+            "y": 76.69,
+            "width": 206.15,
+            "height": 10.35
+          },
+          "unloadingDate": {
+            "page": 2,
+            "x": 583.07,
+            "y": 87.84,
+            "width": 206.15,
+            "height": 10.16
+          }
+        }
+      }
+    ],
+    "fieldBoxes": {},
+    "specialFields": {
+      "checkerReviewer": {
+        "page": 2,
+        "x": 106.2,
+        "y": 111.48,
+        "width": 683.0,
+        "height": 47.06
+      }
+    },
+    "signatureMode": "source-signature-cell"
+  },
+  "sections": [
+    {
+      "title": "1. Pre-Loading Inspection",
+      "items": [
+        {
+          "id": "p001-r0001",
+          "displayId": "1.1",
+          "title": "Inspect ground handling equipment (GHE) for structural integrity and wheel functionality.",
+          "expected": "GHE structure intact; wheels and locking mechanisms functional"
+        },
+        {
+          "id": "p001-r0002",
+          "displayId": "1.2",
+          "title": "Ensure aircraft is properly secured on ground handling jack.",
+          "expected": "Aircraft seated securely on jack; no movement observed"
+        },
+        {
+          "id": "p001-r0003",
+          "displayId": "1.3",
+          "title": "Ensure batteries are secured and covered with foam",
+          "expected": "Batteries properly seated and restrained; no loose movement"
+        },
+        {
+          "id": "p001-r0004",
+          "displayId": "1.4",
+          "title": "Verify tool trolley ID",
+          "expected": "Trolley ID matches transport manifest"
+        },
+        {
+          "id": "p001-r0005",
+          "displayId": "1.5",
+          "title": "Inspect tool trolley external condition",
+          "expected": "No structural damage or loose components"
+        },
+        {
+          "id": "p001-r0006",
+          "displayId": "1.6",
+          "title": "Ensure tool trolley drawers are closed and wheel brakes engaged",
+          "expected": "Drawers locked; wheel brakes engaged"
+        }
+      ]
+    },
+    {
+      "title": "2. Loading Into Truck",
+      "items": [
+        {
+          "id": "p001-r0007",
+          "displayId": "2.1",
+          "title": "Assemble GHE with aircraft and lift aircraft approximately 10 mm off the ground",
+          "expected": "Aircraft lifted evenly and stable on GHE"
+        },
+        {
+          "id": "p001-r0008",
+          "displayId": "2.2",
+          "title": "Ensure aircraft is loaded smoothly from empennage side without causing damage",
+          "expected": "Aircraft moved into truck smoothly with no structural contact or damage"
+        },
+        {
+          "id": "p001-r0009",
+          "displayId": "2.3",
+          "title": "Ensure propellers are covered and LH/RH wings are secured and placed in truck",
+          "expected": "Propellers covered; wings properly strapped and secured"
+        },
+        {
+          "id": "p001-r0010",
+          "displayId": "2.4",
+          "title": "Ensure batteries placed inside the truck and movement is locked",
+          "expected": "Battery trolley positioned correctly; wheel brakes engaged"
+        },
+        {
+          "id": "p001-r0011",
+          "displayId": "2.5",
+          "title": "Ensure battery connectors are protected with caps or felt covers",
+          "expected": "All exposed battery connectors covered and protected"
+        },
+        {
+          "id": "p001-r0012",
+          "displayId": "2.6",
+          "title": "Ensure tool trolleys are loaded safely and drawers remain locked",
+          "expected": "Tool trolleys stable; drawers secured and wheel brakes engaged"
+        }
+      ]
+    },
+    {
+      "title": "3. In-Transit Security Confirmation",
+      "items": [
+        {
+          "id": "p001-r0013",
+          "displayId": "3.1",
+          "title": "Ensure load distribution inside vehicle is balanced",
+          "expected": "Aircraft, battery trolley, and tool trolleys evenly distributed"
+        },
+        {
+          "id": "p001-r0014",
+          "displayId": "3.2",
+          "title": "Verify electrical isolation for aircraft and batteries",
+          "expected": "Aircraft power OFF; battery connectors isolated"
+        },
+        {
+          "id": "p001-r0015",
+          "displayId": "3.3",
+          "title": "Confirm Transport door is locked",
+          "expected": "Truck door securely closed and locked"
+        },
+        {
+          "id": "p001-r0016",
+          "displayId": "3.4",
+          "title": "Ensure driver is briefed regarding sensitive cargo",
+          "expected": "Driver acknowledges cargo handling instructions"
+        }
+      ]
+    },
+    {
+      "title": "4. Unloading at Test Ground",
+      "items": [
+        {
+          "id": "p001-r0017",
+          "displayId": "4.1",
+          "title": "Ensure safe crane-assisted aircraft unloading and clear surrounding area.",
+          "expected": "Ramp stable; no obstruction around unloading path"
+        },
+        {
+          "id": "p001-r0018",
+          "displayId": "4.2",
+          "title": "Connect tow bar to GHE and pull aircraft out using required personnel",
+          "expected": "Aircraft moved out smoothly with controlled handling"
+        },
+        {
+          "id": "p001-r0019",
+          "displayId": "4.3",
+          "title": "Position aircraft at designated area and lock GHE wheels",
+          "expected": "Aircraft stable; GHE wheel locks engaged"
+        },
+        {
+          "id": "p001-r0020",
+          "displayId": "4.4",
+          "title": "Remove battery from vehicle and engage wheel brakes",
+          "expected": "Battery trolley unloaded safely and brakes engaged"
+        },
+        {
+          "id": "p001-r0021",
+          "displayId": "4.5",
+          "title": "Remove tool trolleys, verify trolley IDs, and ensure wheel brakes are engaged",
+          "expected": "Tool trolleys unloaded safely; IDs verified; brakes engaged"
+        }
+      ]
+    }
+  ],
+  "extraction": {
+    "method": "PyMuPDF text plus page-aware vector table geometry",
+    "checkpointCount": 21,
+    "sectionCount": 4,
+    "duplicateDisplayIds": [],
+    "numberingGaps": []
+  }
+}
