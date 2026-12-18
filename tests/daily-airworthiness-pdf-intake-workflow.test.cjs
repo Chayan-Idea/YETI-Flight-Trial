@@ -22,10 +22,12 @@ assert(!publisher.includes("BASELINE"),"Publisher must not read a previous templ
 assert(!publisher.includes("approved profile"),"No comparison with an approved prior profile is allowed.");
 assert(publisher.includes('"previousTemplateDependency":False'));
 assert(publisher.includes("checkpointCount"),"Published status must report the extracted checkpoint count.");
-assert(publisher.includes("duplicateCheckpointIds"),"Duplicate IDs must be rejected.");
+assert(publisher.includes("duplicateCheckpointIds")&&publisher.includes("_assign_internal_row_keys"),"Duplicate printed IDs must be preserved as separate physical rows.");
+assert(!publisher.includes("Duplicate checkpoint IDs detected in the new PDF"),"Duplicate printed serials must not block publication.");
 assert(publisher.includes("_infer_columns"),"Status/remarks geometry must be inferred from this source PDF.");
 assert(analyzer.includes('"words":['),"Analyzer must expose source word coordinates for dynamic column mapping.");
 assert(!workflow.includes("expected checkpoint sequence")&&!workflow.includes("baseline.json"));
-assert(workflow.includes('set(pkg["template"]["rows"])!=set(ids)'),"Every extracted checkpoint must have a generated row mapping.");
+assert(workflow.includes('set(pkg["template"]["rows"])!=set(ids)'),"Every extracted checkpoint must have a generated row mapping in overlay mode.");
+assert(workflow.includes('web-checklist-fallback'),"The publication verifier must permit safe web-checklist fallback mode.");
 assert(!workflow.includes("if not all(k in cols"),"Status columns must not be hardcoded as mandatory for every PDF.");
 console.log("Daily Airworthiness PDF-native intake workflow checks passed.");
