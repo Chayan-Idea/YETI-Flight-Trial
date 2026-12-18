@@ -36,3 +36,16 @@ console.log('YETI QC tab redesign checks passed.');
 assert.match(css,/\.qc-domain-workspace\{display:block;width:100%;max-width:1120px/);
 assert.match(css,/\.qc-tool-frame-wrap\{display:block;width:100%;min-width:0/);
 assert.match(css,/\.qc-tool-frame\{display:block;width:100%;max-width:none;min-width:0/);
+
+const dim=read('qc/index.html'),visual=read('qc/visual-inspection.html'),calibration=read('qc/calibration-tracker.html');
+assert.doesNotMatch(dim,/href=["'](?:visual-inspection|calibration-tracker)\.html["']/,'Dimensional app must not show duplicate cross-app links.');
+for(const [name,source] of [['Visual inspection',visual],['Calibration tracker',calibration]]){
+ assert.doesNotMatch(source,/<nav[^>]*class=["']mods["']/i,name+' must not render duplicate cross-app navigation.');
+ assert.doesNotMatch(source,/CFG\.modules|currentModule:\s*['"](?:vis|cal)['"]/,name+' must not retain duplicate module navigation config.');
+}
+assert.doesNotMatch(calibration,/btnAddTop/,'Remove the redundant top-bar add button.');
+assert.match(calibration,/id="btnAdd"/,'Keep Add instrument in the Instrument register.');
+assert.match(calibration,/\$\('#btnAdd'\)\.addEventListener\('click', \(\) => openItemDlg\(null\)\)/,'Keep Add instrument behaviour.');
+assert.match(dim,/id="btnSave"/); assert.match(dim,/id="fileLoad"/); assert.match(dim,/id="btnNew"/);
+assert.match(visual,/id="btnSave"/); assert.match(visual,/id="fileLoad"/); assert.match(visual,/id="btnNew"/);
+console.log('QC duplicate cross-application navigation removal checks passed.');
