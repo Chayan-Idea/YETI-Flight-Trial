@@ -293,3 +293,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 /* The module navigation uses an explicit display:grid/flex rule; preserve the native hidden state in every viewport. */
 .module-nav-heading[hidden],
 .module-tabs[hidden] { display: none !important; }
+
+/* Visible source-PDF publication indicator for all checklist users. */
+.daily-pdf-active-indicator{display:inline-flex;align-items:center;vertical-align:middle;margin-left:10px;padding:5px 10px;border-radius:999px;border:1px solid #d7e0e8;background:#f3f6f8;color:#526170;font-size:11px;font-weight:800;letter-spacing:.035em}.daily-pdf-active-indicator.is-verified{background:#e7f7ed;border-color:#8bd2a4;color:#176b36}.daily-pdf-active-indicator.is-error{background:#fff0ed;border-color:#efb1a7;color:#a33122}@media(max-width:640px){.daily-pdf-active-indicator{margin:7px 0 0 0}}

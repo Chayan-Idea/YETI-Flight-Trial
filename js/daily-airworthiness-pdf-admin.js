@@ -11,6 +11,33 @@
  const githubUploadUrl='https://github.com/'+owner+'/'+repo+'/upload/main/template-inbox';
  let pending=false,pendingSha='',startedAt=0,timer=null,busy=false;
  const say=(message,type='')=>{status.textContent=message;status.classList.toggle('is-success',type==='success');status.classList.toggle('is-error',type==='error');};
+ const indicator=$('dailyPdfActiveIndicator');
+ async function refreshActiveIndicator(){
+  if(!indicator)return;
+  indicator.classList.remove('is-verified','is-error');
+  indicator.textContent='CHECKING ACTIVE PDF…';
+  try{
+   const manifestResponse=await fetch('./js/daily-airworthiness-pdf-manifest.js?v='+Date.now(),{cache:'no-store'});
+   if(!manifestResponse.ok)throw Error('Manifest unavailable');
+   const manifestText=await manifestResponse.text();
+   const match=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["']([^"']+)["']/);
+   if(!match)throw Error('Active package pointer missing');
+   const packageResponse=await fetch(new URL(match[1],location.href).href+'?v='+Date.now(),{cache:'no-store'});
+   if(!packageResponse.ok)throw Error('Active package unavailable');
+   const pkg=await packageResponse.json();
+   if(pkg.activation?.status!=='approved'||!pkg.sourcePdf?.sha256||!pkg.sourcePdf?.path)throw Error('No approved source PDF');
+   const pdfResponse=await fetch(new URL(pkg.sourcePdf.path,location.href).href+'?v='+Date.now(),{cache:'no-store'});
+   if(!pdfResponse.ok)throw Error('Active PDF unavailable');
+   const bytes=await pdfResponse.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes);
+   const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+   if(actual.toLowerCase()!==pkg.sourcePdf.sha256.toLowerCase())throw Error('Active PDF checksum mismatch');
+   indicator.classList.add('is-verified');
+   const version=pkg.document?.version||pkg.template?.version||'Current revision';
+   indicator.textContent='✓ ACTIVE PDF VERIFIED · '+version;
+   indicator.title='The published checklist package and source PDF match by SHA-256 checksum.';
+  }catch(e){indicator.classList.add('is-error');indicator.textContent='PDF VERIFICATION UNAVAILABLE';indicator.title=e.message;}
+ }
+ refreshActiveIndicator();
  const admin=()=>document.body.dataset.yetiAuthRole==='admin';
  function showMode(isEdit){actions.hidden=!isEdit;read.classList.toggle('is-active',!isEdit);edit.classList.toggle('is-active',isEdit);read.setAttribute('aria-pressed',String(!isEdit));edit.setAttribute('aria-pressed',String(isEdit));}
  function syncAdminVisibility(){const allowed=admin();panel.hidden=!allowed;if(!allowed)showMode(false);}
