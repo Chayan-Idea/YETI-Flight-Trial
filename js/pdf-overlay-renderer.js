@@ -216,7 +216,7 @@
   }
   const otherDetails=m?.specialFields?.otherDetails;if(otherDetails?.page===pageIndex)drawSpecialTextPreview(ctx,otherDetails,answers?.['9.0']?.remarks,scaleX,scaleY);
   const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
-  for(const [key,b] of Object.entries(h)){const value=meta[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
+  for(const [key,b] of Object.entries(h)){const value=meta[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&Number(b.page||pageIndex)===pageIndex&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
  }
  function drawLiveExport(doc,m,answers,trial,PDFLib,bold,regular){
   const pages=doc.getPages(),c=m?.columns||{},baseW=m?.page?.width||pages[0]?.getWidth()||1,baseH=m?.page?.height||pages[0]?.getHeight()||1,mapper=root.YETI_PDF_COORDINATE_MAPPER;
