@@ -27,7 +27,7 @@ def _cluster_rows(words):
 
 def _table_columns(page,words):
     """Discover serial/checklist columns from the Sl. No header and its vector grid."""
-    header_rows=_cluster_rows([w for w in words if 70<=((float(w[1])+float(w[3]))/2)<=max(120,page.rect.height*.25)])
+    header_rows=_cluster_rows(words)
     header=next((r for r in header_rows if "sl." in " ".join(str(w[4]).casefold() for w in r["words"]) and "no" in " ".join(str(w[4]).casefold() for w in r["words"])),None)
     if not header:
         # PDFs without a detectable table grid remain review-only candidates.
@@ -71,9 +71,7 @@ def _is_section_heading(row,columns):
     words.sort(key=lambda w:w[0]);token=str(words[0][4]).strip()
     if (not SECTION_NUMBER.fullmatch(token)) or (not columns.get("gridDetected") and not re.fullmatch(r"\d+\.",token)): return None
     title=" ".join(str(w[4]) for w in words[1:]).strip()
-    centre=(min(float(w[0]) for w in words)+max(float(w[2]) for w in words))/2
     if len(title)<2: return None
-    if columns.get("gridDetected") and centre<columns["checklistLeft"]+(columns["checklistRight"]-columns["checklistLeft"])*.35: return None
     return title
 
 
