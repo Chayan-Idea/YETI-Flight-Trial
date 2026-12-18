@@ -29,7 +29,7 @@ def fixture(temp,count=64):
             "sectionTitleCandidate":f"Section {n//8+1} - New section","bbox":[30,y,45,y+8]})
     candidate={"sha256":hashlib.sha256(raw).hexdigest(),"pageCount":3,"sourceFile":"new-checklist.pdf",
         "pages":[{"page":n,"words":words[(n-1)*5:n*5]+([{"text":"Trial","bbox":[30,40,48,48]},{"text":"Phase","bbox":[49,40,78,48]},{"text":"Trial","bbox":[130,40,148,48]},{"text":"Stage","bbox":[149,40,178,48]},{"text":"Flight","bbox":[230,40,252,48]},{"text":"Place","bbox":[253,40,280,48]},{"text":"Flight","bbox":[340,40,362,48]},{"text":"Date","bbox":[363,40,385,48]}] if n==1 else []),
-            "drawingLines":[{"orientation":"vertical","x":110,"y0":35,"y1":52},{"orientation":"vertical","x":210,"y0":35,"y1":52},{"orientation":"vertical","x":320,"y0":35,"y1":52},{"orientation":"vertical","x":430,"y0":35,"y1":52},{"orientation":"horizontal","y":35,"x0":20,"x1":842},{"orientation":"horizontal","y":52,"x0":20,"x1":842},
+            "drawingLines":[{"orientation":"vertical","x":110,"y0":35,"y1":52},{"orientation":"vertical","x":210,"y0":35,"y1":52},{"orientation":"vertical","x":320,"y0":35,"y1":52},{"orientation":"vertical","x":430,"y0":35,"y1":52},{"orientation":"vertical","x":500,"y0":35,"y1":52},{"orientation":"horizontal","y":35,"x0":20,"x1":842},{"orientation":"horizontal","y":52,"x0":20,"x1":842},
                             {"orientation":"vertical","x":500,"y0":70,"y1":570},{"orientation":"vertical","x":520,"y0":70,"y1":570},{"orientation":"vertical","x":540,"y0":70,"y1":570},{"orientation":"vertical","x":570,"y0":70,"y1":570}]} for n in range(1,4)],
         "checkpointCandidates":candidates,"duplicateCheckpointIds":[]}
     candidate_path=temp/"candidate.json";candidate_path.write_text(json.dumps(candidate))
@@ -111,6 +111,28 @@ def test_missing_status_geometry_fails_closed():
         assert not list((temp/"assets").rglob("template-package.json")) if (temp/"assets").exists() else True
 
 
+def test_special_cells_are_mapped_from_vector_rules():
+    candidate={"pages":[{"page":2,"words":[
+        {"text":"9.","bbox":[265,318,270,325]},
+        {"text":"Other","bbox":[271,318,291,325]},
+        {"text":"details","bbox":[293,318,316,325]},
+        {"text":"Checker","bbox":[663,318,684,325]},
+        {"text":"+","bbox":[686,318,689,325]},
+        {"text":"Reviewer","bbox":[691,318,716,325]}
+    ],"drawingLines":[
+        {"orientation":"horizontal","y":316.47,"x0":53.26,"x1":790.19},
+        {"orientation":"horizontal","y":326.05,"x0":53.26,"x1":790.19},
+        {"orientation":"horizontal","y":352.47,"x0":53.26,"x1":790.19},
+        {"orientation":"vertical","x":53.44,"y0":326.05,"y1":352.47},
+        {"orientation":"vertical","x":105.82,"y0":326.05,"y1":352.47},
+        {"orientation":"vertical","x":588.93,"y0":326.05,"y1":352.47},
+        {"orientation":"vertical","x":790.01,"y0":326.05,"y1":352.47}
+    ]}]}
+    fields=mod._infer_special_fields(candidate,842,595)
+    assert fields["otherDetails"]=={"page":2,"x":105.82,"y":326.05,"width":483.11,"height":26.42}
+    assert fields["checkerReviewer"]=={"page":2,"x":588.93,"y":326.05,"width":201.08,"height":26.42}
+
+
 if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
     test_same_pdf_retry_is_idempotent()
@@ -118,4 +140,5 @@ if __name__=="__main__":
     test_duplicate_ids_fail_without_changing_active_pointer()
     test_source_checksum_mismatch_fails()
     test_missing_status_geometry_fails_closed()
+    test_special_cells_are_mapped_from_vector_rules()
     print("PDF-native Daily Airworthiness publisher tests passed.")
