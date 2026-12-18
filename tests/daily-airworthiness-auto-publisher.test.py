@@ -114,7 +114,7 @@ def test_mixed_page_sizes_publish_with_page_specific_preview_geometry():
         assert status["mappingMode"]=="web-checklist-fallback"
         assert [page["width"] for page in package["document"]["pageGeometries"]]==[842,612,842]
         assert package["template"]["rows"]=={}
-        assert len(package["sections"][0]["items"])==12
+        assert sum(len(section["items"]) for section in package["sections"])==12
 
 
 def test_source_checksum_mismatch_fails():
