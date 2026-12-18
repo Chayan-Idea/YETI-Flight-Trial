@@ -15,11 +15,11 @@ assert.match(qcJs,/ArrowRight/);
 assert.match(qcJs,/ArrowLeft/);
 assert.match(qcJs,/aria-selected/);
 assert.match(qcJs,/frame\.src=src/);
-assert.match(css,/\.qc-tool-tabs\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(css,/\.qc-tool-tabs\{display:grid;width:100%;min-width:0;box-sizing:border-box;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(css,/\.qc-tool-tab\.active\{background:linear-gradient\(115deg,#087e83,#176f74\)/);
 assert.match(css,/@media\(max-width:760px\)[\s\S]*?overflow-x:auto/);
 for(const p of ['\.\/qc\/index\.html','\.\/qc\/visual-inspection\.html','\.\/qc\/calibration-tracker\.html'])assert.match(sw,new RegExp(p));
-assert.match(sw,/yeti-flight-trial-shell-v297/);
+assert.match(sw,/yeti-flight-trial-shell-v298/);
 assert.match(build,/'qc'/);
 const dimensional=read('qc/index.html'),visual=read('qc/visual-inspection.html'),calibration=read('qc/calibration-tracker.html');
 assert.match(dimensional,/const KEY = 'yeti-qc-ir-draft-v1:' \+ QC_USER_SCOPE/);
@@ -32,3 +32,7 @@ for(const source of [dimensional,visual,calibration]){
  assert.doesNotMatch(source,/<link\s+rel=["']manifest["']/i);
 }
 console.log('YETI QC tab redesign checks passed.');
+
+assert.match(css,/\.qc-domain-workspace\{display:block;width:100%;max-width:1120px/);
+assert.match(css,/\.qc-tool-frame-wrap\{display:block;width:100%;min-width:0/);
+assert.match(css,/\.qc-tool-frame\{display:block;width:100%;max-width:none;min-width:0/);
