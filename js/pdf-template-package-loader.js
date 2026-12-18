@@ -44,7 +44,22 @@
     if(!plain(box)||!Number.isInteger(box.page)||box.page<1||box.page>pkg.document.pageCount||!Number.isFinite(box.x)||!Number.isFinite(box.y)||!Number.isFinite(width)||!Number.isFinite(height)||box.x<0||box.y<0||width<=0||height<=0||box.x+width>pkg.document.pageWidth+0.5||box.y+height>pkg.document.pageHeight+0.5)errors.push('Missing or out-of-page cell geometry: '+groupName+'.'+key);
    }
   }
-  return {valid:errors.length===0,errors,checkpointCount:ids.length};
+  const fieldBoxes=pkg.template?.fieldBoxes||{};
+  const fieldKeys=new Set();
+  for(const section of (pkg.sections||[])){
+   for(const item of (section.items||[])){
+    for(const field of (item.valueFields||[])){
+     if(!plain(field)||typeof field.key!=='string'||!field.key.trim())errors.push('Dynamic value field has no stable key: '+item.id);
+     else{
+      if(fieldKeys.has(field.key))errors.push('Duplicate dynamic value field key: '+field.key);
+      fieldKeys.add(field.key);
+      if(!plain(fieldBoxes[field.key]))errors.push('Dynamic value field has no PDF cell mapping: '+field.key);
+      if(field.type!==undefined&&!['text','number','date'].includes(field.type))errors.push('Unsupported dynamic value field type: '+field.key);
+     }
+    }
+   }
+  }
+  return {valid:errors.length===0,errors,checkpointCount:ids.length,dynamicFieldCount:fieldKeys.size};
  }
  async function load(packageUrl){
   const response=await fetch(packageUrl,{cache:'no-store'});

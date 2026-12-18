@@ -22,6 +22,9 @@ try{
  assert.ok(activePackage.template.header?.trialPhase&&activePackage.template.header?.trialStage&&activePackage.template.header?.flightPlace&&activePackage.template.header?.flightDate,'Active package must map all Trial Information fields');
  assert.ok(activePackage.template.specialFields?.otherDetails&&activePackage.template.specialFields?.checkerReviewer,'Active package must map Other Details and Checker/Reviewer cells');
  assert.equal(activePackage.template.signatureMode,'mapped-source-cell','Signature must be mapped into the source PDF cell');
+ for(const section of activePackage.sections||[])for(const item of section.items||[])for(const field of item.valueFields||[]){
+  assert.ok(activePackage.template.fieldBoxes?.[field.key],'Every dynamic PDF input must have an exact mapped source cell: '+field.key);
+ }
  const templateRoot=path.join(output,'assets/templates/IF_YETI_TD0_FTR_CKT_005');
  const shippedVersions=fs.readdirSync(templateRoot,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name);
  assert.deepEqual(shippedVersions,[path.basename(path.dirname(packagePath))],'Production build must ship only the active checklist revision');

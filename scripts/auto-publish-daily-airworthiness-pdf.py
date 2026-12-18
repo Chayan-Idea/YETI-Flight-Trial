@@ -198,7 +198,114 @@ def _infer_special_fields(candidate,page_width,page_height):
     return found
 
 
-def _sections(candidate):
+
+def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
+    """Infer independent form fields from repeated table rows and their blank value cells.
+
+    A field is accepted only when vector rules define a complete row and adjacent
+    cell, the label is textually present in the preceding cell, and a numbered
+    checkpoint on the same page provides a stable parent for the row.
+    """
+    result={}
+    boxes={}
+    seen=set()
+    for page_index,page in enumerate(candidate.get("pages",[])):
+        page_no=int(page.get("page",page_index+1))
+        lines=page.get("drawingLines",[])
+        horizontals=sorted({round(float(v["y"]),2) for v in lines
+            if v.get("orientation")=="horizontal"})
+        vertical_lines=[v for v in lines if v.get("orientation")=="vertical"]
+        words=[]
+        for word in page.get("words",[]):
+            b=word.get("bbox") or []
+            if len(b)==4:
+                x0,y0,x1,y1=map(float,b)
+                words.append((x0,y0,x1,y1,str(word.get("text","")).strip()))
+        page_checkpoints=[]
+        for item in checkpoint_candidates:
+            if int(item.get("page",0))!=page_no: continue
+            b=item.get("bbox") or []
+            if len(b)==4:
+                serial_x=(float(b[0])+float(b[2]))/2
+                serial_y=(float(b[1])+float(b[3]))/2
+                spanning=sorted({round(float(line["y"]),2) for line in lines
+                    if line.get("orientation")=="horizontal"
+                    and float(line.get("x0",0))<=serial_x+0.5
+                    and float(line.get("x1",0))>=serial_x-0.5})
+                above=[y for y in spanning if y<=serial_y+0.5]
+                below=[y for y in spanning if y>serial_y+0.5]
+                cell_top=max(above) if above else serial_y-10
+                cell_bottom=min(below) if below else serial_y+10
+                page_checkpoints.append((serial_y,str(item.get("id","")),cell_top,cell_bottom))
+        for top,bottom in zip(horizontals,horizontals[1:]):
+            height=bottom-top
+            if height<4 or height>24: continue
+            verticals=sorted({round(float(v["x"]),2) for v in vertical_lines
+                if float(v.get("y0",0))<=bottom+0.5 and float(v.get("y1",0))>=top-0.5})
+            if len(verticals)<4: continue
+            row_words=[w for w in words if top-0.5<=(w[1]+w[3])/2<=bottom+0.5]
+            if not row_words: continue
+            # The input destination is the rightmost complete cell. Its left and
+            # right vector rules must span the entire row.
+            right=verticals[-1]
+            left=verticals[-2]
+            if right-left<24 or right<page_width*.65: continue
+            if any(left+0.5<=((w[0]+w[2])/2)<=right-0.5 for w in row_words):
+                continue
+            # Find the nearest populated cell immediately to the left of the blank
+            # destination. The cell must be bounded on both sides by vector rules.
+            label_left=verticals[-3]
+            label_words=[w for w in row_words if label_left+0.5<=((w[0]+w[2])/2)<=left-0.5]
+            if not label_words: continue
+            label_words.sort(key=lambda w:w[0])
+            label=" ".join(w[4] for w in label_words).strip(" :.-")
+            normalized=_norm(label)
+            if len(normalized)<2: continue
+            # Avoid interpreting generic checklist prose as a form field.
+            semantic=(
+                "weight" in normalized or "mass" in normalized or
+                "alongx" in normalized or "alongy" in normalized or "alongz" in normalized or
+                re.search(r"\b(?:cg|voltage|temperature|pressure|length|distance|current|rpm|torque|thrust|date|time|location|phase|stage)\b",label,re.I)
+            )
+            if not semantic: continue
+            row_center=(top+bottom)/2
+            if not page_checkpoints: continue
+            containing=[entry for entry in page_checkpoints if entry[2]-0.5<=row_center<=entry[3]+0.5]
+            if containing:
+                parent_y,parent_id,_,_=min(containing,key=lambda entry:abs(entry[0]-row_center))
+            else:
+                parent_y,parent_id,_,_=min(page_checkpoints,key=lambda entry:abs(entry[0]-row_center))
+                if abs(parent_y-row_center)>10: continue
+            low=label.casefold()
+            if "weight" in low or "mass" in low:
+                key="totalWeight" if "total" in low or "uav" in low else "weight"
+                field_label=label
+                field_type="number"
+                unit="kg" if "weight" in low or "mass" in low else ""
+            elif re.search(r"\bx\b|along\s*x",low):
+                key="cgX";field_label="CG X — Longitudinal Axis";field_type="number";unit="mm"
+            elif re.search(r"\by\b|along\s*y",low):
+                key="cgY";field_label="CG Y — Lateral Axis";field_type="number";unit="mm"
+            elif re.search(r"\bz\b|along\s*z",low):
+                key="cgZ";field_label="CG Z — Vertical Axis";field_type="number";unit="mm"
+            else:
+                key=re.sub(r"[^a-z0-9]+","_",normalized).strip("_") or "field"
+                field_label=label
+                field_type="number" if re.search(r"voltage|temperature|pressure|current|rpm|torque|thrust|length|distance",low) else "text"
+                unit=""
+            unique_key=key
+            if unique_key in seen:
+                unique_key=f"{key}_p{page_no}_y{int(round(top))}"
+            seen.add(unique_key)
+            field={"key":unique_key,"label":field_label,"type":field_type,
+                   "placeholder":"Enter "+field_label.lower()}
+            if unit: field["unit"]=unit
+            result.setdefault(parent_id,[]).append(field)
+            boxes[unique_key]={"page":page_no,"x":round(left,2),"y":round(top,2),
+                "width":round(right-left,2),"height":round(height,2)}
+    return result,boxes
+
+def _sections(candidate, dynamic_fields=None):
     grouped=OrderedDict()
     for item in candidate.get("checkpointCandidates",[]):
         ident=str(item.get("id","")).strip()
@@ -208,7 +315,9 @@ def _sections(candidate):
         section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
-        grouped.setdefault(section,[]).append({"id":ident,"title":title,"criteria":[]})
+        item={"id":ident,"title":title,"criteria":[]}
+        item["valueFields"]=(dynamic_fields or {}).get(ident,[])
+        grouped.setdefault(section,[]).append(item)
     return [{"title":title,"items":items} for title,items in grouped.items()]
 
 def publish(pdf_path: Path, candidate_path: Path):
@@ -227,7 +336,6 @@ def publish(pdf_path: Path, candidate_path: Path):
     ids=[str(item.get("id","")).strip() for item in found]
     if any(not ident for ident in ids) or len(set(ids))!=len(ids):
         raise ValueError("Every checkpoint in the new PDF must have one unique, non-empty ID.")
-    sections=_sections(candidate)
     doc=fitz.open(stream=raw,filetype="pdf")
     if doc.is_encrypted and not doc.authenticate(""):
         raise ValueError("Encrypted PDF cannot be processed.")
@@ -238,6 +346,8 @@ def publish(pdf_path: Path, candidate_path: Path):
     if len(dimensions)!=1:
         raise ValueError("Mixed page sizes are not yet supported for source-PDF overlay mapping.")
     page_width,page_height=next(iter(dimensions))
+    dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,page_width)
+    sections=_sections(candidate,dynamic_fields)
     if any(p.rotation!=0 for p in pages):
         raise ValueError("Rotated PDF pages must be normalized before automatic overlay mapping.")
     rows={}
@@ -286,7 +396,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
     # remain available in the web checklist; no guessed overlay coordinates.
-    version="v-"+digest[:12]+"-g5"
+    version="v-"+digest[:12]+"-g6"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
@@ -316,10 +426,10 @@ def publish(pdf_path: Path, candidate_path: Path):
           "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
           "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
             "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
-            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,"header":header,"specialFields":special_fields,
+            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,"header":header,"fieldBoxes":field_boxes,"specialFields":special_fields,
             "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
-          "extraction":{"checkpointCount":len(ids),"sectionCount":sections_count,
+          "extraction":{"checkpointCount":len(ids),"dynamicFieldCount":len(field_boxes),"sectionCount":sections_count,
             "pageCount":len(pages),"source":"uploaded-pdf","previousTemplateDependency":False}
         }
         package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
@@ -342,7 +452,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     status={"state":"published","sourceSha256":digest,"templateId":TEMPLATE_ID,"version":version,
       "packageUrl":f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json",
       "checkpointCount":len(ids),"sectionCount":sections_count,"pageCount":len(pages),
-      "message":f"New PDF published with {len(ids)} dynamically extracted checkpoints. No previous checklist profile was used.",
+      "message":f"New PDF published with {len(ids)} extracted checkpoints and {len(field_boxes)} independently mapped value fields. No previous checklist profile was used.",
       "updatedAt":datetime.now(timezone.utc).isoformat()}
     STATUS.write_text(json.dumps(status,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(status,indent=2))
@@ -353,3 +463,4 @@ if __name__=="__main__":
     parser.add_argument("--candidate",type=Path,required=True)
     args=parser.parse_args()
     publish(args.pdf,args.candidate)
+
