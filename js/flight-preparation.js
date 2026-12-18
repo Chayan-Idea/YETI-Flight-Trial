@@ -319,7 +319,7 @@ window.YETI_DAILY_AIRWORTHINESS_BEGIN_REPLACEMENT=async function(){
  $('photoThumbs')?.replaceChildren();if($('photoStatus'))$('photoStatus').textContent='0 photos added.';
 };
 
-/* Activate the independently approved 01C PDF package without mutating the 01B DAC template or its data. */
+/* Activate the independently approved 01B Loading-Unloading PDF package without mutating the 01C DAC template or its data. */
 window.addEventListener('yeti:loading-pdf-template-activated',async event=>{
  const detail=event.detail||{},sections=detail.sections||detail.source?.package?.sections||[];
  if(!sections.length)return;
