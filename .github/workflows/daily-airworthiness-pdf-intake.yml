@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'template-inbox/daily-airworthiness-source.pdf'
-      - 'template-inbox/daily-airworthiness-source-*.json'
+      - 'template-inbox/**'
   workflow_dispatch:
     inputs:
       intake_path:
@@ -42,13 +41,32 @@ jobs:
       - name: Validate intake JSON and extract source PDF
         id: intake
         env:
-          INTAKE_PATH: ${{ inputs.intake_path || github.event.head_commit.added[0] || github.event.head_commit.modified[0] || 'template-inbox/daily-airworthiness-source.pdf' }}
+          INTAKE_PATH: ${{ inputs.intake_path || '' }}
         run: |
           set -euo pipefail
           python - <<'PY'
           import base64,hashlib,json,os,pathlib
-          path=pathlib.Path(os.environ["INTAKE_PATH"])
-          if not str(path).startswith("template-inbox/") or not path.is_file(): raise SystemExit("Uploaded PDF must be committed under template-inbox/.")
+          selected=os.environ.get("INTAKE_PATH","").strip()
+          if not selected:
+            event=json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+            commit=event.get("head_commit") or {}
+            changed=list(dict.fromkeys((commit.get("added") or [])+(commit.get("modified") or [])))
+            candidates=[]
+            for name in changed:
+              candidate=pathlib.Path(name)
+              if not str(candidate).startswith("template-inbox/") or not candidate.is_file(): continue
+              if candidate.suffix.lower()==".pdf":
+                if candidate.read_bytes().startswith(b"%PDF-"): candidates.append(str(candidate))
+              elif candidate.suffix.lower()==".json":
+                try:
+                  payload=json.loads(candidate.read_text(encoding="utf-8"))
+                  if payload.get("schemaVersion")==1 and payload.get("packageType")=="yeti-daily-airworthiness-pdf-intake": candidates.append(str(candidate))
+                except Exception: pass
+            if len(candidates)!=1:
+              raise SystemExit("Expected exactly one newly committed Daily Airworthiness PDF or intake JSON in template-inbox/. Found: "+repr(candidates))
+            selected=candidates[0]
+          path=pathlib.Path(selected)
+          if not str(path).startswith("template-inbox/") or not path.is_file(): raise SystemExit("Uploaded PDF/JSON must be committed under template-inbox/.")
           if path.suffix.lower()==".pdf":
             raw=path.read_bytes()
           else:
