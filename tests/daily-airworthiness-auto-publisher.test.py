@@ -200,5 +200,6 @@ if __name__=="__main__":
     test_source_checksum_mismatch_fails()
     test_missing_status_geometry_fails_closed()
     test_special_cells_are_mapped_from_vector_rules()
-    test_dynamic_uav_specification_fields_map_to_individual_cells()\n    test_uploaded_reference_pdf_maps_all_four_uav_specification_cells()
+    test_dynamic_uav_specification_fields_map_to_individual_cells()
+    test_uploaded_reference_pdf_maps_all_four_uav_specification_cells()
     print("PDF-native Daily Airworthiness publisher tests passed.")
