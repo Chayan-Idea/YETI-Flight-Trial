@@ -32,3 +32,7 @@ for(const source of [dimensional,visual,calibration]){
  assert.doesNotMatch(source,/<link\s+rel=["']manifest["']/i);
 }
 console.log('YETI QC tab redesign checks passed.');
+
+assert.match(css,/\.qc-domain-workspace\{display:block;width:100%;max-width:1120px/);
+assert.match(css,/\.qc-tool-frame-wrap\{display:block;width:100%;min-width:0/);
+assert.match(css,/\.qc-tool-frame\{display:block;width:100%;max-width:none;min-width:0/);
