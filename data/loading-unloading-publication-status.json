@@ -1,12 +1,12 @@
 {
-  "state": "published",
-  "sourceSha256": "102009e86b56a9c542ec4736a377920133429e8ddb45200fa1b1d544bab32902",
+  "state": "failed",
+  "sourceSha256": "92b9b828ea7ab1c7025c7cdb99f648aae832934a7846a4ce91655be76ea2a6c8",
   "version": "v-102009e86b56-g3",
   "checkpointCount": 21,
   "sectionCount": 4,
   "pageCount": 2,
   "mappingMode": "source-pdf-overlay",
   "signatureMode": "source-signature-cell",
-  "message": "Published 21 checkpoints in 4 PDF-defined sections.",
-  "updatedAt": "2026-12-18T09:50:02.477909+00:00"
+  "message": "Loading-Unloading PDF validation/publication failed. Previous approved package remains active. See this Actions run for the exact error.",
+  "updatedAt": "2026-12-18T09:55:28.842194+00:00"
 }
