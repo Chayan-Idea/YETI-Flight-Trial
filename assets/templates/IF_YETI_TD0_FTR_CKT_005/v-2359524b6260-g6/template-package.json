@@ -11,8 +11,8 @@
     "templateId": "IF_YETI_TD0_FTR_CKT_005",
     "version": "v-2359524b6260-g6",
     "pageCount": 2,
-    "pageWidth": 842.0,
-    "pageHeight": 595.0,
+    "pageWidth": 842,
+    "pageHeight": 595,
     "orientation": "landscape",
     "title": "daily-airworthiness-source"
   },
@@ -26,15 +26,15 @@
     "sourcePages": 2,
     "sourceFile": "Daily-Airworthiness-Checklist.pdf",
     "page": {
-      "width": 842.0,
-      "height": 595.0,
+      "width": 842,
+      "height": 595,
       "unit": "pt",
       "orientation": "landscape"
     },
     "rows": {
       "1.1": [
         1,
-        106.0
+        106
       ],
       "1.2": [
         1,
@@ -54,7 +54,7 @@
       ],
       "3.2": [
         1,
-        192.0
+        192
       ],
       "3.3": [
         1,
@@ -106,7 +106,7 @@
       ],
       "4.3.3": [
         1,
-        328.0
+        328
       ],
       "4.3.4": [
         1,
@@ -352,7 +352,7 @@
       "failCenterX": 529.15,
       "notAvailableCenterX": 564.825,
       "remarksLeft": 675.29,
-      "remarksRight": 842.0
+      "remarksRight": 842
     },
     "header": {
       "trialPhase": {
@@ -409,7 +409,7 @@
       "items": [
         {
           "id": "1.1",
-          "title": "UAV Weight UAV Total weight along x /loggituninal axis",
+          "title": "UAV Total weight along X / longitudinal axis",
           "criteria": [],
           "valueFields": []
         },

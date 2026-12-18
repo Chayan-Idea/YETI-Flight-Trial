@@ -310,19 +310,39 @@ def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
                 "width":round(right-left,2),"height":round(height,2)}
     return result,boxes
 
+def _clean_checkpoint_description(description, section_title):
+    """Remove a repeated subsection heading and correct a known OCR character error.
+
+    The subsection heading is already rendered separately by the UI. Some PDF
+    rows repeat that heading at the start of the description due to merged
+    table-cell text extraction; strip it only at a complete leading phrase.
+    """
+    title=str(description or "").strip()
+    section=str(section_title or "").strip()
+    if section and title.casefold().startswith(section.casefold()):
+        remainder=title[len(section):]
+        if not remainder or remainder[0].isspace() or remainder[0] in ":–—-":
+            title=remainder.lstrip(" \\t:–—-")
+    # This exact token is a known OCR/PDF text-layer corruption of the
+    # aviation term. Correct it without applying broad spell-check guesses.
+    title=re.sub(r"\bloggituninal\b","longitudinal",title,flags=re.I)
+    title=re.sub(r"\balong\s+x\s*/\s*longitudinal\s+axis\b",
+                 "along X / longitudinal axis",title,flags=re.I)
+    return title.strip()
+
 def _sections(candidate, dynamic_fields=None):
     grouped=OrderedDict()
     for item in candidate.get("checkpointCandidates",[]):
         ident=str(item.get("id","")).strip()
-        title=str(item.get("descriptionCandidate","")).strip()
-        if not ident or not title:
-            raise ValueError("A checkpoint is missing its extracted ID or description; publication blocked.")
         section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
-        item={"id":ident,"title":title,"criteria":[]}
-        item["valueFields"]=(dynamic_fields or {}).get(ident,[])
-        grouped.setdefault(section,[]).append(item)
+        title=_clean_checkpoint_description(item.get("descriptionCandidate",""),section)
+        if not ident or not title:
+            raise ValueError("A checkpoint is missing its extracted ID or description after heading separation; publication blocked.")
+        section_item={"id":ident,"title":title,"criteria":[]}
+        section_item["valueFields"]=(dynamic_fields or {}).get(ident,[])
+        grouped.setdefault(section,[]).append(section_item)
     return [{"title":title,"items":items} for title,items in grouped.items()]
 
 def publish(pdf_path: Path, candidate_path: Path):
