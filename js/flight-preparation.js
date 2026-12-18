@@ -251,7 +251,7 @@ window.addEventListener('yeti:pdf-template-activated',async event=>{
   const row=renderedItems[index],serial=row?.querySelector('.head .serial')?.textContent?.trim(),title=row?.querySelector('.head .title')?.textContent?.trim();
   return serial===String(item.displayId||item.id)&&title===String(item.title||'');
  });
- const previewReady=Boolean(window.YETI_ACTIVE_PDF_TEMPLATE?.pdfBytes&&$('previewContent')?.querySelector('.dac-page')&&!$('previewContent')?.querySelector('[role="alert"]'));
+ const previewReady=Boolean(window.YETI_ACTIVE_PDF_TEMPLATE?.pdfBytes&&$('previewContent')?.querySelector('.yeti-pdf-source-page canvas')&&!$('previewContent')?.querySelector('[role="alert"]'));
  const renderedState={templateId:nextId,version:nextVersion,sourceSha256:nextHash,checkpointCount:expectedItems.length,checklistAccurate,previewReady};
  window.YETI_DAILY_CHECKLIST_RENDERED=renderedState;
  window.dispatchEvent(new CustomEvent('yeti:daily-checklist-rendered',{detail:renderedState}));
