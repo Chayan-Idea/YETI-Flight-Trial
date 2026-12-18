@@ -284,7 +284,8 @@
   for(let index=1;index<=pdf.numPages;index++){
    const page=await withTimeout(pdf.getPage(index),15000,'PDF_PAGE_DECODE_TIMEOUT','PDF page '+index+' decoding');if(revision!==previewRevision){await pdf.destroy?.();return}
    const base=page.getViewport({scale:1});
-   const expectedWidth=Number(manifest?.page?.width||0),expectedHeight=Number(manifest?.page?.height||0);
+   const pageGeometry=(manifest?.pageGeometries||[]).find(entry=>Number(entry.page)===index);
+   const expectedWidth=Number(pageGeometry?.width||manifest?.page?.width||0),expectedHeight=Number(pageGeometry?.height||manifest?.page?.height||0);
    if(expectedWidth&&expectedHeight&&(Math.abs(base.width-expectedWidth)>1||Math.abs(base.height-expectedHeight)>1)){await pdf.destroy?.();throw pdfRuntimeError('PDF_PAGE_GEOMETRY_MISMATCH','PDF page '+index+' dimensions ('+base.width.toFixed(2)+' × '+base.height.toFixed(2)+' pt) do not match the approved package ('+expectedWidth+' × '+expectedHeight+' pt).');}
    const width=Math.max(600,container.clientWidth||1000),scale=width/base.width,viewport=page.getViewport({scale});
    // Keep each source/overlay canvas below conservative browser limits. A fixed 3x
