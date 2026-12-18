@@ -155,7 +155,9 @@ def test_dynamic_uav_specification_fields_map_to_individual_cells():
         {"text":"axis","bbox":[367.9,136.5,377.73,142.95]}
     ],"drawingLines":[
         *[{"orientation":"horizontal","y":y,"x0":53.26,"x1":790.19}
-          for y in (105.82,115.4,124.97,134.55,144.12)],
+          for y in (105.82,115.4,144.12)],
+        *[{"orientation":"horizontal","y":y,"x0":209.3,"x1":790.19}
+          for y in (124.97,134.55)],
         *[{"orientation":"vertical","x":x,"y0":105.64,"y1":144.3}
           for x in (53.26,105.57,209.3,493.18,790.19)]
     ]}]}
