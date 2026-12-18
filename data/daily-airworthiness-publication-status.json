@@ -1,17 +1,6 @@
 {
-  "state": "failed",
-  "sourceSha256": "",
-  "templateId": "IF_YETI_TD0_FTR_CKT_005",
-  "version": "v-169557ba81bc-g8",
-  "packageUrl": "./assets/templates/IF_YETI_TD0_FTR_CKT_005/v-169557ba81bc-g8/template-package.json",
-  "checkpointCount": 63,
-  "sectionCount": 16,
-  "pageCount": 2,
-  "duplicatePrintedIds": [
-    "5.1"
-  ],
-  "numberingGaps": [],
-  "mappingMode": "source-pdf-overlay",
-  "message": "Automatic PDF validation/publication failed. The previous active checklist is retained. See this GitHub Actions run for the exact validation error.",
-  "updatedAt": "2026-12-18T08:22:06.562005+00:00"
+  "state": "validating",
+  "sourceSha256": "169557ba81bc4d05de3e33be527e340aef3afe511ab7054b64b5fc0ab00659d1",
+  "message": "Upload received. Validating the PDF and its checksum.",
+  "updatedAt": "2026-12-18T08:23:18.306093+00:00"
 }
