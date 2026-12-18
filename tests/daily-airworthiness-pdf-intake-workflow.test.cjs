@@ -3,6 +3,8 @@ const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake
 const publisher=fs.readFileSync('scripts/auto-publish-daily-airworthiness-pdf.py','utf8');
 const analyzer=fs.readFileSync('scripts/analyze-pdf-template.py','utf8');
 assert(workflow.includes("template-inbox/daily-airworthiness-source.pdf"));
+assert(workflow.includes("template-inbox/daily-airworthiness-source-*.json"),"Workflow must trigger when the SOP-style JSON package is uploaded.");
+assert(workflow.includes("github.event.head_commit.added[0]"),"Workflow must process the uploaded JSON path from the GitHub upload commit.");
 assert(workflow.includes("INTAKE_PATH"));
 assert(workflow.includes('if path.suffix.lower()==".pdf"'));
 assert(workflow.includes("raw=path.read_bytes()"),"Workflow must accept the binary PDF committed directly by GitHub Pages.");
