@@ -47,7 +47,14 @@ def _table_columns(page,words):
     if not lefts or len(rights)<2: raise ValueError(f"Page {page.number+1}: table grid does not define serial and checklist columns.")
     serial_left=max(lefts);serial_right=rights[0];checklist_right=rights[1]
     if serial_right-serial_left<12 or checklist_right-serial_right<40: raise ValueError("Detected checklist columns are too narrow to map safely.")
-    return {"serialLeft":serial_left,"serialRight":serial_right,"checklistLeft":serial_right,"checklistRight":checklist_right}
+    regions=[]
+    for left,right in zip(edges,edges[1:]):
+        if right-left<3: continue
+        labels=[str(w[4]) for w in header["words"]
+                if left-0.5<=((float(w[0])+float(w[2]))/2)<=right+0.5]
+        regions.append({"left":left,"right":right,"header":" ".join(labels).strip()})
+    return {"serialLeft":serial_left,"serialRight":serial_right,"checklistLeft":serial_right,
+            "checklistRight":checklist_right,"gridEdges":edges,"columnRegions":regions}
 
 def _is_section_heading(row,columns):
     words=[w for w in row["words"] if columns["checklistLeft"]+1<=((float(w[0])+float(w[2]))/2)<=columns["checklistRight"]-1]
