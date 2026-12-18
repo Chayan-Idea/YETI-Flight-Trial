@@ -215,8 +215,8 @@
    }
   }
   const otherDetails=m?.specialFields?.otherDetails;if(otherDetails?.page===pageIndex)drawSpecialTextPreview(ctx,otherDetails,answers?.['9.0']?.remarks,scaleX,scaleY);
-  const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date};
-  for(const [key,value] of Object.entries(meta)){const b=h[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
+  const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
+  for(const [key,b] of Object.entries(h)){const value=meta[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
  }
  function drawLiveExport(doc,m,answers,trial,PDFLib,bold,regular){
   const pages=doc.getPages(),c=m?.columns||{},baseW=m?.page?.width||pages[0]?.getWidth()||1,baseH=m?.page?.height||pages[0]?.getHeight()||1,mapper=root.YETI_PDF_COORDINATE_MAPPER;
@@ -243,8 +243,8 @@
    }
   }
   const otherDetails=m?.specialFields?.otherDetails;if(otherDetails&&pages[otherDetails.page-1]){const page=pages[otherDetails.page-1];drawSpecialTextExport(page,otherDetails,answers?.['9.0']?.remarks,page.getWidth()/baseW,page.getHeight()/baseH,PDFLib,regular)}
-  const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date};
-  for(const [key,value] of Object.entries(meta)){const b=h[key];if(b&&value){for(const page of pages){const sx=page.getWidth()/baseW,sy=page.getHeight()/baseH,placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:page.getHeight()-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}}}
+  const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
+  for(const [key,b] of Object.entries(h)){const value=meta[key];if(b&&value){const page=pages[b.page-1];if(!page)continue;const sx=page.getWidth()/baseW,sy=page.getHeight()/baseH,placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:page.getHeight()-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}}
  }
  function drawSignaturePreview(ctx,signature,manifest,pageIndex,scale){
   const box=signatureBox(manifest);if(!signature||!box||box.page!==pageIndex)return Promise.resolve();
@@ -258,14 +258,16 @@
   photos.forEach((photo,index)=>{const cell=document.createElement('div');cell.style.cssText='border:1px solid #777;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:2%;overflow:hidden';const img=document.createElement('img');img.src=photo.data;img.alt=photo.name||'Photo evidence '+(index+1);img.style.cssText='width:100%;height:64%;min-height:0;object-fit:contain;flex:0 0 64%';const remark=document.createElement('div');remark.className='yeti-photo-remarks';remark.textContent='Remarks: '+(photo.remarks||'—');remark.style.cssText='font-size:10px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;padding:5px 2px 2px;min-height:0;flex:1';const caption=document.createElement('div');caption.textContent=photo.name||('Photo '+(index+1));caption.style.cssText='font-size:8px;text-align:center;max-width:100%;overflow-wrap:anywhere;padding-top:3px;border-top:1px solid #ddd';cell.append(img,remark,caption);grid.appendChild(cell)});
   page.append(title,grid);container.appendChild(page);
  }
- function appendSignaturePreview(container,signature,width,height){
+ function appendSignaturePreview(container,signature,width,height,trialInfo={}){
   const page=document.createElement('section');page.className='yeti-pdf-signature-page';
-  page.style.cssText='box-sizing:border-box;width:'+width+'px;height:'+height+'px;max-width:100%;margin:0 auto 18px;padding:5%;background:#fff;border:1px solid #bbb;box-shadow:0 2px 12px #0002;color:#111;font-family:Arial,sans-serif;display:flex;flex-direction:column';
-  const title=document.createElement('h2');title.textContent='CHECKER / REVIEWER SIGNATURE';title.style.cssText='text-align:center;font-size:18px;margin:0 0 8%';
-  const slot=document.createElement('div');slot.style.cssText='flex:1;border:1px solid #777;display:flex;align-items:center;justify-content:center;padding:4%';
-  const image=document.createElement('img');image.src=signature;image.alt='Saved Checker / Reviewer signature';image.style.cssText='max-width:90%;max-height:90%;object-fit:contain';slot.appendChild(image);
-  const note=document.createElement('p');note.textContent='Signature record appended because this PDF has no reviewed signature-cell mapping.';note.style.cssText='font-size:10px;text-align:center;color:#555;margin:3% 0 0';
-  page.append(title,slot,note);container.appendChild(page);
+  page.style.cssText='box-sizing:border-box;width:'+width+'px;height:'+height+'px;max-width:100%;margin:0 auto 18px;padding:4%;background:#fff;border:1px solid #bbb;box-shadow:0 2px 12px #0002;color:#111;font-family:Arial,sans-serif;display:flex;flex-direction:column';
+  const title=document.createElement('h2');title.textContent='LOADING / UNLOADING DETAILS & SIGNATURE';title.style.cssText='text-align:center;font-size:17px;margin:0 0 3%';
+  const details=document.createElement('div');details.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:11px;margin:0 0 3%';
+  [['UAV Name / ID',trialInfo.loadingUavNameId],['Loading From',trialInfo.loadingFrom],['Unloading At',trialInfo.unloadingAt]].filter(x=>x[1]).forEach(([label,value])=>{const row=document.createElement('div');const strong=document.createElement('b');strong.textContent=label+': ';const span=document.createElement('span');span.textContent=String(value);row.append(strong,span);details.appendChild(row)});
+  const slot=document.createElement('div');slot.style.cssText='flex:1;min-height:120px;border:1px solid #777;display:flex;align-items:center;justify-content:center;padding:4%';
+  if(signature){const image=document.createElement('img');image.src=signature;image.alt='Saved Checker / Reviewer signature';image.style.cssText='max-width:90%;max-height:90%;object-fit:contain';slot.appendChild(image)}else{slot.textContent='Signature not provided';slot.style.color='#777'}
+  const note=document.createElement('p');note.textContent='Supplementary details and signature record. The source PDF does not contain a designated signature cell.';note.style.cssText='font-size:9px;text-align:center;color:#555;margin:2% 0 0';
+  page.append(title,details,slot,note);container.appendChild(page);
  }
  function invalidatePreview(container,message='Updating PDF preview…'){
   previewRevision++;
@@ -320,7 +322,7 @@
    if(signature&&signatureBox(manifest)?.page===index)await drawSignaturePreview(overlayContext,signature,manifest,index,scale);
    overlayContext.restore();
   }
-  if(signature&&!signatureBox(manifest)&&manifest?.signatureMode==='append-signature-page')appendSignaturePreview(stage,signature,pageWidth,pageHeight);
+  const appendixDetails=Boolean(trialInfo?.loadingUavNameId||trialInfo?.loadingFrom||trialInfo?.unloadingAt);if((signature||appendixDetails)&&!signatureBox(manifest)&&manifest?.signatureMode==='append-signature-page')appendSignaturePreview(stage,signature,pageWidth,pageHeight,trialInfo);
   const cleanPhotos=safePhotos(photos);
   for(let i=0;i<cleanPhotos.length;i+=4)photoPage(stage,cleanPhotos.slice(i,i+4),pageWidth,pageHeight);
   if(revision===previewRevision){container.replaceChildren(stage);applyPreviewZoom(container)}
@@ -338,14 +340,20 @@
     pages[box.page-1].drawImage(image,{x:box.x+(box.width-width)/2,y:manifest.page.height-box.y-box.height+(box.height-height)/2,width,height});
    }
   }
-  if(signature&&!signatureBox(manifest)&&manifest?.signatureMode==='append-signature-page'){
+  const appendixDetails=Boolean(trialInfo?.loadingUavNameId||trialInfo?.loadingFrom||trialInfo?.unloadingAt);
+  if((signature||appendixDetails)&&!signatureBox(manifest)&&manifest?.signatureMode==='append-signature-page'){
    const page=doc.addPage([manifest.page.width,manifest.page.height]);
    const font=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),regular=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-   page.drawText('CHECKER / REVIEWER SIGNATURE',{x:28,y:manifest.page.height-42,size:14,font});
-   page.drawRectangle({x:28,y:manifest.page.height*.25,width:manifest.page.width-56,height:manifest.page.height*.55,borderWidth:.8,borderColor:PDFLib.rgb(.35,.35,.35)});
-   const image=await doc.embedPng(dataBytes(signature)),maxW=manifest.page.width-100,maxH=manifest.page.height*.45,fit=Math.min(maxW/image.width,maxH/image.height),width=image.width*fit,height=image.height*fit;
-   page.drawImage(image,{x:(manifest.page.width-width)/2,y:(manifest.page.height-height)/2,width,height});
-   page.drawText('Appended signature record — no source-PDF signature cell was mapped.',{x:28,y:18,size:7,font:regular});
+   page.drawText('LOADING / UNLOADING DETAILS & SIGNATURE',{x:28,y:manifest.page.height-38,size:13,font});
+   let y=manifest.page.height-68;
+   for(const [label,value] of [['UAV Name / ID',trialInfo.loadingUavNameId],['Loading From',trialInfo.loadingFrom],['Unloading At',trialInfo.unloadingAt]]){
+    if(value){page.drawText(label+': '+String(value).slice(0,150),{x:30,y,size:9,font:regular});y-=17;}
+   }
+   const boxY=manifest.page.height*.20,boxH=Math.max(100,manifest.page.height*.45);
+   page.drawRectangle({x:28,y:boxY,width:manifest.page.width-56,height:boxH,borderWidth:.8,borderColor:PDFLib.rgb(.35,.35,.35)});
+   if(signature){const image=await doc.embedPng(dataBytes(signature)),maxW=manifest.page.width-100,maxH=boxH-24,fit=Math.min(maxW/image.width,maxH/image.height),width=image.width*fit,height=image.height*fit;page.drawImage(image,{x:(manifest.page.width-width)/2,y:boxY+(boxH-height)/2,width,height});}
+   else page.drawText('Signature not provided',{x:40,y:boxY+boxH/2,size:10,font:regular,color:PDFLib.rgb(.4,.4,.4)});
+   page.drawText('Supplementary details/signature page. No signature cell exists in the source PDF.',{x:28,y:18,size:7,font:regular});
   }
   const cleanPhotos=safePhotos(photos);
   for(let i=0;i<cleanPhotos.length;i+=4){
