@@ -299,3 +299,16 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 
 /* Compact Daily Airworthiness PDF admin controls */
 .daily-pdf-admin-card{padding:14px 16px;margin:12px 0}.daily-pdf-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.daily-pdf-admin-heading .row{margin:0}.daily-pdf-edit-actions{display:grid;grid-template-columns:minmax(180px,auto) minmax(220px,1fr) auto auto;align-items:center;gap:10px;margin-top:12px}.daily-pdf-edit-actions input{min-width:0;max-width:100%;font:inherit}.daily-pdf-admin-hint{color:var(--muted);font-size:12px}.daily-pdf-admin-card #dailyPdfPublicationStatus{margin:10px 0 0;font-size:12px;line-height:1.4}.daily-pdf-admin-card #dailyPdfCandidateLink{font-size:12px;margin-top:6px}@media(max-width:700px){.daily-pdf-edit-actions{grid-template-columns:1fr}.daily-pdf-edit-actions input{width:100%}}
+
+/* Loading-Unloading PDF viewer: same two-axis zoom, pan, pinch and full-screen controls as DAC. */
+#loadingPreviewContent{position:relative;min-width:0;min-height:320px;max-height:min(80vh,1000px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:none;cursor:grab;background:#dce3eb}
+#loadingPreviewContent.pdf-pan-active{cursor:grabbing}
+#loadingPreviewContent .yeti-pdf-preview-stage{width:100%;min-width:max-content;transform-origin:top left}
+#loadingPreviewContent .yeti-pdf-source-page,#loadingPreviewContent .yeti-pdf-photo-page{flex-shrink:0}
+#loadingPreviewPanel.pdf-preview-expanded{position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;padding:10px!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:8px!important;overflow:hidden!important;background:#e8edf3!important}
+#loadingPreviewPanel.pdf-preview-expanded>div:first-child{position:relative;flex:0 0 auto;display:flex!important;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:1px solid #cbd6e2;border-radius:10px}
+#loadingPreviewPanel.pdf-preview-expanded>div:first-child h2{margin:0;font-size:16px}
+#loadingPreviewPanel.pdf-preview-expanded #loadingPreviewContent{flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none;overflow:auto;border:1px solid #b8c5d3;border-radius:8px}
+#loadingPreviewPanel.pdf-preview-expanded .pdf-preview-toolbar{margin-left:auto!important}
+#loadingPreviewPanel.pdf-preview-expanded .yeti-pdf-preview-stage{width:100%;min-width:max-content}
+@media(max-width:620px){#loadingPreviewPanel.pdf-preview-expanded{padding:5px!important;gap:5px!important}#loadingPreviewPanel.pdf-preview-expanded>div:first-child{padding:6px;flex-wrap:wrap}#loadingPreviewPanel.pdf-preview-expanded>div:first-child h2{font-size:13px}#loadingPreviewPanel.pdf-preview-expanded .pdf-preview-toolbar{gap:4px}#loadingPreviewPanel.pdf-preview-expanded .pdf-preview-toolbar .btn{min-width:40px;min-height:42px;padding:7px 9px}}

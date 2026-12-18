@@ -11,7 +11,7 @@
   function applyPreviewZoom(container){
    const stage=container?.querySelector('.yeti-pdf-preview-stage');if(!stage)return;
    stage.style.zoom=String(previewZoom);container.dataset.previewZoom=String(previewZoom);
-   const label=document.getElementById('pdfPreviewZoomLevel');if(label)label.textContent=Math.round(previewZoom*100)+'%';
+   const label=container.closest('.preview-panel')?.querySelector('.pdf-zoom-level')||document.getElementById('pdfPreviewZoomLevel');if(label)label.textContent=Math.round(previewZoom*100)+'%';
   }
   function zoomAround(container,value,clientX,clientY){
    if(!container)return previewZoom;
