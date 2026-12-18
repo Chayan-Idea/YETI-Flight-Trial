@@ -68,6 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p tests/fixtures
+          cp template-inbox/loading-unloading-source.pdf tests/fixtures/YETI-Loading-Unloading-Checklist.pdf
           python -m unittest discover -s tests -p 'test_loading_unloading_publication.py' -v
       - name: Publish PDF-native Loading-Unloading package
         env:
