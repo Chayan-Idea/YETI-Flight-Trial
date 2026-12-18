@@ -1,7 +1,10 @@
-const CACHE='yeti-flight-trial-shell-v295';
+const CACHE='yeti-flight-trial-shell-v296';
 const SHELL=[
  './',
  './index.html',
+ './qc/index.html',
+ './qc/visual-inspection.html',
+ './qc/calibration-tracker.html',
  './manifest.webmanifest',
  './css/app.css',
  './css/yeti-auth.css',

@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f57">
+<title>YETI QC · Incoming Visual Inspection</title>
+
+<!--
+  YETI Flight Trial · Quality control · Incoming Visual Inspection Report (standalone build)
+
+  Third module next to the Dimensional Inspection Report and the Calibration Tracker.
+  Layout follows the "Incoming Visual Inspection Report" (IGI) sheet. Colours live in the :root tokens below;
+  everything shop-specific (checklist text, lists, defaults, file name pattern, top-bar links) is in CFG at the
+  top of the CORE script. Nothing is uploaded: PDFs are read in the browser with pdf.js.
+-->
+
+<style>
+:root{
+  --navy:#102f57; --navy-2:#1d4a82; --navy-3:#dbe6f4;
+  --ink:#0f1c2e; --muted:#58698a; --line:#d2dbe7; --paper:#edf1f7; --card:#fff;
+  --ok:#17794a; --ok-bg:#e1f3e8; --ng:#c0272d; --ng-bg:#fbe5e6; --warn:#9a5b00; --warn-bg:#fff2d6;
+  --rep:#1f4e78; --rep-2:#d9eaf7;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--sans)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--navy-2);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+.top{background:var(--navy);color:#fff}
+.top-in{max-width:1320px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo-chip{background:#fff;border-radius:8px;padding:6px 10px;display:flex;align-items:center;height:40px}
+.logo-chip img{height:26px;display:block}
+.wm{font-weight:800;color:var(--navy);font-style:italic}
+.top h1{margin:0;font-size:20px;font-weight:700}
+.top p{margin:0;font-size:12.5px;opacity:.78}
+.top-act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mods{display:flex;gap:6px;flex-wrap:wrap}
+.mods a{color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.35)}
+.mods a:hover{background:rgba(255,255,255,.12)}
+.mods a[aria-current="page"]{background:#fff;color:var(--navy);border-color:#fff}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;line-height:1.2;text-decoration:none}
+.btn:hover{background:var(--navy-2)}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.sec:hover{background:var(--navy-3)}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--navy-2);text-decoration:underline;cursor:pointer;padding:2px;font-size:inherit}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;line-height:1;color:var(--muted)}
+.icon-btn:hover{background:var(--navy-3);color:var(--navy)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ph{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.step{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px}
+.ph h2{margin:0;font-size:18px;line-height:1.25}
+.ph p{margin:2px 0 0;color:var(--muted);font-size:13px;max-width:78ch}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ---------- collapsible steps ---------- */
+.ph-h{margin:0;font-size:inherit}
+.ph-btn{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit}
+.ph-btn:hover .ph-title{color:var(--navy-2)}
+.ph-t{display:block;min-width:0;flex:1 1 auto}
+.ph-title{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.ph-sum{display:block;font-size:13px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.chev{margin-left:auto;flex:none;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .18s;margin-right:6px}
+.ph-btn[aria-expanded="true"] .chev{transform:rotate(-135deg)}
+.step-panel.done .step{background:var(--ok)}
+.pb{margin-top:14px}
+.ph-desc{margin:0 0 14px;color:var(--muted);font-size:13px;max-width:78ch}
+.next{display:flex;justify-content:flex-end;margin-top:18px}
+
+/* ---------- 1 · documents ---------- */
+.drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.drop{position:relative;display:grid;gap:3px;padding:14px;border:1.5px dashed #9fb2cd;border-radius:10px;background:#f8fafd;cursor:pointer;min-height:104px;align-content:start}
+.drop:hover,.drop.over{border-color:var(--navy-2);background:var(--navy-3)}
+.drop:focus-within{outline:2px solid var(--navy-2);outline-offset:2px}
+.drop-t{font-weight:700}
+.drop-s{font-size:12.5px;color:var(--muted)}
+.drop-st{font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.drop.ok{border-style:solid;border-color:var(--ok);background:#f3fbf6}
+.drop.warn{border-style:solid;border-color:#d89a2b;background:#fffaf0}
+.drop.err{border-style:solid;border-color:var(--ng);background:#fff6f6}
+.drop .link{position:absolute;right:10px;top:10px}
+.ocr-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ocr-box[hidden]{display:none}
+.ocr-prog{display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%}
+.ocr-prog .bar{flex:1 1 140px;height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
+.ocr-prog .bar i{display:block;height:100%;background:var(--navy);transition:width .3s}
+.ocr-err{flex-basis:100%;color:#8a1c1c;font-weight:600}
+.checks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.checks li,.vlist li{display:flex;gap:8px;align-items:flex-start;font-size:13px;flex-wrap:wrap}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--muted)}
+.dot.ok{background:var(--ok)} .dot.warn{background:#d89a2b} .dot.err{background:var(--ng)}
+
+/* ---------- 2 · receiving details ---------- */
+.grid-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 14px}
+.fld{display:grid;gap:4px;align-content:start}
+.fld.wide{grid-column:span 2}
+.fl{font-size:12.5px;font-weight:600;color:#2a3d5c;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.src{font-style:normal;font-weight:600;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--navy-3);color:var(--navy)}
+.src.low{background:var(--warn-bg);color:var(--warn)}
+.src.edited{background:#e9eaee;color:#4a5568}
+.echo{font-weight:400;color:var(--muted);font-size:12px;white-space:nowrap}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid #b9c6d9;background:#fff;border-radius:8px;padding:8px 10px;min-height:38px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--navy-2)}
+.callout{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;background:var(--navy-3);color:#13325c}
+.callout.warn{background:var(--warn-bg);color:#5d3800}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed #9fb2cd;border-radius:10px;background:#f8fafd}
+.listh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.listh .sp,.sp{flex:1}
+.listh h3{margin:0;font-size:15px}
+.listh select{width:auto;min-height:32px;padding:4px 8px;font-size:13px}
+
+/* ---------- 3 · item cards ---------- */
+.items{display:grid;gap:8px}
+.it{border:1px solid var(--line);border-left:5px solid #b9c6d9;border-radius:10px;padding:8px 12px;background:#fff}
+.it.ng{border-left-color:var(--ng)} .it.warn{border-left-color:#d89a2b} .it.ok{border-left-color:var(--ok)}
+.it-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rtg{flex:none;width:28px;height:32px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:6px;padding:0}
+.rtg:hover{background:var(--navy-3)}
+.rchev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.it.open .rchev{transform:rotate(45deg)}
+.it-no{flex:none;width:28px;font-weight:700;text-align:center;color:var(--navy)}
+.it-sum{flex:1 1 220px;min-width:0;display:flex;gap:2px 10px;align-items:baseline;flex-wrap:wrap;padding:4px 6px;border-radius:6px;cursor:pointer}
+.it-sum:hover{background:#f3f6fb}
+.it-desc{font-weight:600;overflow-wrap:anywhere}
+.it-desc:empty::before{content:"No description";color:var(--muted);font-weight:400;font-style:italic}
+.it-q{font-variant-numeric:tabular-nums;color:var(--navy);font-weight:600;white-space:nowrap}
+.it-st{width:auto;min-width:160px;min-height:34px;padding:5px 8px}
+.it-ctl{display:flex;gap:4px}
+.it-body{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 12px}
+.it-body label{display:grid;gap:2px;font-size:12px;color:var(--muted);font-weight:600;align-content:start}
+.it-body label.w2{grid-column:span 2}
+.it-body input,.it-body select,.it-body textarea{min-height:34px;padding:6px 9px;color:var(--ink);font-weight:400}
+.chip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eceff4;color:#42536f}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.ng{background:var(--ng-bg);color:var(--ng)} .chip.warn{background:var(--warn-bg);color:var(--warn)}
+
+/* ---------- 4 · checklist ---------- */
+.cks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ck{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;border:1px solid var(--line);border-left:5px solid #b9c6d9;border-radius:10px;padding:10px 12px;background:#fff}
+.ck.s-Ok{border-left-color:var(--ok)} .ck.s-NA{border-left-color:#8895ad} .ck.s-Not{border-left-color:var(--ng);background:#fff9f9}
+.ck-n{width:26px;height:26px;border-radius:50%;background:var(--navy-3);color:var(--navy);font-weight:700;font-size:12.5px;display:grid;place-items:center;margin-top:1px}
+.ck-t{font-weight:600}
+.ck-m{font-size:12.5px;color:var(--muted)}
+.ck-c{grid-column:2;display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.seg{display:inline-flex;border:1px solid #b9c6d9;border-radius:8px;overflow:hidden;background:#fff}
+.seg label{display:block;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:block;padding:6px 16px;font-weight:600;font-size:13px;min-width:56px;text-align:center;border-right:1px solid #b9c6d9}
+.seg label:last-child span{border-right:0}
+.seg input:focus-visible + span{outline:2px solid var(--navy-2);outline-offset:-2px}
+.seg input:checked + span.o-Ok{background:var(--ok);color:#fff}
+.seg input:checked + span.o-NA{background:#6b7a93;color:#fff}
+.seg input:checked + span.o-Not{background:var(--ng);color:#fff}
+.ck-r{flex:1 1 220px;min-width:0}
+.ck-r input{min-height:34px;padding:6px 9px}
+
+/* ---------- 5 · observations, photos ---------- */
+.obs{display:grid;gap:10px}
+.ob{border:1px solid var(--line);border-left:5px solid var(--ng);border-radius:10px;padding:10px 12px;background:#fff;display:grid;gap:8px}
+.ob-h{display:flex;gap:8px;align-items:center}
+.ob-h b{font-size:13px}
+.ob-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px}
+.ob label{display:grid;gap:2px;font-size:12px;color:var(--muted);font-weight:600;align-content:start}
+.ob input,.ob select,.ob textarea{min-height:34px;padding:6px 9px;color:var(--ink);font-weight:400}
+.ob label.w2{grid-column:1/-1}
+.phbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.phbar label.btn{cursor:pointer}
+.phlist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:10px}
+.phc{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;display:grid;gap:8px;align-content:start}
+.phc-h{display:flex;gap:6px;align-items:center}
+.phc-h b{font-size:13px}
+.phc-img{height:170px;background:#eef2f8;border-radius:8px;display:grid;place-items:center;overflow:hidden}
+.phc-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.phc label{display:grid;gap:2px;font-size:12px;color:var(--muted);font-weight:600}
+.phc input,.phc select{min-height:34px;padding:6px 9px}
+.phdrag #photoBox{outline:2px dashed var(--navy-2);outline-offset:4px;border-radius:8px}
+.sec-t{margin:22px 0 8px;font-size:15px}
+
+/* ---------- 6 · sign-off ---------- */
+.signs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.signs{grid-template-columns:1fr}}
+.sgn{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start}
+.sgn h3{margin:0;font-size:15px}
+.padwrap{position:relative;border:1px dashed #9fb2cd;border-radius:8px;background:#fbfcfe;height:96px;margin:2px 0}
+.pad{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.pad-hint{position:absolute;left:8px;top:4px;font-size:11px;color:var(--muted);pointer-events:none}
+.padwrap.has .pad-hint{display:none}
+.padbtns{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.padbtns label.link{display:inline-block}
+.chk-inline{display:inline-flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.chk-inline input{width:auto;min-height:0}
+
+/* ---------- 7 · preview ---------- */
+.pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pbar label.small{display:inline-flex;gap:5px;align-items:center}
+.pbar select{width:auto;min-height:32px;padding:3px 8px}
+.pbar input[type=checkbox]{width:auto;min-height:0}
+.vlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}
+#previewScroll{overflow:auto;background:#d9e1ed;border:1px solid var(--line);border-radius:10px;padding:14px;max-height:80vh}
+
+.sheet{background:#fff;color:#000;width:190mm;margin:0 auto;font:8pt/1.2 Calibri,Carlito,Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(16,47,87,.3);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.vs-page{padding:0}
+.vs-title{display:flex;align-items:center;background:var(--rep);color:#fff;min-height:9mm;padding:0 3mm}
+.vs-title-t{flex:1;text-align:center;font-weight:700;font-size:11pt;padding-left:22mm}
+.vs-logo{flex:none;width:22mm;display:flex;justify-content:flex-end}
+.vs-logo img{height:6.4mm;background:#fff;border-radius:1mm;padding:.6mm 1.4mm;display:block}
+.vs-wm{background:#fff;border-radius:1mm;padding:.6mm 1.6mm;font-weight:800;font-style:italic;color:var(--rep);font-size:8.5pt}
+.vs-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2.2mm;font-size:7.5pt}
+.vs-t:first-of-type{margin-top:2mm}
+.vs-t th,.vs-t td{border:.3mm solid #000;padding:.45mm 1.2mm;vertical-align:middle;text-align:center;overflow-wrap:anywhere;word-break:normal}
+.vs-t .vs-left{text-align:left}
+.vs-t th.vs-bar{background:var(--rep);color:#fff;text-align:left;font-weight:700;border-color:var(--rep);padding:.8mm 1.5mm}
+.vs-t th.vs-bar.vs-c{text-align:center}
+.vs-colh th{background:var(--rep-2);font-weight:700;font-size:7pt;overflow-wrap:normal;word-break:normal;hyphens:none}
+.vs-kv th.vs-l{width:30mm;text-align:left;font-weight:700;background:#fff}
+.vs-kv td.vs-v{text-align:left}
+.vs-t td.ng{background:#f6b4b4;font-weight:700}
+.vs-t td.warn{background:#ffe9b0}
+.vs-none{padding:8mm 0!important;color:#666}
+.vs-blank td{height:4.3mm}
+.vs-sign td{height:11mm}
+.vs-sign img{max-height:9.5mm;max-width:100%;object-fit:contain;display:block;margin:0 auto}
+.vs-t thead{display:table-header-group}
+.vs-t tr{break-inside:avoid;page-break-inside:avoid}
+.vs-keep{break-inside:avoid;page-break-inside:avoid}
+.vs-photos{margin-top:8mm;border-top:1px dashed #9aa;padding-top:3mm}
+.vs-photos .vs-bar{background:var(--rep);color:#fff;font-weight:700;padding:.8mm 1.5mm}
+.vs-photos .vs-bar.vs-c{text-align:center}
+.vs-ph-sub{font-size:8pt;padding:1mm 0 0}
+.vs-ph-grid{display:grid;gap:2mm;height:236mm;margin-top:2mm}
+.vs-ph-grid.pp1{grid-template-columns:1fr;grid-template-rows:1fr}
+.vs-ph-grid.pp2{grid-template-columns:1fr;grid-template-rows:repeat(2,1fr)}
+.vs-ph-grid.pp4{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,1fr)}
+.vs-ph-grid.pp6{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+.vs-ph-cell{display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;border:.3mm solid #000}
+.vs-ph-img{position:relative;flex:1;min-height:0;background:#fff}
+.vs-ph-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.vs-ph-cell figcaption{font-size:8pt;line-height:1.25;padding:1mm 1.5mm;border-top:.3mm solid #000;overflow-wrap:anywhere;text-align:left}
+
+/* ---------- misc ---------- */
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
+#toast .link{color:#bcd3f3}
+@media(max-width:700px){
+  input[type=text],input[type=number],input[type=date],select,textarea{font-size:16px}
+  .fld.wide{grid-column:auto}
+  .it-body label.w2{grid-column:auto}
+  .it-st{min-width:0;flex:1 1 150px}
+  .top-act{margin-left:0;width:100%}
+}
+@media(pointer:coarse),(max-width:700px){
+  .btn,.btn.sm{min-height:40px}
+  .link{min-height:32px;padding:6px 8px}
+  .signs .link{min-height:40px}
+  .icon-btn{width:40px;height:40px}
+  .pbar select{min-height:40px}
+}
+@media(prefers-reduced-motion:no-preference){.it{transition:box-shadow .25s}}
+
+/* ---------- print: only the report ---------- */
+@page{size:A4 portrait;margin:10mm 10mm 12mm}
+@page{@bottom-right{content:counter(page) "/" counter(pages);font:700 9pt Arial,sans-serif}}
+@media print{
+  body{background:#fff}
+  .noprint{display:none!important}
+  .wrap{padding:0;max-width:none;display:block}
+  .panel{border:0;padding:0;background:none;border-radius:0}
+  #previewScroll{overflow:visible;max-height:none;padding:0;background:none;border:0;border-radius:0}
+  .sheet{zoom:1!important;box-shadow:none;width:100%;margin:0}
+  .vs-photos{margin-top:0;border-top:0;padding-top:0;break-before:page;page-break-before:always}
+  #toast{display:none!important}
+}
+</style>
+</head>
+<body><script>
+/* QC tools inherit the authenticated YETI tab identity; standalone use remains supported. */
+const QC_USER_SCOPE = (() => {
+ try {
+  const raw = window.parent !== window ? window.parent.sessionStorage.getItem('yetiTabAuthSessionV1') : null;
+  const session = JSON.parse(raw || 'null');
+  return String(session && (session.userId || session.role) || 'local').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'local';
+ } catch (_) { return 'local'; }
+})();
+</script>
+<header class="top noprint">
+  <div class="top-in">
+    <div class="logo-chip"><img id="topLogo" alt="ideaForge"></div>
+    <div>
+      <h1>Incoming Visual Inspection</h1>
+      <p>YETI Flight Trial · Quality control</p>
+    </div>
+    <div class="top-act">
+      <nav class="mods" id="mods" aria-label="Quality modules"></nav>
+      <button class="btn ghost sm" id="btnSave" type="button">Save record</button>
+      <label class="btn ghost sm" style="cursor:pointer">Load record<input class="sr" type="file" id="fileLoad" accept=".json,application/json"></label>
+      <button class="btn ghost sm" id="btnNew" type="button">Start new report</button>
+    </div>
+  </div>
+</header>
+
+<noscript><div class="wrap"><div class="panel">This tool needs JavaScript.</div></div></noscript>
+
+<main class="wrap">
+
+  <!-- 1 -->
+  <section class="panel step-panel noprint" id="p1">
+    <h2 class="ph-h"><button type="button" class="ph-btn" id="h1" data-step="1" aria-expanded="true" aria-controls="b1"><span class="step">1</span><span class="ph-t"><span class="ph-title">Source documents</span><span class="ph-sum" data-sum="1"></span></span><span class="chev" aria-hidden="true"></span></button></h2>
+    <div class="pb" id="b1">
+    <p class="ph-desc">Add the purchase order and the supplier’s invoice. Text-based PDFs are read in this browser: the PO and invoice numbers, PO date, supplier and the item rows are filled in for you. For a scan or a photo, use “Read with OCR” on its card; OCR is less exact, so check everything it fills. Check them against the paper, because a different invoice layout can be misread. Files are not uploaded anywhere.</p>
+    <div class="drops" id="drops"></div>
+    <ul class="checks" id="checks" aria-live="polite"></ul>
+    <div class="next"><button class="btn" type="button" data-next="2">Next: Receiving details →</button></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="panel step-panel noprint" id="p2">
+    <h2 class="ph-h"><button type="button" class="ph-btn" id="h2" data-step="2" aria-expanded="true" aria-controls="b2"><span class="step">2</span><span class="ph-t"><span class="ph-title">Company and receiving details</span><span class="ph-sum" data-sum="2"></span></span><span class="chev" aria-hidden="true"></span></button></h2>
+    <div class="pb" id="b2">
+    <p class="ph-desc">Tags show where each value came from. Edit any field; an edited value is not overwritten when you add or replace a document. The inward serial number is never filled automatically.</p>
+    <div class="grid-f" id="hdrGrid"></div>
+    <div class="next"><button class="btn" type="button" data-next="3">Next: Items →</button></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="panel step-panel noprint" id="p3">
+    <h2 class="ph-h"><button type="button" class="ph-btn" id="h3" data-step="3" aria-expanded="true" aria-controls="b3"><span class="step">3</span><span class="ph-t"><span class="ph-title">Items received</span><span class="ph-sum" data-sum="3"></span></span><span class="chev" aria-hidden="true"></span></button></h2>
+    <div class="pb" id="b3">
+    <p class="ph-desc">One card per line of the delivery. Qty received comes from the document: count what actually arrived and correct it here. Qty inspected follows Qty received until you change it. Part number, drawing no., rev, batch and serial print as NA when left empty.</p>
+    <div id="itemNote"></div>
+    <div class="listh">
+      <h3>Items <span class="muted small" id="itemCount"></span></h3>
+      <span class="sp"></span>
+      <label class="small muted" for="setAll">Set all to</label>
+      <select id="setAll" aria-label="Set the acceptance status of all items"><option value="">Choose…</option></select>
+      <button class="btn sec sm" id="btnItemsToggle" type="button">Expand all</button>
+      <button class="btn sm" id="btnAddItem" type="button">Add item</button>
+    </div>
+    <div class="items" id="items"></div>
+    <div class="next"><button class="btn" type="button" data-next="4">Next: Visual checklist →</button></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="panel step-panel noprint" id="p4">
+    <h2 class="ph-h"><button type="button" class="ph-btn" id="h4" data-step="4" aria-expanded="true" aria-controls="b4"><span class="step">4</span><span class="ph-t"><span class="ph-title">Visual inspection checklist</span><span class="ph-sum" data-sum="4"></span></span><span class="chev" aria-hidden="true"></span></button></h2>
+    <div class="pb" id="b4">
+    <p class="ph-desc">Mark every check point Ok, NA (not applicable to this consignment) or Not Ok. Nothing is pre-marked, so a point cannot pass by default. A Not Ok point needs a finding in Remarks; empty remarks print as Nil.</p>
+    <div class="listh">
+      <span class="sp"></span>
+      <button class="btn sec sm" id="btnAllOk" type="button">Mark all Ok</button>
+      <button class="btn sec sm" id="btnRestNA" type="button">Mark the rest NA</button>
+      <button class="btn sec sm" id="btnClearChk" type="button">Clear all</button>
+    </div>
+    <ol class="cks" id="cks"></ol>
+    <div class="next"><button class="btn" type="button" data-next="5">Next: Observations and photos →</button></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="panel step-panel noprint" id="p5">
+    <h2 class="ph-h"><button type="button" class="ph-btn" id="h5" data-step="5" aria-expanded="true" aria-controls="b5"><span class="step">5</span><span class="ph-t"><span class="ph-title">Observations and photos</span><span class="ph-sum" data-sum="5"></span></span><span class="chev" aria-hidden="true"></span></button></h2>
+    <div class="pb" id="b5">
+    <p class="ph-desc">Record each non-conformance: the item, what was found, how many pieces and what was decided. Leave this empty when nothing was found; the report keeps five blank rows. Photos are optional and print on pages after the report.</p>
+    <div id="obsNote"></div>
+    <div class="listh">
+      <h3>Observation rows <span class="muted small" id="obsCount"></span></h3>
+      <span class="sp"></span>
+      <button class="btn sec sm" id="btnObsFromChk" type="button" hidden>Add rows for Not Ok points</button>
+      <button class="btn sm" id="btnAddObs" type="button">Add observation</button>
+    </div>
+    <div class="obs" id="obsList"></div>
+
+    <div id="photoBox">
+    <h3 class="sec-t">Photos</h3>
+    <div class="phbar">
+      <label class="btn">Take photo<input class="sr" type="file" id="phCam" accept="image/*" capture="environment"></label>
+      <label class="btn sec">Add from gallery<input class="sr" type="file" id="phPick" accept="image/*" multiple></label>
+      <span class="small muted" id="phStatus" aria-live="polite">You can also drop images anywhere on this panel.</span>
+    </div>
+    <div id="phHint"></div>
+    <div class="phlist" id="phList"></div>
+    </div>
+    <div class="next"><button class="btn" type="button" data-next="6">Next: Sign-off →</button></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="panel step-panel noprint" id="p6">
+    <h2 class="ph-h"><button type="button" class="ph-btn" id="h6" data-step="6" aria-expanded="true" aria-controls="b6"><span class="step">6</span><span class="ph-t"><span class="ph-title">Approval and authorization</span><span class="ph-sum" data-sum="6"></span></span><span class="chev" aria-hidden="true"></span></button></h2>
+    <div class="pb" id="b6">
+    <p class="ph-desc">Signing here is optional: an empty signature box prints blank, to sign by hand. The sample report has an Inspected By row only; add an approver row if your procedure needs one.</p>
+    <div class="signs">
+      <div class="sgn">
+        <h3>Inspected By</h3>
+        <label class="fld"><span class="fl">Name</span><input type="text" id="inspName" autocomplete="off"></label>
+        <label class="fld"><span class="fl">Date <span class="echo" id="echoInspDate"></span></span><input type="date" id="inspDate"></label>
+        <div class="padwrap"><canvas class="pad" id="pad-insp" aria-label="Inspector signature"></canvas><span class="pad-hint">Sign here</span></div>
+        <div class="padbtns"><button type="button" class="link" data-padclear="insp" style="justify-self:start">Clear signature</button><label class="link" style="cursor:pointer">Upload signature image<input class="sr" type="file" accept="image/*" data-padfile="insp"></label></div>
+      </div>
+      <div class="sgn">
+        <h3>Second signatory</h3>
+        <label class="chk-inline"><input type="checkbox" id="apprOn"> Add an approver row to the report</label>
+        <div id="apprBox" hidden style="display:grid;gap:8px">
+          <label class="fld"><span class="fl">Activity (printed in the first column)</span><input type="text" id="apprLabel" autocomplete="off"></label>
+          <label class="fld"><span class="fl">Name</span><input type="text" id="apprName" autocomplete="off"></label>
+          <label class="fld"><span class="fl">Date <span class="echo" id="echoApprDate"></span></span><input type="date" id="apprDate"></label>
+          <div class="padwrap"><canvas class="pad" id="pad-appr" aria-label="Approver signature"></canvas><span class="pad-hint">Sign here</span></div>
+          <div class="padbtns"><button type="button" class="link" data-padclear="appr" style="justify-self:start">Clear signature</button><label class="link" style="cursor:pointer">Upload signature image<input class="sr" type="file" accept="image/*" data-padfile="appr"></label></div>
+        </div>
+      </div>
+    </div>
+    <div class="next"><button class="btn" type="button" data-next="7">Done: go to the preview →</button></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="panel" id="p7">
+    <div class="ph noprint"><span class="step">7</span><div>
+      <h2>Preview and export</h2>
+      <p>Export as PDF opens the print dialog on an A4 portrait page; choose “Save as PDF”. Export as Excel downloads the same report as an .xlsx file with editable cells. The first Excel export needs an internet connection to load the Excel library.</p>
+    </div></div>
+    <ul class="vlist noprint" id="vlist"></ul>
+    <div class="pbar noprint">
+      <button class="icon-btn" id="pvOut" type="button" aria-label="Zoom out">−</button>
+      <span id="pvLbl" class="small" style="min-width:42px;text-align:center">100%</span>
+      <button class="icon-btn" id="pvIn" type="button" aria-label="Zoom in">+</button>
+      <button class="btn sec sm" id="pvFit" type="button">Fit</button>
+      <label class="small" style="margin-left:8px"><input type="checkbox" id="phOn"> Include photos</label>
+      <label class="small" style="margin-left:4px">Photos per page <select id="phPP"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
+      <span class="sp"></span>
+      <button class="btn sec" id="btnXlsx" type="button">Export as Excel</button>
+      <button class="btn" id="btnPdf" type="button">Export as PDF</button>
+    </div>
+    <div id="previewScroll"><div class="sheet" id="sheet"></div></div>
+  </section>
+</main>
+
+<datalist id="dl-comm"></datalist>
+<datalist id="dl-uom"></datalist>
+<datalist id="dl-disp"></datalist>
+
+<div id="toast" hidden><span id="toastMsg"></span><button class="link" id="toastAct" type="button" hidden></button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script id="core">
+/* ---------- configuration: the lines to edit when this file goes into the repo ---------- */
+const CFG = {
+  storeKey: 'iqc-visual-draft-v1:' + QC_USER_SCOPE,               // browser storage key for the draft report
+  lastInwardKey: 'iqc-visual-last-inward:' + QC_USER_SCOPE,       // remembers the last inward serial number used in this browser (a hint only)
+  logoUrl: '../assets/ideaforge-logo.png',
+  currentModule: 'vis',
+  modules: [                                     // links shown in the top bar: change the hrefs to match the repo
+    { id:'qc',  label:'Dimensional inspection', href:'index.html' },
+    { id:'vis', label:'Visual inspection',      href:'visual-inspection.html' },
+    { id:'cal', label:'Calibration tracker',    href:'calibration-tracker.html' }
+  ],
+  defaults: { companyName:'ideaForge Technologies Ltd', division:'Incoming Quality Inspection', project:'YETI', uom:'Nos', na:'NA' },
+  commodities: ['Mechanical', 'Electrical', 'Electronics', 'Consumables', 'Packaging', 'Raw material', 'Hardware / fasteners'],
+  uoms: ['Nos', 'Kg', 'Mtr', 'Set', 'Ltr', 'Box', 'Roll', 'Pair', 'Pkt', 'Sheet'],
+  itemStatuses: ['Accepted', 'Rejected', 'Accepted under deviation', 'On hold'],
+  dispositions: ['Accept as is', 'Accept under deviation', 'Rework at supplier', 'Rework in-house', 'Sort and segregate', 'Return to supplier', 'Scrap', 'Hold / quarantine'],
+  checklist: [                                   // the standard check points, in the order printed on the report
+    { point:'Verify material and part details against Purchase Order and Drawing',       method:'Visual / Document Verification', criteria:'Shall match PO & Drawing' },
+    { point:'Verify supplier identification labels and traceability markings',          method:'Visual Check',                   criteria:'Traceability shall be available' },
+    { point:'Check transportation damage, dents, scratches, cracks and corrosion',      method:'Visual Check',                   criteria:'No abnormal defects' },
+    { point:'Verify coating condition such as anodizing, painting, plating',            method:'Visual Check',                   criteria:'Coating shall be uniform' },
+    { point:'Verify COC, test reports and supplier inspection reports',                 method:'Document Verification',          criteria:'Documents shall be available' },
+    { point:'Check connector pins, terminals and contacts for damage',                  method:'Visual Check',                   criteria:'No bent or damaged pins' },
+    { point:'Verify packaging integrity and preservation condition',                    method:'Visual Check',                   criteria:'Packaging shall be intact' },
+    { point:'Verify expiry date and batch details for consumables',                     method:'Visual / Document Verification', criteria:'Shelf life shall be valid' },
+    { point:'Ensure all inspection observations are recorded clearly',                  method:'Inspection Record',              criteria:'Observations shall be clear' }
+  ],
+  fileName: ['{date}', 'Logistics', '{project}', '{supplier}', 'Materials_IGI_Report_F'],   // parts joined with _ ; pattern read from the sample report's file name
+  patterns: { poNo: [/\bPO\/[A-Z&]{1,8}\/\d{2}-\d{2}\/\d{1,6}\b/i] },
+  maxItems: 60, maxObs: 40, maxPhotos: 30, blankObsRows: 5
+};
+
+/* ---------- small helpers ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const str = (v, max) => { const s = (v == null || typeof v === 'object') ? '' : String(v); return max ? s.slice(0, max) : s; };
+let uidN = 0;
+const uid = () => 'x' + Date.now().toString(36) + (uidN++).toString(36) + Math.floor(Math.random() * 1296).toString(36);
+const normStr = s => String(s).replace(/[−‒-—]/g, '-').replace(/\s+/g, ' ').trim();
+const squash = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+/* ---------- dates (stored as ISO yyyy-mm-dd, shown as dd-mm-yyyy) ---------- */
+const MONTHS = { jan:1, january:1, feb:2, february:2, mar:3, march:3, apr:4, april:4, may:5, jun:6, june:6, jul:7, july:7, aug:8, august:8, sep:9, sept:9, september:9, oct:10, october:10, nov:11, november:11, dec:12, december:12 };
+function isDay(s){
+  if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
+  if(y < 1900 || y > 2100) return false;
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+function mkISO(y, m, d){ y = +y; m = +m; d = +d; if(y < 100) y += 2000; const s = y + '-' + pad2(m) + '-' + pad2(d); return isDay(s) ? s : ''; }
+function parseDateText(txt){          // day-first for numeric dates, as used on Indian documents
+  const s = String(txt == null ? '' : txt).trim(); let m;
+  if((m = /(?:^|\D)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/.exec(s))) return mkISO(m[1], m[2], m[3]);
+  if((m = /(?:^|\D)(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?!\d)/.exec(s))) return mkISO(m[3], m[2], m[1]);
+  if((m = /(?:^|\D)(\d{1,2})(?:st|nd|rd|th)?[\s.-]+([A-Za-z]{3,9})\.?,?[\s.-]+(\d{4}|\d{2})(?!\d)/.exec(s))){ const mo = MONTHS[m[2].toLowerCase()]; if(mo) return mkISO(m[3], mo, m[1]); }
+  if((m = /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})(?!\d)/.exec(s))){ const mo = MONTHS[m[1].toLowerCase()]; if(mo) return mkISO(m[3], mo, m[2]); }
+  return '';
+}
+const fmtDate = iso => isDay(iso) ? iso.split('-').reverse().join('-') : '';
+function localTodayISO(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+/* ---------- PDF text -> tokens (same method as the dimensional inspection tool) ---------- */
+function mat(a, b){ return [a[0]*b[0]+a[2]*b[1], a[1]*b[0]+a[3]*b[1], a[0]*b[2]+a[2]*b[3], a[1]*b[2]+a[3]*b[3], a[0]*b[4]+a[2]*b[5]+a[4], a[1]*b[4]+a[3]*b[5]+a[5]]; }
+function makeToken(it, vpT, id){
+  const m = mat(vpT, it.transform);
+  const h = Math.hypot(m[2], m[3]) || Math.hypot(m[0], m[1]) || 8;
+  return { id, s: it.str, x: m[4], y: m[5], w: it.width * Math.hypot(vpT[0], vpT[1]), h, th: Math.atan2(m[1], m[0]) };
+}
+/* join text runs that sit on one baseline with a small gap, so a phrase becomes one token */
+function mergeTokens(toks){
+  const groups = new Map();
+  for(const t of toks){
+    const k = Math.round(t.th * 180 / Math.PI);
+    if(!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(t);
+  }
+  const out = [];
+  for(const [deg, arr] of groups){
+    const th = deg * Math.PI / 180, ux = Math.cos(th), uy = Math.sin(th), nx = -uy, ny = ux;
+    const P = arr.map(t => ({ t, al: t.x*ux + t.y*uy, pe: t.x*nx + t.y*ny })).sort((a, b) => a.pe - b.pe);
+    let i = 0;
+    while(i < P.length){
+      let j = i + 1;
+      while(j < P.length && P[j].pe - P[j-1].pe < 0.4 * Math.max(P[i].t.h, P[j].t.h)) j++;
+      const line = P.slice(i, j).sort((a, b) => a.al - b.al);
+      let cur = null;
+      for(const p of line){
+        if(cur){
+          const gap = p.al - (cur.al + cur.t.w), h = Math.max(cur.t.h, p.t.h);
+          if(gap > -0.35*h && gap < 0.6*h){
+            cur.t = Object.assign({}, cur.t, { s: cur.t.s + (gap > 0.22*h ? ' ' : '') + p.t.s, w: (p.al + p.t.w) - cur.al, h });
+            continue;
+          }
+          out.push(cur.t);
+        }
+        cur = { t: Object.assign({}, p.t), al: p.al };
+      }
+      if(cur) out.push(cur.t);
+      i = j;
+    }
+  }
+  return out.map((t, i) => Object.assign({}, t, { id:i, n:normStr(t.s) }));
+}
+function groupLines(toks){            // horizontal tokens -> lines, top to bottom, tokens left to right
+  const hs = toks.filter(t => Math.abs(t.th) < 0.05).sort((a, b) => a.y - b.y || a.x - b.x);
+  const lines = [];
+  for(const t of hs){
+    const L = lines[lines.length - 1];
+    if(L && Math.abs(L.y - t.y) < 0.5 * Math.max(L.h, t.h)){ L.toks.push(t); L.h = Math.max(L.h, t.h); }
+    else lines.push({ y:t.y, h:t.h, toks:[t] });
+  }
+  lines.forEach(L => L.toks.sort((a, b) => a.x - b.x));
+  return lines;
+}
+function lineText(toks){              // a double space marks a wide gap (a table cell boundary)
+  return groupLines(toks).map(L => {
+    let s = '', prev = null;
+    for(const t of L.toks){
+      if(prev) s += (t.x - (prev.x + prev.w)) > 1.2 * Math.max(prev.h, t.h) ? '  ' : ' ';
+      s += t.s.trim(); prev = t;
+    }
+    return s.replace(/[−‒-—]/g, '-');
+  }).join('\n');
+}
+
+/* ---------- units and quantities ---------- */
+const UNIT = "(?:Nos?\\.?|No's|Numbers?|Pcs?\\.?|Pieces?|EA|Each|Units?|Kgs?\\.?|Kilograms?|Mtrs?\\.?|Mts|Meters?|Metres?|Sets?|Ltrs?\\.?|Litres?|Liters?|Boxe?s?|Rolls?|Pairs?|Pkts?\\.?|Packets?|Sheets?)";
+function normUom(s){
+  const k = String(s || '').trim().toLowerCase().replace(/[.']/g, '');
+  if(!k) return '';
+  if(/^(nos?|numbers?|pcs?|pieces?|ea|each|units?)$/.test(k)) return 'Nos';
+  if(/^(kgs?|kilograms?)$/.test(k)) return 'Kg';
+  if(/^(mtrs?|mts|meters?|metres?)$/.test(k)) return 'Mtr';
+  if(/^sets?$/.test(k)) return 'Set';
+  if(/^(ltrs?|litres?|liters?)$/.test(k)) return 'Ltr';
+  if(/^boxe?s?$/.test(k)) return 'Box';
+  if(/^rolls?$/.test(k)) return 'Roll';
+  if(/^pairs?$/.test(k)) return 'Pair';
+  if(/^(pkts?|packets?)$/.test(k)) return 'Pkt';
+  if(/^sheets?$/.test(k)) return 'Sheet';
+  return '';
+}
+const QTY_RE = new RegExp('^(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d{1,3})?\\s*(' + UNIT + ')?$', 'i');
+function parseQtyTok(s, ocr){
+  let t = String(s || '').trim().replace(/[,;]+$/, '');
+  if(ocr && /^[Il|]$/.test(t)) t = '1';                // a lone "1" in a scan is often read as I, l or |
+  const m = QTY_RE.exec(t);
+  if(!m) return null;
+  const q = Number(m[1].replace(/,/g, '') + (m[2] || ''));
+  return isFinite(q) && q > 0 && q < 1e7 ? { qty:q, uom:normUom(m[3]) } : null;
+}
+
+/* ---------- item table on a PO or invoice ---------- */
+const HDR = [
+  ['sl',   /^(?:sl\.?\s*no\.?|s\.?\s*no\.?|sr\.?\s*no\.?|sl\.?|sr\.?|#|s\.n\.?|item\s*no\.?)$/i],
+  ['part', /^(?:part\s*(?:no\.?|number|#|code)|item\s*code|material\s*code|p\/n|code|(?:mfr|mfg|manufacturer)\.?\s*(?:part|catalog(?:ue)?)\s*(?:no\.?|number|#|code)?|catalog(?:ue)?\s*(?:no\.?|number|#))$/i],
+  ['desc', /^(?:description(?:\s*of\s*(?:goods|materials?|items?|services?))?|particulars|item(?:\s*description)?|goods|material(?:\s*description)?|name\s*of\s*(?:the\s*)?(?:item|goods|product))$/i],
+  ['hsn',  /^(?:hsn(?:\s*\/?\s*sac)?|sac|hsn\s*code)$/i],
+  ['qty',  /^(?:qty\.?|quantity|ord(?:ered)?\s*qty\.?|order\s*quantity|shipped(?:\s*qty)?)$/i],
+  ['unit', /^(?:uom|unit|units|per|u\.?o\.?m\.?)$/i],
+  ['rate', /^(?:rate|price|unit\s*price|unit\s*rate|rate\s*\/\s*unit)$/i],
+  ['amt',  /^(?:amount|value|total|taxable\s*value|line\s*total)$/i]
+];
+const lev1 = (a, b) => {                                 // true when a and b differ by at most one character
+  if(Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while(i < a.length && i < b.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1);
+};
+const OCR_HDR_WORDS = { desc:['description', 'particulars'], qty:['quantity'], rate:['price'], amt:['amount'], hsn:['hsn'] };
+function hdrGroup(s, ocr){
+  const t = normStr(s);
+  for(const [g, re] of HDR) if(re.test(t) || re.test(t.replace(/:+$/, ''))) return g;
+  if(ocr){                                               // scans: allow one wrong letter in a header word
+    const w = t.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if(/^[qgao0][tli1][yv]$/.test(w)) return 'qty';
+    if(w.length >= 5) for(const g in OCR_HDR_WORDS) if(OCR_HDR_WORDS[g].some(x => x.length >= 5 && lev1(w, x))) return g;
+  }
+  return '';
+}
+const STOP_RE = /^(?:note\s*:|note\s+(?:this|that)\b|total\b|grand\s*total|sub\s*total|amount\s*(?:chargeable|in\s*words)|(?:cgst|sgst|igst|utgst|output\b|round\s*off|freight|packing|less\s*:|tcs\b|tds\b|add\s*:)|bank\s*details|declaration|terms\b|for\s+[A-Z]|authori[sz]ed|e\.?\s*&\s*o\.?\s*e|continued|page\s+\d)/i;
+function hToks(L, ocr){                  // scans: the reader joins neighbouring words ("No Description") and sometimes glues two header words ("atyAmount"): split them again
+  if(!ocr) return L.toks;
+  const out = [];
+  for(const t of L.toks){
+    const s = t.s, n = Math.max(1, s.length); let off = 0;
+    for(const m of s.matchAll(/\S+/g)){
+      const pieces = m[0].split(/(?<=[a-z])(?=[A-Z])/), glued = pieces.length > 1 && pieces.some(p => hdrGroup(p, true)), list = glued ? pieces : [m[0]];
+      let o = m.index;
+      for(const p of list){ out.push({ s:p, x:t.x + t.w * o / n, w:t.w * p.length / n, y:t.y, h:t.h, th:t.th }); o += p.length; }
+    }
+  }
+  return out;
+}
+function headerCells(L1, L2, ocr){            // header words; a header wrapped over two lines ("Item" / "Code") is read as one cell
+  const cells = [], used = new Set(), T1 = hToks(L1, ocr), T2 = L2 ? hToks(L2, ocr) : [];
+  if(L2) for(const a of T1) for(const b of T2){
+    if(used.has(b) || !(b.x < a.x + a.w && b.x + b.w > a.x)) continue;
+    const text = a.s.trim() + ' ' + b.s.trim(), g = hdrGroup(text, ocr);
+    if(g){ const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x + a.w, b.x + b.w); cells.push({ g, x:x0, w:x1 - x0, text }); used.add(a); used.add(b); break; }
+  }
+  for(const t of T1.concat(T2)){ if(used.has(t)) continue; const g = hdrGroup(t.s, ocr); if(g) cells.push({ g, x:t.x, w:t.w, text:t.s }); }
+  return cells;
+}
+function tryHeader(L1, L2, ocr){
+  const cols = {};
+  for(const c of headerCells(L1, L2, ocr)){
+    const strong = /descr|particular|goods/i.test(c.text);
+    if(!cols[c.g] || (strong && !cols[c.g].strong)) cols[c.g] = { x:c.x, w:c.w, strong };
+  }
+  const groups = Object.keys(cols);
+  if(!(cols.desc && cols.qty && groups.length >= 3)) return null;
+  const list = groups.map(g => ({ g, x:cols[g].x, r:cols[g].x + cols[g].w })).sort((p, q) => p.x - q.x);
+  list.forEach((c, k) => { c.lo = k ? (list[k - 1].r + c.x) / 2 : -Infinity; c.hi = k < list.length - 1 ? (c.r + list[k + 1].x) / 2 : Infinity; });
+  return { cols:list, n:groups.length };
+}
+function findHeader(lines, ocr){
+  for(let i = 0; i < lines.length; i++){
+    const L2 = lines[i + 1] && lines[i + 1].y - lines[i].y < 2.6 * lines[i].h ? lines[i + 1] : null;
+    if(!headerCells(lines[i], null, ocr).length) continue;       // the header's first line must itself hold a header word
+    const a = tryHeader(lines[i], null, ocr), b = L2 ? tryHeader(lines[i], L2, ocr) : null;
+    const pick = a && b && b.n > a.n ? b : (a || b);       // a header that wraps onto a second line ("Item" / "Code") adds columns
+    if(pick) return { end: i + (pick === b ? 1 : 0), cols:pick.cols };
+  }
+  return null;
+}
+function colOf(t, cols){                 // the table column a token sits in: the one whose span (cut halfway between header words) holds its centre
+  const c = t.x + t.w / 2;
+  for(const k of cols) if(c >= k.lo && c < k.hi) return k.g;
+  return '';
+}
+/* Reads the goods table of one page. The quantity column anchors each row; description lines that sit above
+   (vertically centred cells) or below (top-aligned cells) the quantity belong to that row. */
+function tableItems(page){
+  const ocr = !!page.ocr, lines = groupLines(page.mtoks || []), hd = findHeader(lines, ocr);
+  if(!hd) return [];
+  const body = [];
+  for(let i = hd.end + 1; i < lines.length; i++){
+    const L = lines[i], first = L.toks[0] ? L.toks[0].s.trim() : '';
+    if(STOP_RE.test(first) || STOP_RE.test(lineText(L.toks))) break;
+    body.push(L);
+  }
+  const cols = hd.cols, anchors = [], hasUnit = cols.some(c => c.g === 'unit');
+  {                                                              // a left-aligned description can run past the midpoint to the next header: stretch its column up to the first number column
+    const di = cols.findIndex(c => c.g === 'desc');
+    if(di >= 0 && di < cols.length - 1){
+      let nx = Infinity;
+      for(const L of body) for(const t of L.toks) if(t.x >= cols[di].lo && colOf(t, cols) !== 'sl' && /^[\u20B9$\u20AC]?\s?\d[\d,]*(?:\.\d+)?%?$/.test(t.s.trim()) && t.x + t.w / 2 > cols[di].lo) nx = Math.min(nx, t.x);
+      const hi = Math.min(cols[di + 1].x - 1, nx - 1);
+      if(isFinite(hi) && hi > cols[di].hi){ cols[di].hi = hi; cols[di + 1].lo = hi; }
+    }
+  }
+  body.forEach((L, li) => {
+    let best = null;
+    for(const t of L.toks){
+      const g = colOf(t, cols);
+      if(g !== 'qty' && g !== 'unit') continue;
+      const q = parseQtyTok(t.s, ocr); if(!q) continue;
+      if(g === 'unit' && !hasUnit) continue;
+      if(g === 'unit' && !q.uom) continue;
+      if(!best || g === 'qty') best = { tok:t, q, g };
+    }
+    if(!best) return;
+    let uom = best.q.uom;
+    if(!uom){ const u = L.toks.find(t => colOf(t, cols) === 'unit' && (normUom(t.s) || /^[A-Za-z]{1,6}\.?$/.test(t.s.trim()))); if(u) uom = normUom(u.s); }
+    anchors.push({ li, y:L.y, tok:best.tok, qty:best.q.qty, uom });
+  });
+  if(!anchors.length) return [];
+  const lead = body.slice(0, anchors[0].li).filter(L => L.toks.some(t => colOf(t, cols) === 'desc')).length;
+  const centred = lead > 0;
+  const items = [];
+  anchors.forEach((a, k) => {
+    const next = anchors[k + 1], prev = anchors[k - 1];
+    let lo, hi;
+    const below = (x, y) => Math.floor((y.li - x.li - 1) / 2);       // lines under an anchor that belong to it; the rest belong to the next row
+    if(centred){ lo = prev ? prev.li + below(prev, a) + 1 : 0; hi = next ? a.li + below(a, next) : body.length - 1; }
+    else { lo = a.li; hi = next ? next.li - 1 : body.length - 1; }
+    const parts = [], partBits = [];
+    for(let li = lo; li <= hi; li++){
+      const bits = [];
+      for(const t of body[li].toks){
+        const g = colOf(t, cols);
+        if(g === 'desc') bits.push(t.s.trim());
+        else if(g === 'part' && /\S/.test(t.s)) partBits.push(t.s.trim());
+      }
+      if(bits.length) parts.push(bits.join(' '));
+    }
+    const desc = normStr(parts.join(' ')), partNo = normStr(partBits.join(' ')).replace(/([-\/]) +/g, '$1');
+    items.push({ desc, partNo, qty:a.qty, uom:a.uom, ocr });
+  });
+  return items.filter(i => i.desc || i.qty);
+}
+function extractItems(doc){
+  if(!doc || !doc.pages) return [];
+  const out = [];
+  for(const pg of doc.pages) out.push(...tableItems(pg));
+  return out.slice(0, CFG.maxItems);
+}
+
+/* ---------- header fields: labelled values, wherever the layout puts them (same line, next to it, or under it) ---------- */
+function findLabelled(pages, labelSrc, accept, strict){      // strict: a word-like label ("Supplier") must be followed by a colon or dash to take a value from its own cell, so a sentence that starts with it is not a label
+  const re = new RegExp('^\\s*(?:' + labelSrc + ')' + (strict ? "(?![A-Za-z'\u2019])" : '') + '\\s*([:.\\-#]*)\\s*(.*)$', 'i');
+  for(const pg of pages){
+    const T = (pg.mtoks || []).filter(t => Math.abs(t.th) < 0.05);
+    for(const t of T){
+      const m = re.exec(t.s); if(!m) continue;
+      const cand = [];
+      if(m[2].trim() && (!strict || m[1])) cand.push(m[2].trim());
+      T.filter(u => u !== t && Math.abs(u.y - t.y) < 0.5 * Math.max(u.h, t.h) && u.x >= t.x + t.w - 1).sort((a, b) => a.x - b.x).slice(0, 2).forEach(u => { if(!/:\s*$/.test(u.s)) cand.push(u.s.trim()); });   // a token ending in a colon is the next label, not a value
+      T.filter(u => u.y > t.y + 0.5 * t.h && u.y - t.y < 3 * Math.max(t.h, u.h) && u.x < t.x + t.w + 20 && u.x + u.w > t.x - 20).sort((a, b) => a.y - b.y || a.x - b.x).slice(0, 1).forEach(u => cand.push(u.s.trim()));
+      for(let v of cand){
+        v = normStr(v).replace(/^[:.\-#\s]+/, '').replace(/[,;:]+$/, '').replace(/(?<!\b(?:ltd|pvt|co|corp|inc))\.+$/i, '');   // keep the full stop of "Pvt. Ltd."
+        if(v && (!accept || accept(v))) return v;
+      }
+    }
+  }
+  return null;
+}
+const firstWord = v => (v.match(/^\S+/) || [''])[0];
+const CO_RE = /\b(?:pvt|private|ltd|limited|llp|corporation|corp|enterprises?|industries|traders?|metals?|engineering|works|associates|company|co\.)\b/i;
+function guessCompany(pages){
+  const pg = pages && pages[0]; if(!pg) return null;
+  const lines = groupLines(pg.mtoks || []).filter(L => L.y < pg.h * 0.32);
+  for(const L of lines){
+    const seg = lineText(L.toks).split(/\s{2,}/)[0].trim();
+    if(seg.length >= 3 && seg.length <= 70 && CO_RE.test(seg) && !/ideaforge|invoice|purchase|order|bill\s*to|ship\s*to|consignee|buyer|gstin|e-way/i.test(seg)) return seg;
+  }
+  return null;
+}
+const SUP_LABEL = '(?:Supplier|Vendor|Seller|Sold\\s*By|Name\\s*of\\s*(?:the\\s*)?(?:Supplier|Vendor))(?:\\s*Name)?';
+const LABELISH = /^(?:billing|shipping|bill\s*to|ship\s*to|address|invoice|order|date|gst|pan|state|place|phone|e-?mail|name|code|details?)\b/i;
+/* a PO value may list several orders ("PO2420, PO2426"); keep them all, stop at the first space-separated word */
+function poValue(v, ocr){
+  if(ocr) v = String(v).replace(/\bP0O(?=\d)/g, 'PO');                    // a scan often reads the letter O of "PO" as a zero
+  const m = /^([A-Za-z0-9][\w\/&.\-]*(?:\s*[,;]\s*[A-Za-z0-9][\w\/&.\-]*){0,3})/.exec(String(v).trim());
+  return m ? m[1].replace(/\s*[,;]\s*/g, ', ').replace(/[.,;]+$/, '') : firstWord(v).replace(/[.,;]+$/, '');
+}
+function extractHeader(docs){
+  const out = {};
+  const put = (k, v, src, conf) => { v = v == null ? '' : String(v).trim(); if(v && !out[k]) out[k] = { v, src, conf }; };
+  const SRC = { po:'PO', inv:'Invoice' };
+  const srcOf = k => SRC[k] + (docs[k] && docs[k].ocr ? ' (OCR)' : '');
+  const cf = (k, c) => docs[k] && docs[k].ocr ? 'low' : c;                    // anything read from a scan is a suggestion
+  const pagesOf = k => docs[k] && docs[k].pages ? docs[k].pages : null;
+  const textOf = k => docs[k] && docs[k].text ? docs[k].text : '';
+  // PO number: format first, then a label
+  for(const k of ['po', 'inv']){
+    const tx = textOf(k); if(!tx) continue;
+    for(const re of CFG.patterns.poNo){ const m = tx.match(re); if(m){ put('poNo', m[0].toUpperCase(), srcOf(k), cf(k, 'high')); break; } }
+  }
+  // labels in priority order: "PO No" before a bare "Order No" (on a marketplace invoice that is the seller's order id, not our PO)
+  const poLabels = [['po', 'inv', 'P\\.?\\s?O\\.?\\s*(?:No\\.?|Number|#)|Purchase\\s*Order\\s*(?:No\\.?|Number|#)|Buyer.?s\\s*Order\\s*No\\.?'], ['po', 'Order\\s*(?:No\\.?|Number)']];
+  for(const pl of poLabels){
+    const lbl = pl[pl.length - 1];
+    for(const k of pl.slice(0, -1)){
+      const pg = pagesOf(k); if(!pg) continue;
+      const v = findLabelled(pg, lbl, v => /\d/.test(v) && !parseDateText(v));
+      if(v) put('poNo', poValue(v, docs[k].ocr), srcOf(k), cf(k, 'med'));
+    }
+  }
+  // PO date
+  if(pagesOf('po')){
+    const v = findLabelled(pagesOf('po'), 'P\\.?\\s?O\\.?\\s*Date|Order\\s*Date|Date\\s*of\\s*(?:Order|PO)|Dated|Date', v => parseDateText(v));
+    if(v) put('poDate', parseDateText(v), srcOf('po'), cf('po', 'med'));
+  }
+  // invoice number
+  if(pagesOf('inv')){
+    const v = findLabelled(pagesOf('inv'), 'Invoice\\s*(?:No\\.?|Number|#)|Inv\\.?\\s*No\\.?|Bill\\s*No\\.?', v => /\d/.test(v) && !/^\d{1,2}[-/. ][A-Za-z0-9]{1,9}[-/. ]\d{2,4}$/.test(firstWord(v)));
+    if(v) put('invoiceNo', firstWord(v), srcOf('inv'), cf('inv', 'med'));
+  }
+  // supplier
+  for(const k of ['po', 'inv']){
+    const pg = pagesOf(k); if(!pg) continue;
+    const v = findLabelled(pg, SUP_LABEL, v => v.length > 2 && /[A-Za-z]{3}/.test(v) && !LABELISH.test(v) && !/gstin/i.test(v) && !/ideaforge/i.test(v), true);
+    if(v) put('supplier', v, srcOf(k), cf(k, 'med'));
+  }
+  if(!out.supplier){
+    for(const k of ['inv', 'po']){ const pg = pagesOf(k); if(!pg) continue; const v = guessCompany(pg); if(v) put('supplier', v, srcOf(k), 'low'); }
+  }
+  return out;
+}
+
+/* ---------- which document's items to use, and cross-checks between the documents ---------- */
+function chooseItems(poItems, invItems){          // the invoice says what was shipped; the PO only adds part numbers it carries
+  if(invItems.length){
+    const list = invItems.map(x => Object.assign({}, x));
+    let src = 'Invoice' + (list.some(x => x.ocr) ? ' (OCR)' : '');
+    if(poItems.length === list.length && list.some((x, i) => !x.partNo && poItems[i].partNo)){
+      list.forEach((x, i) => { if(!x.partNo) x.partNo = poItems[i].partNo; });
+      src = 'Invoice + PO' + (list.some(x => x.ocr) || poItems.some(x => x.ocr) ? ' (OCR)' : '');
+    }
+    return { list, src };
+  }
+  if(poItems.length) return { list:poItems.map(x => Object.assign({}, x)), src:'PO' + (poItems.some(x => x.ocr) ? ' (OCR)' : '') };
+  return { list:[], src:'' };
+}
+function crossChecks(docs, H, poItems, invItems){
+  const L = [];
+  for(const k of ['po', 'inv']){
+    const nm = k === 'po' ? 'PO' : 'Invoice';
+    if(docs[k] && !docs[k].text) L.push({ lvl:'warn', msg:`${nm} has no readable text layer (it is a scan or an image). Use “Read with OCR” on its card, or enter its values by hand.` });
+    else if(docs[k] && docs[k].ocr) L.push({ lvl:'warn', msg:`${nm} was read by OCR. Check every value against the paper copy.` });
+  }
+  if(docs.po && docs.inv && docs.po.text && docs.inv.text && H.poNo){
+    const nos = H.poNo.split(/\s*[,;]\s*/).filter(Boolean), it = squash(docs.inv.text), miss = nos.filter(n => !it.includes(squash(n)));
+    L.push(!miss.length ? { lvl:'ok', msg:`Invoice cites ${H.poNo}.` } : { lvl:'warn', msg:`Invoice text does not contain ${miss.join(', ')}. Check the PO number.` });
+  }
+  if(docs.po && docs.inv && docs.po.text && docs.inv.text && H.supplier){
+    const key = squash(H.supplier).slice(0, 10);
+    L.push(key && squash(docs.inv.text).includes(key) ? { lvl:'ok', msg:'Supplier name appears on the invoice.' } : { lvl:'warn', msg:'Supplier name does not appear on the invoice.' });
+  }
+  if(poItems.length && invItems.length){
+    if(poItems.length !== invItems.length) L.push({ lvl:'warn', msg:`PO lists ${poItems.length} item${poItems.length > 1 ? 's' : ''}, invoice lists ${invItems.length}. Check for a partial or split delivery.` });
+    else {
+      const diff = invItems.map((x, i) => x.qty !== poItems[i].qty ? i + 1 : 0).filter(Boolean);
+      L.push(diff.length ? { lvl:'warn', msg:`Quantity differs between PO and invoice for item${diff.length > 1 ? 's' : ''} ${diff.join(', ')}. Count what was received.` } : { lvl:'ok', msg:'Item quantities match between PO and invoice.' });
+    }
+  }
+  if(docs.inv && docs.inv.text && !invItems.length) L.push({ lvl:'warn', msg:'No item table could be read from the invoice. Add the items by hand.' });
+  if(docs.po && docs.po.text && !docs.inv && !poItems.length) L.push({ lvl:'warn', msg:'No item table could be read from the PO. Add the items by hand.' });
+  return L;
+}
+
+/* ---------- state ---------- */
+const CHK_ST = ['Ok', 'NA', 'Not Ok'];
+const blankItem = o => Object.assign({ id:uid(), partNo:'', desc:'', drawingNo:'', rev:'', qtyRec:'', qtyInsp:'', inspTouched:false, edited:false, uom:'', batch:'', serial:'', status:'Accepted', src:'' }, o);
+function blank(today){
+  return {
+    v:1,
+    header:{ companyName:CFG.defaults.companyName, division:CFG.defaults.division, inwardNo:'', inwardDate:today || localTodayISO(), poNo:'', poDate:'', supplier:'', invoiceNo:'', commodity:'', project:CFG.defaults.project },
+    hsrc:{}, items:[], chk:CFG.checklist.map(() => ({ st:'', rem:'' })), obs:[], photos:[], photosOn:true, photoPP:4,
+    insp:{ name:'', date:today || localTodayISO(), sig:'' }, appr:{ on:false, label:'Approved By', name:'', date:'', sig:'' }
+  };
+}
+const isNumStr = s => /^\d+(?:\.\d+)?$/.test(String(s).trim()) && Number(s) >= 0;
+function cleanItem(r){
+  const o = blankItem(r && typeof r === 'object' && !Array.isArray(r) ? r : {});
+  for(const k of ['id', 'partNo', 'desc', 'drawingNo', 'rev', 'qtyRec', 'qtyInsp', 'uom', 'batch', 'serial', 'status', 'src']) o[k] = str(o[k], k === 'desc' ? 600 : 120);
+  if(!o.id) o.id = uid();
+  if(!CFG.itemStatuses.includes(o.status)) o.status = 'Accepted';
+  o.inspTouched = !!o.inspTouched; o.edited = !!o.edited;
+  return o;
+}
+function cleanObs(r){
+  const o = Object.assign({ id:uid(), itemId:'', chk:0, detail:'', qty:'', disp:'' }, r && typeof r === 'object' && !Array.isArray(r) ? r : {});
+  for(const k of ['id', 'itemId', 'detail', 'qty', 'disp']) o[k] = str(o[k], k === 'detail' ? 1200 : 160);
+  if(!o.id) o.id = uid();
+  o.chk = Number.isInteger(o.chk) && o.chk >= 1 && o.chk <= CFG.checklist.length ? o.chk : 0;
+  return o;
+}
+function cleanState(j, today){
+  const b = blank(today);
+  j = j && typeof j === 'object' && !Array.isArray(j) ? j : {};
+  const H = j.header && typeof j.header === 'object' ? j.header : {};
+  for(const k in b.header){ if(k in H){ b.header[k] = str(H[k], 200); } }
+  for(const k of ['inwardDate', 'poDate']) if(b.header[k] && !isDay(b.header[k])) b.header[k] = '';
+  if(j.hsrc && typeof j.hsrc === 'object'){ for(const k in b.header) if(typeof j.hsrc[k] === 'string') b.hsrc[k] = j.hsrc[k].slice(0, 40); }
+  b.items = (Array.isArray(j.items) ? j.items : []).slice(0, CFG.maxItems).filter(r => r && typeof r === 'object' && !Array.isArray(r)).map(cleanItem);
+  const cj = Array.isArray(j.chk) ? j.chk : [];
+  b.chk = CFG.checklist.map((_, i) => { const c = cj[i] && typeof cj[i] === 'object' ? cj[i] : {}; return { st:CHK_ST.includes(c.st) ? c.st : '', rem:str(c.rem, 400) }; });
+  b.obs = (Array.isArray(j.obs) ? j.obs : []).slice(0, CFG.maxObs).filter(r => r && typeof r === 'object' && !Array.isArray(r)).map(cleanObs);
+  b.photos = (Array.isArray(j.photos) ? j.photos : []).slice(0, CFG.maxPhotos)
+    .filter(p => p && typeof p === 'object' && typeof p.url === 'string' && /^data:image\/(?:jpeg|png);base64,/.test(p.url))
+    .map(p => ({ id:str(p.id, 60) || uid(), url:p.url, w:Number(p.w) > 0 ? Number(p.w) : 0, h:Number(p.h) > 0 ? Number(p.h) : 0, cap:str(p.cap, 140), obsId:str(p.obsId, 60) }));
+  b.photosOn = j.photosOn !== false;
+  b.photoPP = [1, 2, 4, 6].includes(+j.photoPP) ? +j.photoPP : 4;
+  const sg = u => typeof u === 'string' && /^data:image\/png;base64,/.test(u) && u.length < 400000 ? u : '';
+  const I = j.insp && typeof j.insp === 'object' ? j.insp : {};
+  b.insp = { name:str(I.name, 120), date:isDay(I.date) ? I.date : '', sig:sg(I.sig) };
+  const A = j.appr && typeof j.appr === 'object' ? j.appr : {};
+  b.appr = { on:!!A.on, label:str(A.label, 60) || 'Approved By', name:str(A.name, 120), date:isDay(A.date) ? A.date : '', sig:sg(A.sig) };
+  return b;
+}
+
+/* ---------- derived values ---------- */
+const itemCls = st => st === 'Rejected' ? 'ng' : (st === 'On hold' || st === 'Accepted under deviation') ? 'warn' : '';
+const chkCls = st => st === 'Not Ok' ? 'ng' : '';
+function summarise(S){
+  const c = { ok:0, na:0, ng:0, pending:0 };
+  S.chk.forEach(x => { if(x.st === 'Ok') c.ok++; else if(x.st === 'NA') c.na++; else if(x.st === 'Not Ok') c.ng++; else c.pending++; });
+  const it = { accepted:0, rejected:0, deviation:0, hold:0 };
+  S.items.forEach(i => { if(i.status === 'Rejected') it.rejected++; else if(i.status === 'On hold') it.hold++; else if(i.status === 'Accepted under deviation') it.deviation++; else it.accepted++; });
+  return { chk:c, items:it };
+}
+const itemLabel = (i, idx) => `Item ${idx + 1} · ${i.partNo && i.partNo.trim() ? i.partNo.trim() + ' · ' : ''}${(i.desc || '').trim().slice(0, 48) || 'no description'}`;
+function partCell(S, itemId){            // the Part Number cell of an observation row; "NA" parts are told apart by their Sl.No
+  const idx = S.items.findIndex(i => i.id === itemId);
+  if(idx < 0) return itemId ? '' : 'General';
+  const p = (S.items[idx].partNo || '').trim() || CFG.defaults.na;
+  const dup = S.items.filter(i => ((i.partNo || '').trim() || CFG.defaults.na).toLowerCase() === p.toLowerCase()).length > 1;
+  return dup ? `${p} (Sl.No ${idx + 1})` : p;
+}
+const hasObsFor = (S, n) => S.obs.some(o => o.chk === n);
+function suggestObs(S){                  // observation rows to propose for check points marked Not Ok that no observation refers to
+  const out = [];
+  S.chk.forEach((c, i) => { if(c.st === 'Not Ok' && !hasObsFor(S, i + 1)) out.push(cleanObs({ chk:i + 1, detail:`Check point ${i + 1}: ${CFG.checklist[i].point}.` + (c.rem.trim() ? ' ' + c.rem.trim() : '') })); });
+  return out;
+}
+function exportStem(S){
+  const H = S.header, clean = s => String(s || '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const map = { '{date}':clean(isDay(H.inwardDate) ? H.inwardDate.replace(/-/g, '') : ''), '{project}':clean(H.project), '{supplier}':clean(H.supplier), '{inward}':clean(H.inwardNo) };
+  const parts = CFG.fileName.map(p => p in map ? map[p] : p).filter(Boolean);
+  return parts.join('_').slice(0, 150) || 'IGI_Report';
+}
+
+/* ---------- checks before export ---------- */
+function validate(S, ctx){
+  ctx = ctx || {};
+  const L = [], H = S.header, today = ctx.today || localTodayISO(), W = m => L.push({ lvl:'warn', msg:m }), R = m => L.push({ lvl:'err', msg:m });
+  const labels = [['inwardNo', 'Inward serial no.'], ['inwardDate', 'Inward date'], ['poNo', 'PO no.'], ['poDate', 'PO date'], ['supplier', 'Supplier name'], ['invoiceNo', 'Invoice no.'], ['commodity', 'Commodity type'], ['project', 'Project / program']];
+  const miss = labels.filter(([k]) => !String(H[k]).trim()).map(x => x[1]);
+  if(miss.length) W(`Empty receiving detail${miss.length > 1 ? 's' : ''}: ${miss.join(', ')}.`);
+  if(isDay(H.poDate) && isDay(H.inwardDate) && H.poDate > H.inwardDate) W('The PO date is after the inward date.');
+  if(isDay(H.inwardDate) && H.inwardDate > today) W('The inward date is in the future.');
+  if(!S.items.length) R('No items. Add the items that were received.');
+  S.items.forEach((i, k) => {
+    const n = k + 1;
+    if(!i.desc.trim()) R(`Item ${n} has no description.`);
+    if(!isNumStr(i.qtyRec) || Number(i.qtyRec) <= 0) R(`Item ${n}: Qty received is missing or not a number.`);
+    else if(!isNumStr(i.qtyInsp)) R(`Item ${n}: Qty inspected is missing or not a number.`);
+    else if(Number(i.qtyInsp) > Number(i.qtyRec)) R(`Item ${n}: Qty inspected (${i.qtyInsp}) is more than Qty received (${i.qtyRec}).`);
+    if(i.status !== 'Accepted' && !S.obs.some(o => o.itemId === i.id)) W(`Item ${n} is “${i.status}” but no observation row refers to it.`);
+  });
+  const sm = summarise(S);
+  if(sm.chk.pending){ const nums = S.chk.map((c, i) => c.st ? 0 : i + 1).filter(Boolean); W(`Check point${nums.length > 1 ? 's' : ''} ${nums.join(', ')} not marked yet (Ok, NA or Not Ok).`); }
+  S.chk.forEach((c, i) => {
+    if(c.st !== 'Not Ok') return;
+    if(!c.rem.trim() || /^nil$/i.test(c.rem.trim())) R(`Check point ${i + 1} is Not Ok: describe the finding in Remarks.`);
+    if(!hasObsFor(S, i + 1)) W(`Check point ${i + 1} is Not Ok but no observation row refers to it.`);
+  });
+  if(sm.chk.ng && S.items.length && sm.items.accepted === S.items.length) W('A check point is Not Ok but every item is marked Accepted. Confirm the acceptance status.');
+  S.obs.forEach((o, k) => {
+    const n = k + 1, it = S.items.find(x => x.id === o.itemId);
+    if(!o.detail.trim()) W(`Observation ${n} has no details.`);
+    if(String(o.qty).trim() && !isNumStr(o.qty)) W(`Observation ${n}: Qty affected is not a number.`);
+    else if(it && isNumStr(o.qty) && isNumStr(it.qtyInsp) && Number(o.qty) > Number(it.qtyInsp)) W(`Observation ${n}: Qty affected is more than the quantity inspected for that item.`);
+    if(!o.disp.trim()) W(`Observation ${n} has no disposition.`);
+  });
+  if(S.photos.length && !S.photosOn) W(`${S.photos.length} photo${S.photos.length > 1 ? 's are' : ' is'} added but not included in the export (tick “Include photos” above the preview).`);
+  if(!S.insp.name.trim()) W('Inspected By: name is empty.');
+  if(S.insp.name.trim() && !isDay(S.insp.date)) W('Inspected By: date is empty.');
+  if(S.appr.on && !S.appr.name.trim()) W(`${S.appr.label || 'Approver'}: name is empty.`);
+  return L;
+}
+
+/* ---------- the report as HTML (preview and print) ---------- */
+function signRows(S){
+  const rows = [{ label:'Inspected By', name:S.insp.name, date:S.insp.date, sig:S.insp.sig }];
+  if(S.appr.on || S.appr.name.trim() || S.appr.sig) rows.push({ label:S.appr.label || 'Approved By', name:S.appr.name, date:S.appr.date, sig:S.appr.sig });
+  return rows;
+}
+function itemRow(i, k){
+  const NA = CFG.defaults.na, v = (s, d) => String(s || '').trim() || d;
+  return [k + 1, v(i.partNo, NA), v(i.desc, ''), v(i.drawingNo, NA), v(i.rev, NA), v(i.qtyRec, ''), v(i.qtyInsp, ''), v(i.uom, CFG.defaults.uom), v(i.batch, NA), v(i.serial, NA), i.status];
+}
+const ITEM_HEAD = ['Sl.No', 'Part Number', 'Description', 'Drawing No', 'Rev', 'Qty Received', 'Qty Inspected', 'UOM', 'Batch/Lot No', 'Serial No', 'Acceptance Status'];
+function photoLabel(S, p){
+  const k = S.obs.findIndex(o => o.id === p.obsId), n = S.photos.indexOf(p) + 1;
+  return `Photo ${n}` + (k >= 0 ? ` · Observation ${k + 1}` : '') + (p.cap ? ' — ' + p.cap : '');
+}
+function sheetHTML(S, ctx){
+  ctx = ctx || {};
+  const H = S.header, E = esc, src = ctx.photoSrc || (p => p.url);
+  const cl = (...c) => { const k = c.filter(Boolean).join(' '); return k ? ` class="${k}"` : ''; };
+  const kv = [['Company Name', H.companyName], ['Division', H.division], ['Inward Serial No.', H.inwardNo], ['Inward Date', fmtDate(H.inwardDate)], ['PO No.', H.poNo], ['PO Date', fmtDate(H.poDate)], ['Supplier Name', H.supplier], ['Invoice No.', H.invoiceNo], ['Commodity Type', H.commodity], ['Project / Program', H.project]];
+  const kvRows = kv.map(([l, v]) => `<tr><th class="vs-l">${E(l)}</th><td class="vs-v">${E(v)}</td></tr>`).join('');
+  const logo = `<img src="${E(CFG.logoUrl)}" alt="ideaForge" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'vs-wm',textContent:'ideaForge'}))">`;
+  const itemRows = S.items.length ? S.items.map((i, k) => {
+    const c = itemRow(i, k), cls = itemCls(i.status);
+    return '<tr>' + c.map((x, j) => `<td${cl(j === 2 && 'vs-left', j === 10 && cls)}>${E(x)}</td>`).join('') + '</tr>';
+  }).join('') : `<tr><td colspan="11" class="vs-none">No items yet</td></tr>`;
+  const chkRows = CFG.checklist.map((c, i) => {
+    const s = S.chk[i] || { st:'', rem:'' }, cls = chkCls(s.st);
+    return `<tr><td>${i + 1}</td><td class="vs-left">${E(c.point)}</td><td class="vs-left">${E(c.method)}</td><td class="vs-left">${E(c.criteria)}</td><td${cl('vs-left', cls)}>${E(s.st)}</td><td class="vs-left">${E(s.rem.trim() || 'Nil')}</td></tr>`;
+  }).join('');
+  const nObs = Math.max(CFG.blankObsRows, S.obs.length);
+  let obsRows = '';
+  for(let k = 0; k < nObs; k++){
+    const o = S.obs[k];
+    obsRows += o
+      ? `<tr><td>${k + 1}</td><td>${E(partCell(S, o.itemId))}</td><td class="vs-left">${E(o.detail)}</td><td>${E(o.qty)}</td><td>${E(o.disp)}</td></tr>`
+      : '<tr class="vs-blank"><td></td><td></td><td></td><td></td><td></td></tr>';
+  }
+  const signs = signRows(S).map(r => `<tr class="vs-sign"><td class="vs-left">${E(r.label)}</td><td class="vs-left">${E(r.name)}</td><td>${r.sig ? `<img src="${E(r.sig)}" alt="Signature of ${E(r.name || r.label)}">` : ''}</td><td class="vs-left">${E(fmtDate(r.date))}</td></tr>`).join('');
+  let out = `<div class="vs-page">
+  <div class="vs-title"><div class="vs-title-t">INCOMING VISUAL INSPECTION REPORT</div><div class="vs-logo">${logo}</div></div>
+  <table class="vs-t vs-kv"><colgroup><col style="width:16%"><col style="width:84%"></colgroup><thead><tr><th colspan="2" class="vs-bar">COMPANY &amp; RECEIVING DETAILS</th></tr></thead><tbody>${kvRows}</tbody></table>
+  <table class="vs-t vs-items"><colgroup><col style="width:5%"><col style="width:8.5%"><col style="width:30%"><col style="width:7%"><col style="width:4.5%"><col style="width:7.5%"><col style="width:7.5%"><col style="width:5%"><col style="width:7%"><col style="width:6.5%"><col style="width:11%"></colgroup>
+    <thead><tr><th colspan="11" class="vs-bar vs-c">ITEM DETAILS &amp; INSPECTION SUMMARY</th></tr><tr class="vs-colh">${ITEM_HEAD.map(h => `<th>${E(h)}</th>`).join('')}</tr></thead><tbody>${itemRows}</tbody></table>
+  <table class="vs-t vs-chk vs-keep"><colgroup><col style="width:5%"><col style="width:36%"><col style="width:19%"><col style="width:18%"><col style="width:6.5%"><col style="width:15.5%"></colgroup>
+    <thead><tr><th colspan="6" class="vs-bar vs-c">VISUAL INSPECTION CHECKLIST</th></tr><tr class="vs-colh"><th>Sl.No</th><th>Inspection Characteristics / Check Points</th><th>Inspection Method</th><th>Acceptance Criteria</th><th>Status</th><th>Remarks / Observation</th></tr></thead><tbody>${chkRows}</tbody></table>
+  <table class="vs-t vs-obs vs-keep"><colgroup><col style="width:5%"><col style="width:21%"><col style="width:41.5%"><col style="width:12%"><col style="width:20.5%"></colgroup>
+    <thead><tr><th colspan="5" class="vs-bar vs-c">OBSERVATION / NON-CONFORMANCE DETAILS</th></tr><tr class="vs-colh"><th>Sl.No</th><th>Part Number</th><th>Observation Details</th><th>Qty Affected</th><th>Disposition</th></tr></thead><tbody>${obsRows}</tbody></table>
+  <table class="vs-t vs-appr vs-keep"><colgroup><col style="width:24%"><col style="width:29%"><col style="width:26%"><col style="width:21%"></colgroup>
+    <thead><tr><th colspan="4" class="vs-bar vs-c">APPROVAL &amp; AUTHORIZATION</th></tr><tr class="vs-colh"><th>Activity</th><th>Name</th><th>Signature</th><th>Date</th></tr></thead><tbody>${signs}</tbody></table>
+  </div>`;
+  if(S.photosOn && S.photos.length){
+    const pp = S.photoPP, per = [1, 2, 4, 6].includes(pp) ? pp : 4, pages = [];
+    for(let i = 0; i < S.photos.length; i += per) pages.push(S.photos.slice(i, i + per));
+    pages.forEach((pg, pi) => {
+      out += `<section class="vs-photos"><div class="vs-bar vs-c">PHOTOGRAPHS · sheet ${pi + 1} of ${pages.length}</div><div class="vs-ph-sub">${E([H.supplier, H.poNo && 'PO ' + H.poNo, H.invoiceNo && 'Invoice ' + H.invoiceNo, H.inwardNo && 'Inward ' + H.inwardNo].filter(Boolean).join(' · '))}</div>
+      <div class="vs-ph-grid pp${per}">${pg.map(p => `<figure class="vs-ph-cell"><div class="vs-ph-img"><img src="${E(src(p))}" alt="${E(photoLabel(S, p))}"></div><figcaption>${E(photoLabel(S, p))}</figcaption></figure>`).join('')}</div></section>`;
+    });
+  }
+  return out;
+}
+
+</script>
+<script id="app">
+(function(){
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const KEY = CFG.storeKey;
+const today = () => localTodayISO();
+
+/* ---------- state ---------- */
+let draftPhotoN = 0;
+function loadDraft(){
+  try{ const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if(!(j && j.v === 1)) return null; draftPhotoN = j.photoN | 0; return cleanState(j, today()); }catch(e){ return null; }
+}
+let S = loadDraft() || blank(today());
+const hadDraft = S.items.length > 0 || !!S.header.poNo || !!S.header.supplier || S.chk.some(c => c.st);
+const docs = { po:null, inv:null };
+let found = {}, poItems = [], invItems = [], pendingPick = null;
+const openItems = new Set();
+
+let saveT = 0, storeWarned = false;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {                 // photos stay out of localStorage (size limit): they go to IndexedDB
+    try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { photos:undefined, photoN:S.photos.length }))); }
+    catch(e){ if(!storeWarned){ storeWarned = true; toast('This browser would not keep a draft (private window or storage blocked). Use Save record before you leave.'); } }
+  }, 350);
+}
+function toast(msg, actLabel, act){
+  const t = $('#toast'), a = $('#toastAct');
+  $('#toastMsg').textContent = msg;
+  a.hidden = !actLabel;
+  if(actLabel){ a.textContent = actLabel; a.onclick = () => { t.hidden = true; act(); }; }
+  t.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { t.hidden = true; }, actLabel ? 7000 : 3200);
+}
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+/* ---------- logo, top-bar links, lists ---------- */
+function logoInto(el){
+  const img = new Image();
+  img.alt = 'ideaForge';
+  img.onerror = () => { const w = document.createElement('span'); w.className = 'wm'; w.textContent = 'ideaForge'; img.replaceWith(w); };
+  img.src = CFG.logoUrl;
+  el.replaceWith(img);
+}
+logoInto($('#topLogo'));
+$('#mods').innerHTML = CFG.modules.map(m => `<a href="${esc(m.href)}"${m.id === CFG.currentModule ? ' aria-current="page"' : ''}>${esc(m.label)}</a>`).join('');
+$('#dl-comm').innerHTML = CFG.commodities.map(p => `<option value="${esc(p)}">`).join('');
+$('#dl-uom').innerHTML = CFG.uoms.map(p => `<option value="${esc(p)}">`).join('');
+$('#dl-disp').innerHTML = CFG.dispositions.map(p => `<option value="${esc(p)}">`).join('');
+$('#setAll').innerHTML = '<option value="">Choose…</option>' + CFG.itemStatuses.map(s => `<option>${esc(s)}</option>`).join('');
+
+/* =====================================================================
+   1 · documents
+   ===================================================================== */
+const DOCS = [
+  { k:'po',  t:'Purchase order', s:'PO number and date, supplier, items' },
+  { k:'inv', t:'Invoice',        s:'Invoice number, supplier, items and quantities' }
+];
+function buildDrops(){
+  $('#drops').innerHTML = DOCS.map(d => `
+    <label class="drop" data-doc="${d.k}">
+      <input class="sr" type="file" accept=".pdf,application/pdf,image/*" aria-label="${esc(d.t)} (PDF or image)">
+      <span class="drop-t">${esc(d.t)}</span>
+      <span class="drop-s">${esc(d.s)}</span>
+      <span class="drop-st" data-st>Choose or drop a PDF or image</span>
+      <span class="ocr-box" data-ocr-box hidden></span>
+      <button type="button" class="link" data-clear hidden>Remove</button>
+    </label>`).join('');
+  $$('.drop').forEach(el => {
+    const k = el.dataset.doc, inp = $('input', el);
+    inp.addEventListener('change', () => { if(inp.files[0]) handleFile(k, inp.files[0]); });
+    ['dragenter', 'dragover'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('over'); }));
+    el.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if(f) handleFile(k, f); });
+    $('[data-clear]', el).addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); clearDoc(k); });
+  });
+}
+function setStatus(k, cls, msg){
+  const el = $(`.drop[data-doc="${k}"]`);
+  el.classList.remove('ok', 'warn', 'err'); if(cls) el.classList.add(cls);
+  $('[data-st]', el).textContent = msg;
+  $('[data-clear]', el).hidden = !docs[k] && cls !== 'err';
+}
+async function readPdf(file){
+  const data = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  const pages = [];
+  for(let p = 1; p <= pdf.numPages && p <= 30; p++){
+    const page = await pdf.getPage(p), vp = page.getViewport({ scale:1 }), tc = await page.getTextContent();
+    const raw = tc.items.filter(i => typeof i.str === 'string' && i.str.trim() !== '').map((it, k) => makeToken(it, vp.transform, k));
+    pages.push({ num:p, w:vp.width, h:vp.height, mtoks:mergeTokens(raw) });
+  }
+  const text = pages.map(pg => lineText(pg.mtoks)).join('\n');
+  return { pdf, pages, text: text.replace(/\s/g, '').length > 20 ? text : '' };
+}
+const loadSeq = {};
+async function handleFile(k, file){
+  const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name), isImg = /^image\/(?:jpeg|png|webp|bmp|gif)$/i.test(file.type) || /\.(?:jpe?g|png|webp|bmp)$/i.test(file.name);
+  if(!isPdf && !isImg){ setStatus(k, 'err', 'Unsupported file. Use a PDF, or a JPG / PNG image of the page.'); return; }
+  const my = loadSeq[k] = (loadSeq[k] || 0) + 1;             // a slower, older read must not overwrite a newer choice
+  dOcrAbort(k); docs[k] = null; dOcrPaint(k);
+  setStatus(k, '', `Reading ${file.name}…`);
+  try{
+    if(isPdf){
+      if(typeof pdfjsLib === 'undefined') throw new Error('The PDF reader did not load. Check the connection and reload.');
+      const d = await readPdf(file);
+      if(my !== loadSeq[k]) return;
+      docs[k] = Object.assign({ name:file.name, kind:'pdf' }, d);
+      setStatus(k, d.text ? 'ok' : 'warn', d.text ? `${file.name}: read ${d.pages.length} page${d.pages.length > 1 ? 's' : ''}.` : `${file.name}: no readable text (a scan?). Use “Read with OCR”, or enter the values by hand.`);
+    } else {
+      const img = new Image(); const url = URL.createObjectURL(file);
+      try{ img.src = url; await img.decode(); } finally { URL.revokeObjectURL(url); }
+      if(my !== loadSeq[k]) return;
+      const w = 595.28;                                       // page units like an A4 PDF, so the reader's tolerances apply
+      docs[k] = { name:file.name, kind:'img', img, pdf:null, text:'', pages:[{ num:1, w, h:w * img.naturalHeight / img.naturalWidth, mtoks:[] }] };
+      setStatus(k, 'warn', `${file.name}: image added. Use “Read with OCR”, or enter the values by hand.`);
+    }
+    dOcrPaint(k);
+  }catch(err){
+    if(my !== loadSeq[k]) return;
+    docs[k] = null;
+    setStatus(k, 'err', /password/i.test(String(err && err.name)) ? 'This PDF is password-protected.' : `Could not read this file. ${err && err.message ? err.message : ''}`);
+  }
+  afterDocs();
+}
+function clearDoc(k, quiet){
+  loadSeq[k] = (loadSeq[k] || 0) + 1;
+  dOcrAbort(k); docs[k] = null; dOcrPaint(k);
+  const el = $(`.drop[data-doc="${k}"]`); $('input', el).value = '';
+  setStatus(k, '', 'Choose or drop a PDF or image');
+  if(!quiet) afterDocs();
+}
+function applyFound(){
+  for(const k in found){
+    if(S.hsrc[k] === 'edited') continue;
+    S.header[k] = found[k].v;
+    S.hsrc[k] = found[k].src + (found[k].conf === 'high' ? '' : ' · check');
+  }
+}
+const toItem = (x, src) => blankItem({ desc:x.desc, partNo:x.partNo || '', qtyRec:String(x.qty), qtyInsp:String(x.qty), uom:x.uom || CFG.defaults.uom, src });
+function applyItems(){
+  const pick = chooseItems(poItems, invItems); pendingPick = null;
+  if(!pick.list.length) return;
+  const auto = S.items.every(i => i.src && !i.edited);
+  const same = S.items.length === pick.list.length && S.items.every((i, k) => i.desc === pick.list[k].desc && Number(i.qtyRec) === pick.list[k].qty);
+  if(!S.items.length || auto) S.items = pick.list.map(x => toItem(x, pick.src));
+  else if(!same) pendingPick = pick;
+}
+function afterDocs(){
+  found = extractHeader(docs); applyFound();
+  poItems = extractItems(docs.po); invItems = extractItems(docs.inv);
+  applyItems();
+  renderChecks(); renderHeader(); renderItems(); refresh();
+}
+/* =====================================================================
+   OCR for a scanned PO or invoice (a PDF without a text layer, or a photo / image of one)
+   Runs in this browser with Tesseract.js, loaded on demand (about 8 MB the first time).
+   The reading is a suggestion: every value it fills is marked "check".
+   ===================================================================== */
+const DOCOCR_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const DOCOCR_LANG = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int';
+const DOCOCR_PAGES = 4;                                        // a PO or invoice rarely runs longer; later pages are left alone
+const dOcr = {};                                               // per document key: { busy, pct, msg, err, run, worker }
+let dOcrLibP = null;
+const dOcrSt = k => dOcr[k] || (dOcr[k] = { busy:false, pct:0, msg:'', err:'', run:0, worker:null });
+function dOcrLib(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(dOcrLibP) return dOcrLibP;
+  dOcrLibP = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = DOCOCR_JS;
+    s.onload = () => window.Tesseract ? res(window.Tesseract) : (dOcrLibP = null, rej(new Error('lib')));
+    s.onerror = () => { dOcrLibP = null; rej(new Error('offline')); };
+    document.head.appendChild(s);
+  });
+  return dOcrLibP;
+}
+/* stop a running read (Cancel, or the file was replaced or removed). Bumping run makes the old read stale: it can no longer touch the page. */
+function dOcrAbort(k, msg){
+  const s = dOcrSt(k); s.run++;
+  if(s.worker){ try{ s.worker.terminate(); }catch(e){} s.worker = null; }
+  if(s.busy || msg !== undefined){ s.busy = false; s.err = msg || ''; dOcrPaint(k); }
+}
+function dOcrPaint(k){
+  const el = $(`.drop[data-doc="${k}"] [data-ocr-box]`); if(!el) return;
+  const d = docs[k], s = dOcrSt(k);
+  if(!d){ el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  if(s.busy){ el.innerHTML = `<span class="ocr-prog"><span class="bar"><i style="width:${Math.round(s.pct * 100)}%"></i></span><span>${esc(s.msg)}</span><button class="btn sec sm" type="button" data-ocr-cancel>Cancel</button></span>`; return; }
+  const again = d.ocr || d.text;
+  el.innerHTML = `<button class="btn ${again ? 'sec ' : ''}sm" type="button" data-ocr>${d.ocr ? 'Read again with OCR' : again ? 'Read with OCR instead' : 'Read with OCR'}</button>
+    <span class="small muted">${again ? 'For a poor scan whose text layer is wrong.' : 'For scans and photos. The first run downloads about 8 MB.'}</span>${s.err ? `<span class="ocr-err">${esc(s.err)}</span>` : ''}`;
+}
+async function dOcrCanvas(d, n){                              // white page raster for the reader, about 200 dpi
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  if(d.pdf){
+    const page = await d.pdf.getPage(n), base = page.getViewport({ scale:1 });
+    const sc = Math.min(4, Math.max(1.5, 2400 / Math.max(base.width, base.height))), vp = page.getViewport({ scale:sc });
+    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext:ctx, viewport:vp }).promise;
+  } else {
+    const im = d.img, sc = Math.min(2, Math.max(0.5, 2400 / Math.max(im.naturalWidth, im.naturalHeight)));
+    cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+  }
+  return cv;
+}
+/* Table grid lines make the reader glue a whole row into one block, so long thin dark lines are painted white first.
+   A line is a dark run that is long and thin; a thick run (a big letter, a filled bar) is left alone. */
+function dOcrErase(cv){
+  const W = cv.width, H = cv.height, ctx = cv.getContext('2d'), im = ctx.getImageData(0, 0, W, H), px = im.data;
+  const dark = new Uint8Array(W * H), kill = new Uint8Array(W * H);
+  for(let i = 0, j = 0; i < px.length; i += 4, j++) dark[j] = ((px[i] * 77 + px[i + 1] * 151 + px[i + 2] * 28) >> 8) < 150 ? 1 : 0;
+  const minLen = Math.max(40, Math.round(Math.max(W, H) * 0.028)), maxThick = Math.max(7, Math.round(Math.max(W, H) * 0.004));
+  const thickAt = (x, y, dx, dy) => { let t = 1, a = 1; while(a < maxThick + 2){ const xx = x + dx * a, yy = y + dy * a; if(xx < 0 || yy < 0 || xx >= W || yy >= H || !dark[yy * W + xx]) break; t++; a++; } a = 1; while(a < maxThick + 2){ const xx = x - dx * a, yy = y - dy * a; if(xx < 0 || yy < 0 || xx >= W || yy >= H || !dark[yy * W + xx]) break; t++; a++; } return t; };
+  for(let y = 0; y < H; y++){                                  // horizontal lines
+    let x = 0;
+    while(x < W){
+      if(!dark[y * W + x]){ x++; continue; }
+      let e = x; while(e < W && dark[y * W + e]) e++;
+      if(e - x >= minLen && thickAt((x + e) >> 1, y, 0, 1) <= maxThick) for(let k = x; k < e; k++){ kill[y * W + k] = 1; if(y > 0) kill[(y - 1) * W + k] = 1; if(y < H - 1) kill[(y + 1) * W + k] = 1; }
+      x = e;
+    }
+  }
+  for(let x = 0; x < W; x++){                                  // vertical lines
+    let y = 0;
+    while(y < H){
+      if(!dark[y * W + x]){ y++; continue; }
+      let e = y; while(e < H && dark[e * W + x]) e++;
+      if(e - y >= minLen && thickAt(x, (y + e) >> 1, 1, 0) <= maxThick) for(let k = y; k < e; k++){ kill[k * W + x] = 1; if(x > 0) kill[k * W + x - 1] = 1; if(x < W - 1) kill[k * W + x + 1] = 1; }
+      y = e;
+    }
+  }
+  for(let j = 0, i = 0; j < kill.length; j++, i += 4) if(kill[j]){ px[i] = px[i + 1] = px[i + 2] = 255; }
+  ctx.putImageData(im, 0, 0);
+}
+function dOcrWords(data){
+  const out = [];
+  const take = w => { if(w && w.bbox && typeof w.text === 'string') out.push({ text:w.text.trim(), conf:+w.confidence || 0, x0:w.bbox.x0, y0:w.bbox.y0, x1:w.bbox.x1, y1:w.bbox.y1 }); };
+  if(Array.isArray(data.words) && data.words.length) data.words.forEach(take);
+  else for(const b of (data.blocks || [])) for(const p of (b.paragraphs || [])) for(const l of (p.lines || [])) for(const w of (l.words || [])) take(w);
+  return out;
+}
+/* OCR words -> text tokens in page units, the same shape as tokens made from a PDF text layer */
+function dOcrTokens(words, W, pw){
+  const f = pw / W, out = [];
+  for(const w of words){
+    const t = w.text.replace(/^[|\[\]{}()_~]+(?=[A-Za-z0-9])/, '').replace(/(?<=[A-Za-z0-9.%])[|\[\]{}_~]+$/, '');   // grid-line debris stuck to a word
+    if(!t || !/[A-Za-z0-9]/.test(t) || w.conf < 35) continue;
+    if(t.length === 1 && w.conf < 55 && !/\d/.test(t)) continue;
+    const h = (w.y1 - w.y0) * 1.25 * f;
+    out.push({ id:out.length, s:t, x:w.x0 * f, y:w.y1 * f, w:(w.x1 - w.x0) * f, h, th:0, conf:w.conf });
+  }
+  return out;
+}
+async function dOcrRun(k){
+  const d = docs[k], s = dOcrSt(k); if(!d || s.busy) return;
+  const run = ++s.run, stale = () => run !== s.run || docs[k] !== d;
+  Object.assign(s, { busy:true, err:'', msg:'Loading the text reader…', pct:0 }); dOcrPaint(k);
+  let wk = null;
+  try{
+    const T = await dOcrLib();
+    if(stale()) throw new Error('cancelled');
+    const nPages = Math.min(d.pdf ? d.pdf.numPages : 1, DOCOCR_PAGES), results = [];
+    let cur = 0;
+    wk = await T.createWorker('eng', 1, { langPath:DOCOCR_LANG, logger:m => {
+      if(stale() || !s.busy) return;
+      if(m.status === 'recognizing text'){ s.pct = Math.min(0.99, (cur + m.progress) / nPages); s.msg = `Reading page ${cur + 1} of ${nPages}…`; }
+      else if(/load|init/i.test(m.status)) s.msg = 'Loading the text reader…';
+      dOcrPaint(k);
+    } });
+    if(stale()){ try{ wk.terminate(); }catch(e){} throw new Error('cancelled'); }
+    s.worker = wk;
+    await wk.setParameters({ tessedit_pageseg_mode:'4', preserve_interword_spaces:'1' });
+    for(let p = 1; p <= nPages; p++){
+      cur = p - 1;
+      const cv = await dOcrCanvas(d, p); dOcrErase(cv);
+      if(stale()) throw new Error('cancelled');
+      const { data } = await wk.recognize(cv, {}, { blocks:true });
+      if(stale()) throw new Error('cancelled');
+      const pw = d.pages && d.pages[p - 1] ? d.pages[p - 1].w : cv.width, ph = d.pages && d.pages[p - 1] ? d.pages[p - 1].h : cv.height;
+      results.push({ num:p, w:pw, h:ph, raw:dOcrTokens(dOcrWords(data), cv.width, pw) });
+      cv.width = 0;
+    }
+    if(stale()) throw new Error('cancelled');
+    const pages = d.pages ? d.pages.slice() : [];
+    results.forEach((r, i) => { pages[i] = { num:r.num, w:r.w, h:r.h, mtoks:mergeTokens(r.raw), ocr:true }; });
+    d.pages = pages; d.ocr = true;
+    const text = pages.map(pg => lineText(pg.mtoks || [])).join('\n');
+    d.text = text.replace(/\s/g, '').length > 20 ? text : '';
+    try{ wk.terminate(); }catch(e){} s.worker = null; s.busy = false; s.err = '';
+    setStatus(k, d.text ? 'warn' : 'err', d.text ? `${d.name}: read by OCR. Check every value against the paper.` : `${d.name}: OCR found no text. Enter the values by hand.`);
+    dOcrPaint(k);
+    afterDocs(k);
+  }catch(err){
+    if(wk && !s.worker){ try{ wk.terminate(); }catch(e){} }
+    if(stale()) return;                                        // aborted: dOcrAbort already reset the state
+    console.error(err);
+    if(s.worker){ try{ s.worker.terminate(); }catch(e){} s.worker = null; }
+    s.busy = false;
+    s.err = err && err.message === 'offline' ? 'The OCR library could not be loaded. Check the connection and try again.' : 'OCR failed on this file. Enter the values by hand.';
+    dOcrPaint(k);
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ocr], [data-ocr-cancel]'); if(!b) return;
+  const el = b.closest('.drop'); if(!el) return;
+  e.preventDefault(); e.stopPropagation();
+  const k = el.dataset.doc;
+  if(b.hasAttribute('data-ocr-cancel')) dOcrAbort(k, 'OCR cancelled.'); else dOcrRun(k);
+});
+
+function renderChecks(){
+  const L = crossChecks(docs, S.header, poItems, invItems).slice();
+  if(invItems.length) L.unshift({ lvl:'ok', msg:`Read ${invItems.length} item row${invItems.length > 1 ? 's' : ''} from the invoice. Check them against the paper.` });
+  else if(poItems.length) L.unshift({ lvl:'ok', msg:`Read ${poItems.length} item row${poItems.length > 1 ? 's' : ''} from the PO. Check them against the paper.` });
+  let html = L.map(c => `<li><span class="dot ${c.lvl === 'ok' ? 'ok' : c.lvl === 'warn' ? 'warn' : ''}"></span><span>${esc(c.msg)}</span></li>`).join('');
+  if(pendingPick) html += `<li><span class="dot warn"></span><span>The ${pendingPick.list.length} item row${pendingPick.list.length > 1 ? 's' : ''} read from the ${esc(pendingPick.src)} differ from the items you have edited. </span><button class="link" type="button" data-act="replaceItems">Replace my items with them</button></li>`;
+  $('#checks').innerHTML = html;
+}
+
+/* =====================================================================
+   2 · receiving details
+   ===================================================================== */
+const FIELDS = [
+  { k:'companyName', l:'Company name' },
+  { k:'division',    l:'Division' },
+  { k:'inwardNo',    l:'Inward serial no.', hint:true },
+  { k:'inwardDate',  l:'Inward date', type:'date' },
+  { k:'poNo',        l:'PO no.' },
+  { k:'poDate',      l:'PO date', type:'date' },
+  { k:'supplier',    l:'Supplier name', w:'wide' },
+  { k:'invoiceNo',   l:'Invoice no.' },
+  { k:'commodity',   l:'Commodity type', list:'dl-comm' },
+  { k:'project',     l:'Project / program' }
+];
+function srcPill(k){
+  const s = S.hsrc[k];
+  if(!s) return '';
+  return `<em class="src ${s === 'edited' ? 'edited' : /check/.test(s) ? 'low' : ''}" data-pill="${k}">${esc(s)}</em>`;
+}
+const echo = (k, v) => v ? '(' + fmtDate(v) + ')' : '';
+function renderHeader(){
+  $('#hdrGrid').innerHTML = FIELDS.map(f => `
+    <label class="fld ${f.w || ''}"><span class="fl"><span>${esc(f.l)}${f.type === 'date' ? ` <span class="echo" data-echo="${f.k}">${echo(f.k, S.header[f.k])}</span>` : ''}</span><span data-pw="${f.k}">${srcPill(f.k)}</span></span>
+      <input type="${f.type || 'text'}" data-k="${f.k}" value="${esc(S.header[f.k])}" ${f.list ? `list="${f.list}"` : ''} autocomplete="off">${f.hint ? '<span class="hint" id="inwardHint"></span>' : ''}</label>`).join('');
+  updateInwardHint();
+}
+$('#hdrGrid').addEventListener('input', e => {
+  const k = e.target.dataset.k; if(!k) return;
+  S.header[k] = e.target.value; S.hsrc[k] = 'edited';
+  $(`[data-pw="${k}"]`).innerHTML = srcPill(k);
+  const ec = $(`[data-echo="${k}"]`); if(ec) ec.textContent = echo(k, S.header[k]);
+  if(k === 'inwardNo') updateInwardHint();
+  renderChecksLater(); refresh();
+});
+let ckT = 0; function renderChecksLater(){ clearTimeout(ckT); ckT = setTimeout(renderChecks, 300); }
+function lastInward(){ try{ return localStorage.getItem(CFG.lastInwardKey) || ''; }catch(e){ return ''; } }
+function rememberInward(){
+  const n = String(S.header.inwardNo).trim();
+  if(!/^\d{1,9}$/.test(n)) return;
+  try{ if(+n > (parseInt(lastInward(), 10) || 0)) localStorage.setItem(CFG.lastInwardKey, n); }catch(e){}
+}
+function updateInwardHint(){
+  const el = $('#inwardHint'); if(!el) return;
+  const last = lastInward(), cur = String(S.header.inwardNo).trim();
+  if(!/^\d+$/.test(last)){ el.textContent = ''; return; }
+  const next = String(+last + 1);
+  if(cur === next){ el.textContent = ''; return; }
+  el.innerHTML = cur === last ? `Same as the last report saved in this browser (${esc(last)}).` : `Last saved in this browser: ${esc(last)}. <button type="button" class="link" data-act="useInward" data-v="${esc(next)}">Use ${esc(next)}</button> (check the inward register)`;
+}
+
+/* =====================================================================
+   3 · items
+   ===================================================================== */
+const itemCardCls = st => { const c = itemCls(st); return c || 'ok'; };
+function itemSumHTML(i){ return `<span class="it-desc">${esc(i.desc.trim())}</span><span class="it-q">${esc(String(i.qtyRec).trim() || '–')} ${esc(i.uom.trim() || CFG.defaults.uom)}</span>${itemPill(i)}`; }
+function itemPill(i){ return i.src ? `<em class="src ${i.edited ? 'edited' : 'low'}" data-ipill>${i.edited ? 'edited' : esc(i.src) + ' · check'}</em>` : ''; }
+function itemCard(i, idx){
+  const open = openItems.has(i.id);
+  return `<article class="it ${itemCardCls(i.status)}${open ? ' open' : ''}" data-id="${esc(i.id)}">
+    <div class="it-top">
+      <button class="rtg" type="button" data-iact="toggle" aria-expanded="${open}" aria-label="Details of item ${idx + 1}"><span class="rchev"></span></button>
+      <span class="it-no">${idx + 1}</span>
+      <div class="it-sum" data-iact="toggle">${itemSumHTML(i)}</div>
+      <select class="it-st" data-f="status" aria-label="Acceptance status, item ${idx + 1}">${CFG.itemStatuses.map(s => `<option${s === i.status ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <div class="it-ctl">
+        <button class="icon-btn" type="button" data-iact="dup" aria-label="Duplicate item ${idx + 1}" title="Duplicate">⧉</button>
+        <button class="icon-btn" type="button" data-iact="del" aria-label="Remove item ${idx + 1}" title="Remove">✕</button>
+      </div>
+    </div>
+    <div class="it-body"${open ? '' : ' hidden'}>
+      <label class="w2">Description<textarea rows="2" data-f="desc">${esc(i.desc)}</textarea></label>
+      <label>Part number<input type="text" data-f="partNo" value="${esc(i.partNo)}" placeholder="NA" autocomplete="off"></label>
+      <label>Drawing no.<input type="text" data-f="drawingNo" value="${esc(i.drawingNo)}" placeholder="NA" autocomplete="off"></label>
+      <label>Rev<input type="text" data-f="rev" value="${esc(i.rev)}" placeholder="NA" autocomplete="off"></label>
+      <label>Qty received<input type="number" min="0" step="any" inputmode="decimal" data-f="qtyRec" value="${esc(i.qtyRec)}"></label>
+      <label>Qty inspected<input type="number" min="0" step="any" inputmode="decimal" data-f="qtyInsp" value="${esc(i.qtyInsp)}"></label>
+      <label>UOM<input type="text" data-f="uom" value="${esc(i.uom)}" list="dl-uom" placeholder="${esc(CFG.defaults.uom)}" autocomplete="off"></label>
+      <label>Batch / lot no.<input type="text" data-f="batch" value="${esc(i.batch)}" placeholder="NA" autocomplete="off"></label>
+      <label>Serial no.<input type="text" data-f="serial" value="${esc(i.serial)}" placeholder="NA" autocomplete="off"></label>
+    </div>
+  </article>`;
+}
+function renderItems(){
+  $('#items').innerHTML = S.items.length ? S.items.map(itemCard).join('') : '<div class="empty">No items yet. Add the documents in step 1, or use Add item.</div>';
+  $('#itemCount').textContent = S.items.length ? `(${S.items.length})` : '';
+  $('#btnItemsToggle').textContent = S.items.length && S.items.every(i => openItems.has(i.id)) ? 'Collapse all' : 'Expand all';
+}
+const itemById = id => S.items.find(x => x.id === id);
+$('#items').addEventListener('input', e => {
+  const f = e.target.dataset.f; if(!f) return;
+  const card = e.target.closest('.it'), i = itemById(card.dataset.id); if(!i) return;
+  i[f] = e.target.value; i.edited = true;
+  if(f === 'qtyRec' && !i.inspTouched){ i.qtyInsp = i.qtyRec; const q = $('[data-f="qtyInsp"]', card); if(q) q.value = i.qtyInsp; }
+  if(f === 'qtyInsp') i.inspTouched = true;
+  if(f === 'status') card.className = card.className.replace(/\b(ng|warn|ok)\b/g, '').trim() + ' ' + itemCardCls(i.status);
+  $('.it-sum', card).innerHTML = itemSumHTML(i);
+  refresh();
+});
+$('#items').addEventListener('click', e => {
+  const b = e.target.closest('[data-iact]'); if(!b) return;
+  const card = b.closest('.it'), i = itemById(card.dataset.id); if(!i) return;
+  const act = b.dataset.iact;
+  if(act === 'toggle'){
+    const open = !openItems.has(i.id); if(open) openItems.add(i.id); else openItems.delete(i.id);
+    card.classList.toggle('open', open); $('.it-body', card).hidden = !open; $('.rtg', card).setAttribute('aria-expanded', String(open));
+    $('#btnItemsToggle').textContent = S.items.every(x => openItems.has(x.id)) ? 'Collapse all' : 'Expand all';
+  } else if(act === 'dup'){
+    if(S.items.length >= CFG.maxItems){ toast(`Up to ${CFG.maxItems} items per report.`); return; }
+    const c = cleanItem(Object.assign({}, i, { id:uid(), src:'', edited:true })); S.items.splice(S.items.indexOf(i) + 1, 0, c); openItems.add(c.id);
+    renderItems(); refresh();
+  } else if(act === 'del'){
+    const idx = S.items.indexOf(i), prevObs = S.obs.map(o => Object.assign({}, o));
+    S.items.splice(idx, 1); S.obs.forEach(o => { if(o.itemId === i.id) o.itemId = ''; });
+    renderItems(); renderObs(); refresh();
+    toast(`Item ${idx + 1} removed.`, 'Undo', () => { S.items.splice(Math.min(idx, S.items.length), 0, i); S.obs = prevObs; renderItems(); renderObs(); refresh(); });
+  }
+});
+$('#btnAddItem').onclick = () => {
+  if(S.items.length >= CFG.maxItems){ toast(`Up to ${CFG.maxItems} items per report.`); return; }
+  const i = blankItem({ edited:true }); S.items.push(i); openItems.add(i.id);
+  renderItems(); refresh();
+  const t = $(`.it[data-id="${i.id}"] [data-f="desc"]`); if(t) t.focus();
+};
+$('#btnItemsToggle').onclick = () => {
+  const all = S.items.length && S.items.every(i => openItems.has(i.id));
+  S.items.forEach(i => { if(all) openItems.delete(i.id); else openItems.add(i.id); });
+  renderItems();
+};
+$('#setAll').onchange = e => {
+  const v = e.target.value; e.target.value = ''; if(!v || !S.items.length) return;
+  const prev = S.items.map(i => i.status);
+  S.items.forEach(i => { i.status = v; });
+  renderItems(); refresh();
+  toast(`All items set to ${v}.`, 'Undo', () => { S.items.forEach((i, k) => { i.status = prev[k]; }); renderItems(); refresh(); });
+};
+
+/* =====================================================================
+   4 · checklist
+   ===================================================================== */
+const stKey = s => s === 'Not Ok' ? 'Not' : s;
+function ckHTML(c, i){
+  const s = S.chk[i];
+  return `<li class="ck s-${stKey(s.st)}" data-i="${i}">
+    <span class="ck-n" aria-hidden="true">${i + 1}</span>
+    <div><div class="ck-t">${esc(c.point)}</div><div class="ck-m">${esc(c.method)} · ${esc(c.criteria)}</div></div>
+    <div class="ck-c">
+      <div class="seg" role="radiogroup" aria-label="Check point ${i + 1} status">${CHK_ST.map(v => `<label><input type="radio" name="ck${i}" value="${esc(v)}"${s.st === v ? ' checked' : ''}><span class="o-${stKey(v)}">${esc(v)}</span></label>`).join('')}</div>
+      <label class="ck-r"><span class="sr">Remarks, check point ${i + 1}</span><input type="text" data-r="${i}" value="${esc(s.rem)}" placeholder="Remarks / observation (Nil if empty)" maxlength="400" autocomplete="off"></label>
+    </div>
+  </li>`;
+}
+function renderChecklist(){ $('#cks').innerHTML = CFG.checklist.map(ckHTML).join(''); }
+$('#cks').addEventListener('change', e => {
+  if(e.target.type !== 'radio') return;
+  const li = e.target.closest('.ck'), i = +li.dataset.i;
+  S.chk[i].st = e.target.value; li.className = 'ck s-' + stKey(S.chk[i].st);
+  refresh();
+});
+$('#cks').addEventListener('input', e => {
+  if(e.target.dataset.r == null) return;
+  S.chk[+e.target.dataset.r].rem = e.target.value; refresh();
+});
+function bulkChk(label, fn){
+  const prev = S.chk.map(c => c.st); fn(); renderChecklist(); refresh();
+  toast(label, 'Undo', () => { S.chk.forEach((c, i) => { c.st = prev[i]; }); renderChecklist(); refresh(); });
+}
+$('#btnAllOk').onclick = () => bulkChk('All check points marked Ok.', () => S.chk.forEach(c => { c.st = 'Ok'; }));
+$('#btnRestNA').onclick = () => bulkChk('Unmarked check points set to NA.', () => S.chk.forEach(c => { if(!c.st) c.st = 'NA'; }));
+$('#btnClearChk').onclick = () => bulkChk('Check point marks cleared.', () => S.chk.forEach(c => { c.st = ''; }));
+
+/* =====================================================================
+   5 · observations
+   ===================================================================== */
+let obKey = '';
+const obItemOptions = sel => `<option value="">General (whole consignment)</option>` + S.items.map((i, k) => `<option value="${esc(i.id)}"${i.id === sel ? ' selected' : ''}>${esc(itemLabel(i, k))}</option>`).join('');
+const obChkOptions = sel => `<option value="0">Not linked</option>` + CFG.checklist.map((c, k) => `<option value="${k + 1}"${sel === k + 1 ? ' selected' : ''}>${k + 1} · ${esc(c.point.slice(0, 44))}…</option>`).join('');
+function obCard(o, k){
+  return `<article class="ob" data-id="${esc(o.id)}">
+    <div class="ob-h"><b>Observation ${k + 1}</b><span class="sp"></span><button class="icon-btn" type="button" data-oact="del" aria-label="Remove observation ${k + 1}" title="Remove">✕</button></div>
+    <div class="ob-g">
+      <label>Item<select data-f="itemId">${obItemOptions(o.itemId)}</select></label>
+      <label>Relates to check point<select data-f="chk">${obChkOptions(o.chk)}</select></label>
+      <label>Qty affected<input type="number" min="0" step="any" inputmode="decimal" data-f="qty" value="${esc(o.qty)}"></label>
+      <label>Disposition<input type="text" data-f="disp" list="dl-disp" value="${esc(o.disp)}" autocomplete="off"></label>
+      <label class="w2">Observation details<textarea rows="3" data-f="detail">${esc(o.detail)}</textarea></label>
+    </div>
+  </article>`;
+}
+const obSig = () => S.items.map(i => i.id + '|' + i.partNo + '|' + i.desc).join(';');
+function renderObs(){
+  $('#obsList').innerHTML = S.obs.length ? S.obs.map(obCard).join('') : '<div class="empty">No observations. Leave it empty when nothing was found.</div>';
+  obKey = obSig();
+}
+function syncObsOptions(){
+  const key = obSig(); if(key === obKey) return; obKey = key;
+  $$('#obsList .ob').forEach(card => { const o = S.obs.find(x => x.id === card.dataset.id); if(o) $('[data-f="itemId"]', card).innerHTML = obItemOptions(o.itemId); });
+}
+$('#obsList').addEventListener('input', e => {
+  const f = e.target.dataset.f; if(!f) return;
+  const o = S.obs.find(x => x.id === e.target.closest('.ob').dataset.id); if(!o) return;
+  o[f] = f === 'chk' ? (parseInt(e.target.value, 10) || 0) : e.target.value;
+  refresh();
+});
+$('#obsList').addEventListener('click', e => {
+  const b = e.target.closest('[data-oact]'); if(!b) return;
+  const id = b.closest('.ob').dataset.id, k = S.obs.findIndex(x => x.id === id), o = S.obs[k]; if(!o) return;
+  S.obs.splice(k, 1); S.photos.forEach(p => { if(p.obsId === id) p.obsId = ''; });
+  const phSnap = S.photos.filter(p => p.obsId === '').map(p => p.id);
+  renderObs(); renderPhotos(); markPhotos(); refresh();
+  toast(`Observation ${k + 1} removed.`, 'Undo', () => { S.obs.splice(Math.min(k, S.obs.length), 0, o); S.photos.forEach(p => { if(phSnap.includes(p.id) && !p.obsId && o.id) p.obsId = p.obsId || ''; }); renderObs(); renderPhotos(); refresh(); });
+});
+$('#btnAddObs').onclick = () => {
+  if(S.obs.length >= CFG.maxObs){ toast(`Up to ${CFG.maxObs} observation rows per report.`); return; }
+  const o = cleanObs({ itemId:S.items.length === 1 ? S.items[0].id : '' }); S.obs.push(o);
+  renderObs(); refresh();
+  const t = $(`.ob[data-id="${o.id}"] [data-f="detail"]`); if(t) t.focus();
+};
+$('#btnObsFromChk').onclick = () => {
+  const add = suggestObs(S).slice(0, Math.max(0, CFG.maxObs - S.obs.length));
+  if(!add.length) return;
+  S.obs.push(...add); renderObs(); refresh();
+  toast(`${add.length} observation row${add.length > 1 ? 's' : ''} added. Add the item, quantity and disposition.`);
+};
+function updateObsUI(){
+  const sug = suggestObs(S);
+  $('#btnObsFromChk').hidden = !sug.length;
+  $('#btnObsFromChk').textContent = `Add rows for Not Ok points (${sug.length})`;
+  $('#obsCount').textContent = S.obs.length ? `(${S.obs.length})` : '';
+  $('#obsNote').innerHTML = sug.length ? `<div class="callout warn">Check point${sug.length > 1 ? 's' : ''} ${sug.map(o => o.chk).join(', ')} ${sug.length > 1 ? 'are' : 'is'} marked Not Ok with no observation row. Use “Add rows for Not Ok points”.</div>` : '';
+}
+
+/* =====================================================================
+   photos
+   ===================================================================== */
+const PH_MAX_PX = 1600, PH_MAX_N = CFG.maxPhotos;
+/* IndexedDB keeps the photos between visits (localStorage is too small); everything degrades to memory-only */
+const IDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise(res => {
+    try{ const rq = indexedDB.open('iqc-visual-' + QC_USER_SCOPE, 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => res(rq.result); rq.onerror = rq.onblocked = () => res(null); }
+    catch(e){ res(null); }
+  }));
+  const tx = (mode, fn) => open().then(db => !db ? null : new Promise(res => {
+    try{ const t = db.transaction('kv', mode), r = fn(t.objectStore('kv')); t.oncomplete = () => res(r && r.result !== undefined ? r.result : true); t.onerror = t.onabort = () => res(null); }
+    catch(e){ res(null); }
+  }));
+  return { get:k => tx('readonly', st => st.get(k)), put:(k, v) => tx('readwrite', st => st.put(v, k)) };
+})();
+let phDirty = false, phSaveT = 0, idbWarned = false, phKey = '';
+function markPhotos(){ phDirty = true; clearTimeout(phSaveT); phSaveT = setTimeout(flushPhotos, 1200); }
+async function flushPhotos(){
+  if(!phDirty) return; phDirty = false; clearTimeout(phSaveT);
+  const ok = await IDB.put('photos', S.photos);
+  if(!ok && S.photos.length && !idbWarned){ idbWarned = true; toast('Photos could not be kept in this browser. Use Save record to keep them.'); }
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') flushPhotos(); });
+window.addEventListener('pagehide', flushPhotos);
+const objUrls = new Map();
+function dataToBlob(u){
+  const i = u.indexOf(','), mime = (u.slice(5, i).split(';')[0]) || 'image/jpeg', bin = atob(u.slice(i + 1)), a = new Uint8Array(bin.length);
+  for(let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+  return new Blob([a], { type:mime });
+}
+function photoSrc(p){
+  const c = objUrls.get(p.id);
+  if(c && c.src === p.url) return c.url;
+  if(c) try{ URL.revokeObjectURL(c.url); }catch(e){}
+  try{ const url = URL.createObjectURL(dataToBlob(p.url)); objUrls.set(p.id, { src:p.url, url }); return url; }catch(e){ return p.url; }
+}
+function dropUrl(p){ const c = objUrls.get(p.id); if(c){ try{ URL.revokeObjectURL(c.url); }catch(e){} objUrls.delete(p.id); } }
+
+async function decodeImage(file){
+  if(window.createImageBitmap){
+    try{ const b = await createImageBitmap(file, { imageOrientation:'from-image' }); return { src:b, w:b.width, h:b.height, bmp:true }; }catch(e){ /* fall through */ }
+  }
+  const url = URL.createObjectURL(file);
+  try{ const im = new Image(); im.src = url; await im.decode(); return { src:im, w:im.naturalWidth, h:im.naturalHeight }; }
+  finally{ setTimeout(() => URL.revokeObjectURL(url), 8000); }
+}
+async function fileToPhoto(file){
+  const d = await decodeImage(file);
+  if(!d.w || !d.h) throw new Error('empty image');
+  const sc = Math.min(1, PH_MAX_PX / Math.max(d.w, d.h)), w = Math.max(1, Math.round(d.w * sc)), h = Math.max(1, Math.round(d.h * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(d.src, 0, 0, w, h);
+  if(d.bmp && d.src.close) d.src.close();
+  const url = cv.toDataURL('image/jpeg', 0.82); cv.width = 0;
+  if(!/^data:image\/jpeg/.test(url)) throw new Error('could not encode');
+  return { id:uid(), url, w, h, cap:'', obsId:'' };
+}
+async function rotatePhoto(p){
+  const im = new Image(); im.src = p.url; await im.decode();
+  const cv = document.createElement('canvas'); cv.width = im.naturalHeight; cv.height = im.naturalWidth;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.translate(cv.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(im, 0, 0);
+  p.url = cv.toDataURL('image/jpeg', 0.85); const t = p.w; p.w = p.h; p.h = t; cv.width = 0;
+}
+let phBusy = 0;
+async function addPhotos(list){
+  const files = Array.from(list || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
+  if(!files.length){ toast('Those files are not images.'); return; }
+  const room = PH_MAX_N - S.photos.length;
+  if(room <= 0){ toast(`Up to ${PH_MAX_N} photos per report. Remove one to add another.`); return; }
+  const take = files.slice(0, room), st = $('#phStatus'); let bad = 0, n = 0, added = 0;
+  phBusy++;
+  for(const f of take){
+    st.textContent = `Processing photo ${++n} of ${take.length}…`;
+    try{ S.photos.push(await fileToPhoto(f)); added++; }catch(e){ bad++; }
+  }
+  phBusy--; st.textContent = phBusy ? st.textContent : 'You can also drop images anywhere on this panel.';
+  markPhotos(); renderPhotos(); refresh();
+  const extra = files.length - take.length;
+  if(bad || extra) toast([bad ? `${bad} file${bad > 1 ? 's' : ''} could not be read (use JPEG or PNG)` : '', extra ? `${extra} not added: the limit is ${PH_MAX_N} photos` : ''].filter(Boolean).join('. ') + '.');
+  else if(added) toast(`${added} photo${added > 1 ? 's' : ''} added.`);
+}
+
+const obsLabel = (o, k) => `Observation ${k + 1} · ${(o.detail || '').trim().slice(0, 40) || 'no details'}`;
+function photoOptions(sel){ return `<option value="">General (whole consignment)</option>` + S.obs.map((o, k) => `<option value="${esc(o.id)}"${o.id === sel ? ' selected' : ''}>${esc(obsLabel(o, k))}</option>`).join(''); }
+function photoCard(p, i){
+  return `<article class="phc" data-pid="${esc(p.id)}">
+    <div class="phc-h"><b>Photo ${i + 1}</b><span class="sp"></span>
+      <button class="icon-btn" type="button" data-pact="up" aria-label="Move earlier" title="Move earlier">↑</button>
+      <button class="icon-btn" type="button" data-pact="down" aria-label="Move later" title="Move later">↓</button>
+      <button class="icon-btn" type="button" data-pact="rot" aria-label="Rotate 90 degrees" title="Rotate 90°">⟳</button>
+      <button class="icon-btn" type="button" data-pact="del" aria-label="Remove photo" title="Remove">✕</button></div>
+    <div class="phc-img"><img src="${esc(photoSrc(p))}" alt="Photo ${i + 1}"></div>
+    <label>Caption<input type="text" class="p-cap" value="${esc(p.cap)}" maxlength="140" autocomplete="off" placeholder="e.g. dent on tube end"></label>
+    <label>Shows<select class="p-obs">${photoOptions(p.obsId)}</select></label>
+  </article>`;
+}
+const phSig = () => S.obs.map(o => o.id + '|' + o.detail).join(';');
+function renderPhotos(){
+  $('#phList').innerHTML = S.photos.length ? S.photos.map(photoCard).join('') : '<div class="empty" style="grid-column:1/-1">No photos yet.</div>';
+  phKey = phSig();
+}
+function syncPhotoOptions(){
+  const key = phSig(); if(key === phKey) return; phKey = key;
+  $$('#phList .p-obs').forEach(sel => { const p = S.photos.find(x => x.id === sel.closest('.phc').dataset.pid); sel.innerHTML = photoOptions(p ? p.obsId : ''); });
+}
+function updatePhotoHint(){
+  const el = $('#phHint'); if(!el) return;
+  const linked = new Set(S.photos.map(p => p.obsId).filter(Boolean));
+  const miss = S.obs.map((o, k) => linked.has(o.id) ? 0 : k + 1).filter(Boolean);
+  el.innerHTML = S.obs.length && miss.length ? `<div class="callout">Observation rows with no photo linked: ${miss.join(', ')}. Use “Shows” on a photo to link it.</div>` : '';
+}
+$('#phCam').addEventListener('change', e => { const f = e.target.files; if(f && f.length) addPhotos(f); e.target.value = ''; });
+$('#phPick').addEventListener('change', e => { const f = e.target.files; if(f && f.length) addPhotos(f); e.target.value = ''; });
+const pdrag = $('#p5');
+['dragenter', 'dragover'].forEach(ev => pdrag.addEventListener(ev, e => { if(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')){ e.preventDefault(); pdrag.classList.add('phdrag'); } }));
+['dragleave', 'drop'].forEach(ev => pdrag.addEventListener(ev, e => { if(ev === 'drop' || e.target === pdrag) pdrag.classList.remove('phdrag'); }));
+pdrag.addEventListener('drop', e => { if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){ e.preventDefault(); addPhotos(e.dataTransfer.files); } });
+$('#phList').addEventListener('input', e => {
+  if(!e.target.classList.contains('p-cap')) return;
+  const p = S.photos.find(x => x.id === e.target.closest('.phc').dataset.pid); if(!p) return;
+  p.cap = e.target.value; markPhotos(); refresh();
+});
+$('#phList').addEventListener('change', e => {
+  if(!e.target.classList.contains('p-obs')) return;
+  const p = S.photos.find(x => x.id === e.target.closest('.phc').dataset.pid); if(!p) return;
+  p.obsId = e.target.value; markPhotos(); refresh();
+});
+$('#phList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pact]'); if(!b) return;
+  const id = b.closest('.phc').dataset.pid, i = S.photos.findIndex(x => x.id === id), p = S.photos[i]; if(!p) return;
+  const act = b.dataset.pact;
+  if(act === 'up' && i > 0) [S.photos[i - 1], S.photos[i]] = [S.photos[i], S.photos[i - 1]];
+  else if(act === 'down' && i < S.photos.length - 1) [S.photos[i + 1], S.photos[i]] = [S.photos[i], S.photos[i + 1]];
+  else if(act === 'rot'){ b.disabled = true; try{ await rotatePhoto(p); }catch(err){ toast('Could not rotate this photo.'); } }
+  else if(act === 'del'){
+    S.photos.splice(i, 1); dropUrl(p);
+    toast('Photo removed.', 'Undo', () => { S.photos.splice(Math.min(i, S.photos.length), 0, p); markPhotos(); renderPhotos(); refresh(); });
+  }
+  markPhotos(); renderPhotos(); refresh();
+});
+
+/* =====================================================================
+   6 · sign-off
+   ===================================================================== */
+function sizePad(key){
+  const cv = $('#pad-' + key); if(!cv) return;
+  const w = cv.clientWidth, h = cv.clientHeight; if(!w || !h) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sig = S[key].sig;
+  if(sig){
+    const im = new Image();
+    im.onload = () => { const iw = im.naturalWidth / dpr, ih = im.naturalHeight / dpr, sc = Math.min(1, w * 0.9 / iw, h * 0.8 / ih); ctx.drawImage(im, (w - iw*sc)/2, (h - ih*sc)/2, iw*sc, ih*sc); };
+    im.src = sig;
+  }
+  cv.parentNode.classList.toggle('has', !!sig);
+}
+function sizePads(){ sizePad('insp'); if(!$('#apprBox').hidden) sizePad('appr'); }
+function padSave(key){                         // crop to the ink so the report box shows it large and tidy
+  const cv = $('#pad-' + key), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const px = ctx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) if(px[(y*W + x)*4 + 3] > 10){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+  if(x1 < 0){ S[key].sig = ''; cv.parentNode.classList.remove('has'); return; }
+  x0 = Math.max(0, x0 - 6); y0 = Math.max(0, y0 - 6); x1 = Math.min(W - 1, x1 + 6); y1 = Math.min(H - 1, y1 + 6);
+  const c2 = document.createElement('canvas'); c2.width = x1 - x0 + 1; c2.height = y1 - y0 + 1;
+  c2.getContext('2d').drawImage(cv, x0, y0, c2.width, c2.height, 0, 0, c2.width, c2.height);
+  S[key].sig = c2.toDataURL('image/png'); cv.parentNode.classList.add('has');
+}
+['insp', 'appr'].forEach(key => {
+  const cv = $('#pad-' + key); let last = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+  const style = ctx => { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.2; ctx.strokeStyle = '#0b1f3d'; ctx.fillStyle = '#0b1f3d'; };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); last = pt(e);
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    const ctx = cv.getContext('2d'); style(ctx); ctx.beginPath(); ctx.arc(last.x, last.y, 1.1, 0, 6.283); ctx.fill();
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!last) return;
+    const p = pt(e), ctx = cv.getContext('2d'); style(ctx);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.quadraticCurveTo(last.x, last.y, (last.x + p.x)/2, (last.y + p.y)/2); ctx.stroke(); last = p;
+  });
+  const end = () => { if(!last) return; last = null; padSave(key); refresh(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+});
+$$('[data-padclear]').forEach(b => b.addEventListener('click', () => {
+  const key = b.dataset.padclear, cv = $('#pad-' + key), ctx = cv.getContext('2d');
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
+  S[key].sig = ''; cv.parentNode.classList.remove('has'); refresh();
+}));
+
+/* upload a scanned or photographed signature instead of drawing it: white paper becomes transparent, the ink is cropped and kept */
+function sigFromImage(img){
+  const MAXW = 520, sc = Math.min(1, MAXW / img.naturalWidth), w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently:true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), p = d.data;
+  let sum = 0, n = 0; for(let i = 0; i < p.length; i += 4 * 7){ sum += p[i]*.299 + p[i+1]*.587 + p[i+2]*.114; n++; }
+  const paper = Math.max(120, sum / n), hi = paper - 18, lo = paper * 0.55;   // lighter than "paper - 18" is background, darker than 55% of paper is solid ink
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for(let i = 0, k = 0; i < p.length; i += 4, k++){
+    const l = p[i]*.299 + p[i+1]*.587 + p[i+2]*.114;
+    const a = l >= hi ? 0 : l <= lo ? 255 : Math.round(255 * (hi - l) / (hi - lo));
+    p[i+3] = a;
+    if(a > 40){ const px = k % w, py = (k / w) | 0; if(px < x0) x0 = px; if(px > x1) x1 = px; if(py < y0) y0 = py; if(py > y1) y1 = py; }
+  }
+  if(x1 < 0) return '';
+  x.putImageData(d, 0, 0);
+  x0 = Math.max(0, x0 - 6); y0 = Math.max(0, y0 - 6); x1 = Math.min(w - 1, x1 + 6); y1 = Math.min(h - 1, y1 + 6);
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o.toDataURL('image/png');
+}
+$$('[data-padfile]').forEach(inp => inp.addEventListener('change', () => {
+  const key = inp.dataset.padfile, f = inp.files && inp.files[0]; inp.value = '';
+  if(!f) return;
+  if(!/^image\//.test(f.type)){ toast('Please choose an image file (JPG or PNG).'); return; }
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    URL.revokeObjectURL(url);
+    let out = ''; try{ out = sigFromImage(im); }catch(e){}
+    if(!out){ toast('No signature found in that image. Use dark ink on white paper.'); return; }
+    S[key].sig = out; sizePad(key); refresh(); toast('Signature added.');
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast('That image could not be read.'); };
+  im.src = url;
+}));
+const setEcho = () => { $('#echoInspDate').textContent = echo('', S.insp.date); $('#echoApprDate').textContent = echo('', S.appr.date); };
+$('#inspName').addEventListener('input', e => { S.insp.name = e.target.value; refresh(); });
+$('#inspDate').addEventListener('input', e => { S.insp.date = isDay(e.target.value) ? e.target.value : ''; setEcho(); refresh(); });
+$('#apprLabel').addEventListener('input', e => { S.appr.label = e.target.value; refresh(); });
+$('#apprName').addEventListener('input', e => { S.appr.name = e.target.value; refresh(); });
+$('#apprDate').addEventListener('input', e => { S.appr.date = isDay(e.target.value) ? e.target.value : ''; setEcho(); refresh(); });
+$('#apprOn').addEventListener('change', e => {
+  S.appr.on = e.target.checked; $('#apprBox').hidden = !S.appr.on; if(S.appr.on) requestAnimationFrame(() => sizePad('appr'));
+  refresh();
+});
+function syncSignInputs(){
+  $('#inspName').value = S.insp.name; $('#inspDate').value = S.insp.date;
+  $('#apprOn').checked = S.appr.on; $('#apprBox').hidden = !S.appr.on;
+  $('#apprLabel').value = S.appr.label; $('#apprName').value = S.appr.name; $('#apprDate').value = S.appr.date;
+  $('#phOn').checked = !!S.photosOn; $('#phPP').value = String(S.photoPP);
+  setEcho();
+}
+
+/* ---------- steps 1-6 collapse one at a time; the preview (7) is always open ---------- */
+function setStep(n, open){ $('#b' + n).hidden = !open; $('#h' + n).setAttribute('aria-expanded', String(open)); }
+function openStep(n, scroll){
+  for(let i = 1; i <= 6; i++) setStep(i, i === n);
+  if(n === 6) sizePads();
+  if(scroll) requestAnimationFrame(() => $('#p' + n).scrollIntoView({ behavior:'smooth', block:'start' }));
+}
+$$('.ph-btn').forEach(b => b.addEventListener('click', () => {
+  const n = +b.dataset.step;
+  if(b.getAttribute('aria-expanded') === 'true') setStep(n, false); else openStep(n, true);
+}));
+$$('[data-next]').forEach(b => b.addEventListener('click', () => {
+  const n = +b.dataset.next;
+  if(n === 7){ setStep(6, false); requestAnimationFrame(() => $('#p7').scrollIntoView({ behavior:'smooth', block:'start' })); }
+  else openStep(n, true);
+}));
+const REQ = ['inwardNo', 'inwardDate', 'poNo', 'poDate', 'supplier', 'invoiceNo', 'commodity', 'project'];
+function updateSummaries(){
+  const set = (n, t) => { const el = $(`[data-sum="${n}"]`); if(el) el.textContent = t; };
+  const got = DOCS.filter(x => docs[x.k]).map(x => x.t);
+  set(1, got.length ? got.join(' and ') + ' added' : 'No documents added yet (optional: you can type everything)');
+  const filled = REQ.filter(k => String(S.header[k]).trim()).length;
+  set(2, `${filled} of ${REQ.length} details filled` + (S.header.inwardNo ? ` · inward ${S.header.inwardNo}` : ''));
+  const sm = summarise(S), odd = S.items.length - sm.items.accepted;
+  set(3, S.items.length ? `${S.items.length} item${S.items.length > 1 ? 's' : ''}` + (odd ? ` · ${odd} not plainly accepted` : ' · all accepted') : 'No items yet');
+  set(4, `${sm.chk.ok} Ok · ${sm.chk.na} NA · ${sm.chk.ng} Not Ok` + (sm.chk.pending ? ` · ${sm.chk.pending} to mark` : ''));
+  set(5, `${S.obs.length} observation row${S.obs.length === 1 ? '' : 's'} · ${S.photos.length} photo${S.photos.length === 1 ? '' : 's'}`);
+  set(6, S.insp.name.trim() ? `Inspected by ${S.insp.name.trim()}` + (S.insp.sig ? ' · signed' : '') : 'Inspector not named yet');
+  const itemsOk = S.items.length > 0 && S.items.every(i => i.desc.trim() && isNumStr(i.qtyRec) && Number(i.qtyRec) > 0 && isNumStr(i.qtyInsp) && Number(i.qtyInsp) <= Number(i.qtyRec));
+  const done = { 1:got.length > 0, 2:filled === REQ.length, 3:itemsOk, 4:!sm.chk.pending, 5:!sm.chk.pending && suggestObs(S).length === 0 && (sm.chk.ng === 0 || S.obs.length > 0), 6:!!S.insp.name.trim() && isDay(S.insp.date) };
+  for(const n in done) $('#p' + n).classList.toggle('done', !!done[n]);
+}
+
+/* =====================================================================
+   7 · preview, checks, export
+   ===================================================================== */
+function renderSheet(){ $('#sheet').innerHTML = sheetHTML(S, { photoSrc }); }
+let pvZoom = 1;
+function setPv(z){ pvZoom = clamp(z, 0.3, 2); $('#sheet').style.zoom = pvZoom; $('#pvLbl').textContent = Math.round(pvZoom * 100) + '%'; }
+function fitPreview(){
+  const sc = $('#previewScroll'), sh = $('#sheet'); if(!sh.offsetWidth) return;
+  const z = sh.style.zoom; sh.style.zoom = 1;
+  const w = sh.offsetWidth; sh.style.zoom = z;
+  setPv(Math.min(1, (sc.clientWidth - 30) / w));
+}
+$('#pvIn').onclick = () => setPv(pvZoom + 0.1);
+$('#pvOut').onclick = () => setPv(pvZoom - 0.1);
+$('#pvFit').onclick = () => fitPreview();
+$('#phOn').onchange = e => { S.photosOn = e.target.checked; refresh(); };
+$('#phPP').onchange = e => { S.photoPP = +e.target.value; refresh(); };
+let lastW = window.innerWidth, rzT = 0;
+window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if(window.innerWidth === lastW) return; lastW = window.innerWidth; fitPreview(); sizePads(); }, 200); });
+function renderValidation(){
+  const L = validate(S, { today:today() });
+  $('#vlist').innerHTML = L.length ? L.map(c => `<li><span class="dot ${c.lvl === 'err' ? 'err' : 'warn'}"></span><span>${esc(c.msg)}</span></li>`).join('') : `<li><span class="dot ok"></span><span>No open issues found.</span></li>`;
+  return L;
+}
+function confirmExport(){
+  const L = validate(S, { today:today() });
+  return !(L.length && !confirm(`There ${L.length > 1 ? 'are ' + L.length + ' open items' : 'is 1 open item'} (listed above the preview). Export anyway?`));
+}
+$('#btnPdf').onclick = async () => {
+  if(!confirmExport()) return;
+  const b = $('#btnPdf'); b.disabled = true;
+  rememberInward();
+  try{
+    renderSheet();
+    await Promise.all($$('#sheet .vs-ph-img img, #sheet .vs-sign img').map(im => im.decode ? im.decode().catch(() => {}) : null));
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }catch(e){}
+  b.disabled = false;
+  window.print();
+};
+let oldTitle = document.title;
+window.addEventListener('beforeprint', () => { oldTitle = document.title; document.title = exportStem(S); });
+window.addEventListener('afterprint', () => { document.title = oldTitle; });
+
+/* ---------- Excel (ExcelJS is loaded the first time it is needed) ---------- */
+const XL_URL = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js';
+let xlLoad = null;
+function loadExcelJS(){
+  if(window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  if(xlLoad) return xlLoad;
+  xlLoad = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = XL_URL;
+    s.onload = () => { if(window.ExcelJS) res(window.ExcelJS); else { xlLoad = null; rej(new Error('lib')); } };
+    s.onerror = () => { xlLoad = null; rej(new Error('offline')); };
+    document.head.appendChild(s);
+  });
+  return xlLoad;
+}
+const XL_FONT = 'Arial';
+const xlThin = { style:'thin', color:{ argb:'FF000000' } }, xlMed = { style:'medium', color:{ argb:'FF000000' } };
+const xlBox = { top:xlThin, left:xlThin, bottom:xlThin, right:xlThin };
+const pxCol = w => Math.round(w * 7), pxRow = pt => pt * 96 / 72;
+function xlNum(str){                       // "168" -> 168 and "79.80" -> 79.80 (keeps the decimals typed)
+  const s = String(str == null ? '' : str).trim();
+  if(!/^-?\d+(\.\d+)?$/.test(s) || s.length > 14 || /^-?0\d/.test(s)) return null;      // leading zeros stay text (e.g. 007)
+  const dec = s.includes('.') ? s.split('.')[1].length : 0;
+  return { v:Number(s), fmt:dec ? '0.' + '0'.repeat(dec) : '0' };
+}
+function xlSet(cell, o){
+  o = o || {};
+  const nm = o.num ? xlNum(o.val) : null;
+  if(o.rich) cell.value = { richText:o.rich };
+  else if(nm){ cell.value = nm.v; cell.numFmt = nm.fmt; }
+  else cell.value = o.val == null ? '' : String(o.val);
+  cell.font = { name:XL_FONT, size:o.size || 10, bold:!!o.bold, italic:!!o.italic, color:{ argb:o.color || 'FF000000' } };
+  cell.alignment = { horizontal:o.h || 'center', vertical:o.v || 'middle', wrapText:o.wrap !== false };
+  if(o.fill) cell.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:o.fill } };
+  if(o.border !== false) cell.border = xlBox;
+}
+function xlMerge(ws, r1, c1, r2, c2){ if(r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2); return ws.getCell(r1, c1); }
+function xlOutline(ws, r1, c1, r2, c2){          // heavier outer frame, like the report
+  for(let r = r1; r <= r2; r++) for(let c = c1; c <= c2; c++){
+    const b = Object.assign({}, ws.getCell(r, c).border || {});
+    if(r === r1) b.top = xlMed; if(r === r2) b.bottom = xlMed; if(c === c1) b.left = xlMed; if(c === c2) b.right = xlMed;
+    ws.getCell(r, c).border = b;
+  }
+}
+function xlLines(txt, widthCh){ return String(txt == null ? '' : txt).split('\n').reduce((a, p) => a + Math.max(1, Math.ceil(p.length / Math.max(1, widthCh * 1.1))), 0); }
+function xlImg(url){                              // data URL -> {base64, ext, w, h}
+  return new Promise(res => {
+    const m = /^data:image\/(png|jpe?g|gif);base64,(.*)$/i.exec(url || ''); if(!m) return res(null);
+    const out = { base64:m[2], ext:/^jp/i.test(m[1]) ? 'jpeg' : m[1].toLowerCase(), w:0, h:0 };
+    const im = new Image(); im.onload = () => { out.w = im.naturalWidth; out.h = im.naturalHeight; res(out.w && out.h ? out : null); }; im.onerror = () => res(null); im.src = url;
+  });
+}
+/* place an image, centred and shrunk to fit inside the block r1..r2 x c1..c2 (1-based, inclusive) */
+function xlPlace(wb, ws, img, c1, r1, c2, r2, opt){
+  opt = opt || {};
+  const cw = [], rh = []; let W = 0, H = 0;
+  for(let c = c1; c <= c2; c++){ const w = pxCol(ws.getColumn(c).width || 8.43); cw.push(w); W += w; }
+  for(let r = r1; r <= r2; r++){ const h = pxRow(ws.getRow(r).height || 15); rh.push(h); H += h; }
+  const pad = opt.pad == null ? 6 : opt.pad;
+  const sc = Math.min((W - 2 * pad) / img.w, (H - 2 * pad) / img.h, opt.max || 1e9);
+  const w = Math.max(1, Math.floor(img.w * sc)), h = Math.max(1, Math.floor(img.h * sc));
+  let x = Math.floor((W - w) / 2), y = opt.bottom ? Math.floor(H - h - pad) : Math.floor((H - h) / 2), ci = 0, ri = 0;
+  while(ci < cw.length - 1 && x >= cw[ci]){ x -= cw[ci]; ci++; }
+  while(ri < rh.length - 1 && y >= rh[ri]){ y -= rh[ri]; ri++; }
+  const id = wb.addImage({ base64:img.base64, extension:img.ext });
+  ws.addImage(id, { tl:{ nativeCol:c1 - 1 + ci, nativeColOff:Math.round(x * 9525), nativeRow:r1 - 1 + ri, nativeRowOff:Math.round(y * 9525) }, ext:{ width:w, height:h }, editAs:'oneCell' });
+}
+
+const XL_BAR = 'FF1F4E78', XL_HEADFILL = 'FFD9EAF7', XL_WARN = 'FFFFE9B0', XL_WHITE = 'FFFFFFFF';
+async function buildWorkbook(ExcelJS){
+  const H = S.header;
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'YETI QC'; wb.created = new Date(); wb.title = 'Incoming Visual Inspection Report ' + (H.inwardNo || '');
+  const ws = wb.addWorksheet('Inspection Report');
+  ws.pageSetup = { paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0, horizontalCentered:true, margins:{ left:.3, right:.3, top:.4, bottom:.5, header:.2, footer:.2 } };
+  const widths = [6, 14, 36, 12, 7, 10, 10, 8, 13, 12, 17]; widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  const wOf = (c1, c2) => widths.slice(c1 - 1, c2).reduce((a, b) => a + b, 0);
+  const ROW = (r, h) => { ws.getRow(r).height = h; };
+  const bar = (r, text, center) => { xlSet(xlMerge(ws, r, 1, r, 11), { val:text, bold:true, size:10, color:XL_WHITE, fill:XL_BAR, h:center ? 'center' : 'left' }); ROW(r, 17); };
+  const head = (r, cells) => { cells.forEach(([c1, c2, t]) => xlSet(xlMerge(ws, r, c1, r, c2), { val:t, bold:true, fill:XL_HEADFILL, size:9 })); ROW(r, 17); };
+  const cell = (r, c1, c2, val, o) => xlSet(xlMerge(ws, r, c1, r, c2), Object.assign({ val, size:9 }, o || {}));
+  const fillOf = cls => cls === 'ng' ? 'FFF6B4B4' : cls === 'warn' ? XL_WARN : null;
+  let r = 1;
+  xlSet(xlMerge(ws, r, 1, r, 10), { val:'INCOMING VISUAL INSPECTION REPORT', bold:true, size:14, color:XL_WHITE, fill:XL_BAR }); xlSet(ws.getCell(r, 11), { val:'ideaForge', bold:true, italic:true, size:11, color:XL_BAR, fill:XL_WHITE }); ROW(r, 28); r++;
+  bar(r++, 'COMPANY & RECEIVING DETAILS');
+  const kv = [['Company Name', H.companyName], ['Division', H.division], ['Inward Serial No.', H.inwardNo], ['Inward Date', fmtDate(H.inwardDate)], ['PO No.', H.poNo], ['PO Date', fmtDate(H.poDate)], ['Supplier Name', H.supplier], ['Invoice No.', H.invoiceNo], ['Commodity Type', H.commodity], ['Project / Program', H.project]];
+  kv.forEach(([l, v]) => { cell(r, 1, 2, l, { bold:true, h:'left' }); cell(r, 3, 11, v, { h:'left' }); ROW(r, 17); r++; });
+  r++;
+  bar(r++, 'ITEM DETAILS & INSPECTION SUMMARY', true);
+  head(r++, ITEM_HEAD.map((t, i) => [i + 1, i + 1, t]));
+  ws.getRow(r - 1).height = 28;
+  if(!S.items.length){ cell(r, 1, 11, 'No items'); r++; }
+  S.items.forEach((i, k) => {
+    const c = itemRow(i, k);
+    c.forEach((v, j) => xlSet(ws.getCell(r, j + 1), { val:v, num:j === 0 || j === 5 || j === 6, size:9, h:j === 2 ? 'left' : 'center', fill:j === 10 ? fillOf(itemCls(i.status)) : null }));
+    ROW(r, Math.max(18, xlLines(c[2], widths[2]) * 12.5 + 5)); r++;
+  });
+  r++;
+  bar(r++, 'VISUAL INSPECTION CHECKLIST', true);
+  head(r++, [[1, 1, 'Sl.No'], [2, 4, 'Inspection Characteristics / Check Points'], [5, 6, 'Inspection Method'], [7, 8, 'Acceptance Criteria'], [9, 9, 'Status'], [10, 11, 'Remarks / Observation']]);
+  CFG.checklist.forEach((c, i) => {
+    const s = S.chk[i], rem = s.rem.trim() || 'Nil';
+    cell(r, 1, 1, i + 1, { num:true }); cell(r, 2, 4, c.point, { h:'left' }); cell(r, 5, 6, c.method, { h:'left' }); cell(r, 7, 8, c.criteria, { h:'left' });
+    cell(r, 9, 9, s.st, { h:'left', fill:fillOf(chkCls(s.st)), bold:s.st === 'Not Ok' }); cell(r, 10, 11, rem, { h:'left' });
+    ROW(r, Math.max(17, Math.max(xlLines(c.point, wOf(2, 4)), xlLines(c.method, wOf(5, 6)), xlLines(c.criteria, wOf(7, 8)), xlLines(rem, wOf(10, 11))) * 12.5 + 4)); r++;
+  });
+  r++;
+  bar(r++, 'OBSERVATION / NON-CONFORMANCE DETAILS', true);
+  head(r++, [[1, 1, 'Sl.No'], [2, 2, 'Part Number'], [3, 7, 'Observation Details'], [8, 9, 'Qty Affected'], [10, 11, 'Disposition']]);
+  const nObs = Math.max(CFG.blankObsRows, S.obs.length);
+  for(let k = 0; k < nObs; k++){
+    const o = S.obs[k];
+    cell(r, 1, 1, o ? k + 1 : '', { num:true }); cell(r, 2, 2, o ? partCell(S, o.itemId) : ''); cell(r, 3, 7, o ? o.detail : '', { h:'left' });
+    if(o && xlNum(o.qty)){ xlSet(xlMerge(ws, r, 8, r, 9), { val:o.qty, num:true, size:9 }); } else cell(r, 8, 9, o ? o.qty : '');
+    cell(r, 10, 11, o ? o.disp : '');
+    ROW(r, o ? Math.max(17, Math.max(xlLines(o.detail, wOf(3, 7)), xlLines(partCell(S, o.itemId), widths[1])) * 12.5 + 4) : 17); r++;
+  }
+  r++;
+  bar(r++, 'APPROVAL & AUTHORIZATION', true);
+  head(r++, [[1, 3, 'Activity'], [4, 7, 'Name'], [8, 10, 'Signature'], [11, 11, 'Date']]);
+  for(const sr of signRows(S)){
+    cell(r, 1, 3, sr.label, { h:'left' }); cell(r, 4, 7, sr.name, { h:'left' }); cell(r, 8, 10, ''); cell(r, 11, 11, fmtDate(sr.date), { h:'left' }); ROW(r, 44);
+    if(sr.sig){ const im = await xlImg(sr.sig); if(im) xlPlace(wb, ws, im, 8, r, 10, r, { pad:3 }); }
+    r++;
+  }
+  xlOutline(ws, 1, 1, r - 1, 11);
+  if(S.photosOn && S.photos.length){
+    const per = S.photoPP, pc = per <= 2 ? 1 : 2, pr = per / pc, wp = wb.addWorksheet('Photographs');
+    wp.pageSetup = { paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0, horizontalCentered:true, margins:{ left:.3, right:.3, top:.4, bottom:.5, header:.2, footer:.2 } };
+    const colW = pc === 1 ? 90 : 52; for(let c = 1; c <= pc; c++) wp.getColumn(c).width = colW;
+    const imgPt = Math.floor((700 - 26 - pr * 32) / pr), pages = [];
+    for(let i = 0; i < S.photos.length; i += per) pages.push(S.photos.slice(i, i + per));
+    let pr0 = 1;
+    for(let pi = 0; pi < pages.length; pi++){
+      xlSet(xlMerge(wp, pr0, 1, pr0, pc), { val:`PHOTOGRAPHS · sheet ${pi + 1} of ${pages.length}  ·  ${[H.supplier, H.poNo && 'PO ' + H.poNo, H.invoiceNo && 'Invoice ' + H.invoiceNo, H.inwardNo && 'Inward ' + H.inwardNo].filter(Boolean).join(' · ')}`, bold:true, size:10, color:XL_WHITE, fill:XL_BAR, h:'left' });
+      wp.getRow(pr0).height = 22; const first = pr0; pr0++;
+      for(let gr = 0; gr < pr; gr++){
+        const ir = pr0, cr = pr0 + 1; wp.getRow(ir).height = imgPt; wp.getRow(cr).height = 32;
+        for(let gc = 0; gc < pc; gc++){
+          const p = pages[pi][gr * pc + gc];
+          xlSet(wp.getCell(ir, gc + 1), { val:'' }); xlSet(wp.getCell(cr, gc + 1), { val:p ? photoLabel(S, p) : '', h:'left', v:'top', size:9 });
+          if(!p) continue;
+          const im = await xlImg(p.url); if(im) xlPlace(wb, wp, im, gc + 1, ir, gc + 1, ir, { pad:4 });
+        }
+        pr0 += 2;
+      }
+      xlOutline(wp, first, 1, pr0 - 1, pc);
+      if(pi < pages.length - 1) wp.getRow(pr0 - 1).addPageBreak();
+    }
+  }
+  return wb;
+}
+function downloadBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('#btnXlsx').onclick = async () => {
+  if(!confirmExport()) return;
+  const b = $('#btnXlsx'), t0 = b.textContent; b.disabled = true; b.textContent = 'Preparing Excel…';
+  rememberInward();
+  try{
+    const XL = await loadExcelJS();
+    const wb = await buildWorkbook(XL), buf = await wb.xlsx.writeBuffer();
+    downloadBlob(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), exportStem(S) + '.xlsx');
+    toast('Excel file downloaded.');
+  }catch(err){
+    console.error(err);
+    toast(err && err.message === 'offline' ? 'The Excel library could not be loaded. Check the connection and try again, or export as PDF.' : 'The Excel file could not be created. Export as PDF instead.');
+  }
+  b.disabled = false; b.textContent = t0;
+};
+
+/* =====================================================================
+   record save / load / new
+   ===================================================================== */
+$('#btnSave').onclick = () => {
+  rememberInward();
+  downloadBlob(new Blob([JSON.stringify(S, null, 1)], { type:'application/json' }), 'IGI_' + (String(S.header.inwardNo || 'draft').replace(/[\\/:*?"<>|\s]+/g, '-')) + '.json');
+};
+$('#fileLoad').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  let j; const prev = S;
+  try{
+    j = JSON.parse(await f.text());
+    if(!j || typeof j !== 'object' || Array.isArray(j) || j.v !== 1 || !Array.isArray(j.items) || !Array.isArray(j.chk)) throw new Error('not a record');
+  }catch(err){ toast('That file is not a valid visual inspection record.'); return; }
+  try{
+    S = cleanState(j, today()); openItems.clear(); markPhotos(); fullRender(3);
+    toast('Record loaded.');
+  }catch(err){
+    console.error(err); S = prev;
+    try{ fullRender(); }catch(e2){ console.error(e2); }
+    toast('That record could not be loaded. Your current report is unchanged.');
+  }
+};
+$('#btnNew').onclick = () => {
+  if(!confirm('Start a new report? Unsaved entries on this page will be cleared.')) return;
+  rememberInward();
+  S = blank(today()); found = {}; poItems = []; invItems = []; pendingPick = null; openItems.clear();
+  phDirty = true; flushPhotos();
+  for(const k in docs) clearDoc(k, true);
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  fullRender();
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  if(b.dataset.act === 'useInward'){
+    S.header.inwardNo = b.dataset.v; S.hsrc.inwardNo = 'edited';
+    renderHeader(); refresh();
+  } else if(b.dataset.act === 'replaceItems' && pendingPick){
+    const prev = S.items, prevObs = S.obs.map(o => Object.assign({}, o)), pick = pendingPick; pendingPick = null;
+    S.items = pick.list.map(x => toItem(x, pick.src)); S.obs.forEach(o => { o.itemId = ''; });
+    openItems.clear(); renderChecks(); renderItems(); renderObs(); refresh();
+    toast(`Items replaced with the ${S.items.length} read from the ${pick.src}.`, 'Undo', () => { S.items = prev; S.obs = prevObs; renderItems(); renderObs(); refresh(); });
+  }
+});
+
+/* =====================================================================
+   refresh / init
+   ===================================================================== */
+function refresh(){
+  syncObsOptions(); syncPhotoOptions(); updateObsUI(); updatePhotoHint(); renderSheet(); renderValidation(); updateSummaries(); save();
+}
+function fullRender(step){
+  buildDrops(); for(const k in docs) if(docs[k]) setStatus(k, 'ok', docs[k].name);
+  renderChecks(); renderHeader(); renderItems(); renderChecklist(); renderObs(); renderPhotos(); syncSignInputs(); refresh();
+  openStep(step || 1);
+  requestAnimationFrame(() => fitPreview());
+}
+fullRender(1);
+if(draftPhotoN > 0) IDB.get('photos').then(arr => {          // photos of the restored draft
+  if(Array.isArray(arr) && arr.length && !S.photos.length){
+    S.photos = arr.filter(p => p && typeof p.url === 'string' && /^data:image\/(?:jpeg|png);base64,/.test(p.url)).slice(0, PH_MAX_N)
+      .map(p => ({ id:str(p.id, 60) || uid(), url:p.url, w:+p.w || 0, h:+p.h || 0, cap:str(p.cap, 140), obsId:str(p.obsId, 60) }));
+    renderPhotos(); refresh();
+  }
+});
+if(hadDraft) toast('Draft restored from this browser. Uploaded files are not kept; add them again to re-read.');
+})();
+
+</script>
+</body>
+</html>
