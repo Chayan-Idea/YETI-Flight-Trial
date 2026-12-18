@@ -25,6 +25,8 @@ assert(sw.includes('pdfjs-dist@4.10.38'),'Existing Flight Trial SOP reader PDF.j
 assert(/yeti-flight-trial-shell-v\d+/.test(sw),'Service-worker cache must use a versioned shell cache; the PDF publisher increments this version when activating a new package');
 assert(html.includes('pdf-overlay-renderer.js?v=38')&&html.includes('flight-preparation.js?v=35')&&html.includes('pdf-template-package-loader.js?v=6'),'Daily Airworthiness runtime consumers must receive fresh cache keys');
 assert(renderer.includes('drawSpecialTextPreview')&&renderer.includes('drawSpecialTextExport'),'Other Details text must render in the mapped source cell in preview and export');
+assert(renderer.includes('filter(p=>p&&typeof p.data===\'string\'&&mimeOf(p.data))'),'Shared renderer must accept valid evidence images without hard-coding DAC-only categories.');
+assert(!renderer.includes("(p.category||'daily')==='daily'"),'Photo category scope must not be hard-coded in the shared renderer.');
 assert(renderer.includes("answers?.['9.0']?.remarks")&&renderer.includes('specialFields?.otherDetails'),'9.0 Overall Remarks must map to the Other Details source cell');
 assert(renderer.includes('specialFields?.checkerReviewer'),'Checker/Reviewer signature must use the mapped source cell');
 assert(renderer.includes('drawContinuationDetailsPreview')&&renderer.includes('continuationDetailRows'),'Loading-Unloading user details must be drawn on the mapped continuation page in preview and export.');
