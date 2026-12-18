@@ -112,14 +112,24 @@ def analyse(pdf_path):
   if page_header:header_pages.append({"page":pn,"fields":page_header})
  header=next((entry["fields"] for entry in header_pages if entry["page"]==1),{})
  if not header.get("loadingDate") or not header.get("unloadingDate"):raise ValueError("Loading Date / Unloading Date header fields were not detected on source page 1.")
- header_continuations=[entry for entry in header_pages if entry["page"]>1]
  first=geometries[0];cols=next(iter(page_columns.values()));special={}
+ required_header_keys=set(header_labels)
+ header_continuations=[]
  if signature_page:
+  page_two_header=next((entry for entry in header_pages if entry["page"]==signature_page),None)
+  # Only use direct repeated-label overlays when every field is detected on the continuation page.
+  # A partial set is replaced by one complete, reserved details block to avoid missing/duplicated values.
+  if page_two_header and required_header_keys.issubset(page_two_header["fields"]):
+   header_continuations=[page_two_header]
+  else:
+   special["continuationDetails"]={"page":signature_page,"x":53.0,"y":20.0,"width":737.0,"height":78.0}
   srules=horizontal_rules(doc[signature_page-1],53.0,791.0)
   candidates=[y for y in srules if y>100]
   if candidates:
    top=min(candidates);bottom=max(candidates)
    if bottom-top>=20:special["checkerReviewer"]={"page":signature_page,"x":106.2,"y":round(top+1,2),"width":683.0,"height":round(bottom-top-2,2)}
+  if "continuationDetails" in special and "checkerReviewer" in special and special["continuationDetails"]["y"]+special["continuationDetails"]["height"]>=special["checkerReviewer"]["y"]:
+   raise ValueError("Continuation details block would overlap the page-2 signature cell.")
  template={"templateId":TEMPLATE_ID,"version":"candidate","sourcePages":doc.page_count,"mappingMode":"source-pdf-overlay","pageGeometries":geometries,"page":{"width":first["width"],"height":first["height"]},"rows":row_map,"rowGeometry":{"defaultHeight":13.04,"heights":row_heights},"sourceColumns":{"boundaries":cols},"columns":{"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[5],"remarksRight":cols[6]},"header":header,"headerPages":header_continuations,"fieldBoxes":{},"specialFields":special,"signatureMode":"source-signature-cell" if "checkerReviewer" in special else "append-signature-page"}
  return {"sections":sections,"template":template,"pageGeometries":geometries,"checkpointCount":total,"sectionCount":len(sections),"duplicateDisplayIds":sorted({x for x in ids if ids.count(x)>1}),"sha256":hashlib.sha256(raw).hexdigest(),"pageCount":doc.page_count}
 def main():
