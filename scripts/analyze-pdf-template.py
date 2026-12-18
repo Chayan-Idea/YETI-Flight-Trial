@@ -29,7 +29,14 @@ def _table_columns(page,words):
     """Discover serial/checklist columns from the Sl. No header and its vector grid."""
     header_rows=_cluster_rows([w for w in words if 70<=((float(w[1])+float(w[3]))/2)<=max(120,page.rect.height*.25)])
     header=next((r for r in header_rows if "sl." in " ".join(str(w[4]).casefold() for w in r["words"]) and "no" in " ".join(str(w[4]).casefold() for w in r["words"])),None)
-    if not header: raise ValueError(f"Page {page.number+1}: serial-number header Sl. No was not identified.")
+    if not header:
+        # PDFs without a detectable table grid remain review-only candidates.
+        serials=[w for w in words if CHECKPOINT.fullmatch(str(w[4]).strip()) or str(w[4]).strip()=="9"]
+        if not serials: raise ValueError(f"Page {page.number+1}: no checkpoint identifiers were found.")
+        serial_left=max(0,min(float(w[0]) for w in serials)-4)
+        serial_right=max(float(w[2]) for w in serials)+4
+        return {"serialLeft":serial_left,"serialRight":serial_right,"checklistLeft":serial_right,
+                "checklistRight":float(page.rect.width),"gridEdges":[],"columnRegions":[],"gridDetected":False}
     labels=[w for w in header["words"] if str(w[4]).casefold() in ("sl.","no")]
     left_label=min(float(w[0]) for w in labels);right_label=max(float(w[2]) for w in labels)
     y0=min(float(w[1]) for w in header["words"]);y1=max(float(w[3]) for w in header["words"])
@@ -54,16 +61,19 @@ def _table_columns(page,words):
                 if left-0.5<=((float(w[0])+float(w[2]))/2)<=right+0.5]
         regions.append({"left":left,"right":right,"header":" ".join(labels).strip()})
     return {"serialLeft":serial_left,"serialRight":serial_right,"checklistLeft":serial_right,
-            "checklistRight":checklist_right,"gridEdges":edges,"columnRegions":regions}
+            "checklistRight":checklist_right,"gridEdges":edges,"columnRegions":regions,"gridDetected":True}
 
 def _is_section_heading(row,columns):
     words=[w for w in row["words"] if columns["checklistLeft"]+1<=((float(w[0])+float(w[2]))/2)<=columns["checklistRight"]-1]
+    if not columns.get("gridDetected"):
+        words=list(row["words"])
     if not words: return None
     words.sort(key=lambda w:w[0]);token=str(words[0][4]).strip()
     if not SECTION_NUMBER.fullmatch(token): return None
     title=" ".join(str(w[4]) for w in words[1:]).strip()
     centre=(min(float(w[0]) for w in words)+max(float(w[2]) for w in words))/2
-    if len(title)<2 or centre<columns["checklistLeft"]+(columns["checklistRight"]-columns["checklistLeft"])*.35: return None
+    if len(title)<2: return None
+    if columns.get("gridDetected") and centre<columns["checklistLeft"]+(columns["checklistRight"]-columns["checklistLeft"])*.35: return None
     return title
 
 
