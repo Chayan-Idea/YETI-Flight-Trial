@@ -322,7 +322,6 @@ def publish(pdf_path: Path, candidate_path: Path):
     ids=[str(item.get("id","")).strip() for item in found]
     if any(not ident for ident in ids) or len(set(ids))!=len(ids):
         raise ValueError("Every checkpoint in the new PDF must have one unique, non-empty ID.")
-    dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,page_width)\n    sections=_sections(candidate,dynamic_fields)
     doc=fitz.open(stream=raw,filetype="pdf")
     if doc.is_encrypted and not doc.authenticate(""):
         raise ValueError("Encrypted PDF cannot be processed.")
@@ -333,6 +332,8 @@ def publish(pdf_path: Path, candidate_path: Path):
     if len(dimensions)!=1:
         raise ValueError("Mixed page sizes are not yet supported for source-PDF overlay mapping.")
     page_width,page_height=next(iter(dimensions))
+    dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,page_width)
+    sections=_sections(candidate,dynamic_fields)
     if any(p.rotation!=0 for p in pages):
         raise ValueError("Rotated PDF pages must be normalized before automatic overlay mapping.")
     rows={}
