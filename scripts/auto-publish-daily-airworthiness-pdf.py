@@ -327,7 +327,7 @@ def _clean_checkpoint_description(description, section_title):
         # Removing an exact match would turn a valid checkpoint into an empty
         # description and incorrectly block publication.
         if remainder.strip() and (remainder[0].isspace() or remainder[0] in ":–—-"):
-            title=remainder.lstrip(" \\t:–—-")
+            title=remainder.lstrip(" \t:–—-")
     # This exact token is a known OCR/PDF text-layer corruption of the
     # aviation term. Correct it without applying broad spell-check guesses.
     title=re.sub(r"\bloggituninal\b","longitudinal",title,flags=re.I)
@@ -358,9 +358,9 @@ def _sections(candidate, dynamic_fields=None):
         # CHECKS) to the remaining CG rows when a heading spans/overlaps a row.
         # Keep all three axis checks together based on their printed ID AND
         # checkpoint wording; this is a source-specific rule, not a UI-only fix.
-        if printed_id == "1.1" and re.search(r"\\b(?:uav\\s+)?total\\s+weight\\b", source_title, re.I):
+        if printed_id == "1.1" and re.search(r"\b(?:uav\s+)?total\s+weight\b", source_title, re.I):
             section = "UAV WEIGHT"
-        elif printed_id in {"1.2", "1.3", "1.4"} and re.search(r"\\bcg\\s+point\\b", source_title, re.I):
+        elif printed_id in {"1.2", "1.3", "1.4"} and re.search(r"\bcg\s+point\b", source_title, re.I):
             section = "UAV CG POINT"
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
