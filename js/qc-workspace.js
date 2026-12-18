@@ -3,8 +3,7 @@
  'use strict';
  const tabs=document.getElementById('qcToolTabs');
  const frame=document.getElementById('qcToolFrame');
- const title=document.getElementById('qcToolFrameTitle');
- if(!tabs||!frame||!title)return;
+ if(!tabs||!frame)return;
  const buttons=Array.from(tabs.querySelectorAll('[data-qc-tool]'));
  let activeSrc='';
  function activate(button,load=true){
@@ -17,7 +16,6 @@
   });
   const src=button.dataset.src;
   const label=button.dataset.title||'QC Application';
-  title.textContent=label;
   frame.title='YETI QC — '+label;
   frame.setAttribute('aria-labelledby',button.id);
   if(load&&src&&activeSrc!==src){frame.src=src;activeSrc=src;}
