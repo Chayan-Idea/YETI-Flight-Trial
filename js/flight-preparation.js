@@ -68,22 +68,33 @@ async function buildPreview(skipPhotoRefresh=false){
  $('previewContent').innerHTML='<div class="alert alert-danger" role="alert">The approved original PDF template is not available. A reconstructed substitute preview has been blocked to prevent misleading checklist output.</div>';
  return;
 }
-// Full-screen floating PDF viewer and touch-first zoom/pan controls for 01B.
-(function(){
- const host=$('previewContent'),panel=$('previewPanel'),controls=document.getElementById('pdfPreviewZoomControls');
- if(!host||!panel||!controls||controls.dataset.ready==='1')return;controls.dataset.ready='1';
- const renderer=()=>window.YETI_PDF_OVERLAY_RENDERER,expand=document.getElementById('pdfPreviewExpand'),close=document.getElementById('pdfPreviewClose');
- function setExpanded(on){panel.classList.toggle('pdf-preview-expanded',on);document.body.classList.toggle('pdf-viewer-open',on);if(expand){expand.textContent=on?'Restore':'Expand';expand.setAttribute('aria-label',on?'Restore PDF preview':'Expand PDF preview');}if(close)close.hidden=!on;if(on){requestAnimationFrame(()=>buildPreview(true))}else{renderer()?.setPreviewZoom(host,1)}}
+// Shared full-screen PDF viewer controls for Daily Airworthiness and Loading-Unloading.
+function bindChecklistPdfViewer({hostId,panelId,controlsId,levelId,expandId,closeId,build}){
+ const host=$(hostId),panel=$(panelId),controls=$(controlsId);
+ if(!host||!panel||!controls||controls.dataset.ready==='1')return;
+ controls.dataset.ready='1';
+ const renderer=()=>window.YETI_PDF_OVERLAY_RENDERER,expand=$(expandId),close=$(closeId);
+ function setExpanded(on){
+  panel.classList.toggle('pdf-preview-expanded',on);
+  document.body.classList.toggle('pdf-viewer-open',on);
+  if(expand){expand.textContent=on?'Restore':'Expand';expand.setAttribute('aria-label',on?'Restore PDF preview':'Expand PDF preview')}
+  if(close)close.hidden=!on;
+  if(on){requestAnimationFrame(()=>build(true))}else{renderer()?.setPreviewZoom(host,1)}
+ }
  controls.addEventListener('click',e=>{
-  const target=e.target.closest('[data-pdf-zoom],[data-pdf-expand]');if(!target||!renderer())return;
+  const target=e.target.closest('[data-pdf-zoom],[data-pdf-expand]');
+  if(!target||!renderer())return;
   if(target.hasAttribute('data-pdf-expand')){setExpanded(!panel.classList.contains('pdf-preview-expanded'));return}
   const action=target.dataset.pdfZoom,current=renderer().getPreviewZoom();
-  renderer().setPreviewZoom(host,action==='in'?current+.25:action==='out'?current-.25:1);
+  const zoom=renderer().setPreviewZoom(host,action==='in'?current+.25:action==='out'?current-.25:1);
+  const label=$(levelId);if(label)label.textContent=Math.round(zoom*100)+'%';
  });
  close?.addEventListener('click',()=>setExpanded(false));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('pdf-preview-expanded'))setExpanded(false)});
  renderer()?.setPreviewZoom(host,1);
-})();
+}
+bindChecklistPdfViewer({hostId:'previewContent',panelId:'previewPanel',controlsId:'pdfPreviewZoomControls',levelId:'pdfPreviewZoomLevel',expandId:'pdfPreviewExpand',closeId:'pdfPreviewClose',build:buildPreview});
+bindChecklistPdfViewer({hostId:'loadingPreviewContent',panelId:'loadingPreviewPanel',controlsId:'loadingPdfPreviewZoomControls',levelId:'loadingPdfPreviewZoomLevel',expandId:'loadingPdfPreviewExpand',closeId:'loadingPdfPreviewClose',build:buildLoadingPreview});
 // Preview remains visible and is refreshed automatically; no manual update/close controls.
 
 async function exportChecklistPdf(previewId,title){
