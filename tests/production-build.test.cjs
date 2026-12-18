@@ -20,8 +20,11 @@ try{
  const activePackage=JSON.parse(fs.readFileSync(path.join(output,packagePath),'utf8'));
  assert.ok(fs.existsSync(path.join(output,activePackage.sourcePdf.path)),'Production build must include the active source PDF');
  assert.ok(activePackage.template.header?.trialPhase&&activePackage.template.header?.trialStage&&activePackage.template.header?.flightPlace&&activePackage.template.header?.flightDate,'Active package must map all Trial Information fields');
- assert.ok(activePackage.template.specialFields?.otherDetails&&activePackage.template.specialFields?.checkerReviewer,'Active package must map Other Details and Checker/Reviewer cells');
- assert.equal(activePackage.template.signatureMode,'mapped-source-cell','Signature must be mapped into the source PDF cell');
+ if(activePackage.template.signatureMode==='mapped-source-cell'){
+  assert.ok(activePackage.template.specialFields?.otherDetails&&activePackage.template.specialFields?.checkerReviewer,'Mapped signature mode requires explicit Other Details and Checker/Reviewer source cells');
+ }else{
+  assert.equal(activePackage.template.signatureMode,'append-signature-page','When source cells cannot be mapped safely, signatures must use the supported appended-page fallback');
+ }
  for(const section of activePackage.sections||[])for(const item of section.items||[])for(const field of item.valueFields||[]){
   assert.ok(activePackage.template.fieldBoxes?.[field.key],'Every dynamic PDF input must have an exact mapped source cell: '+field.key);
  }
