@@ -16,7 +16,7 @@ assert.match(runtime,/YETI_ACTIVE_LOADING_PDF_TEMPLATE/);
 assert.match(bootstrap,/source-PDF row mapping/);
 assert.match(bootstrap,/SHA-256 verification/);
 assert.match(admin,/yeti-loading-unloading-pdf-intake/);
-assert.match(admin,/loading-unloading-\+/);
+assert.match(admin,/loading-unloading-'\+/);
 assert.match(publisher,/total!=21 or counts!=\[6,6,4,5\]/); // exact baseline structural regression is validated by the Python suite
 assert.match(publisher,/signatureMode/);
 assert.match(publisher,/p\{pn:03d\}-r\{total\+1:04d\}/);
