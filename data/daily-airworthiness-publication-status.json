@@ -1,6 +1,6 @@
 {
-  "state": "failed",
+  "state": "validating",
   "sourceSha256": "3cc4214fa031de6c8260aa2a9db419bbc8c2c40e3122f7412dd6523f17364a71",
-  "message": "Automatic PDF validation/publication failed. The previous active checklist is retained. See this GitHub Actions run for the exact validation error.",
-  "updatedAt": "2026-12-18T06:07:52.994949+00:00"
+  "message": "Upload received. Validating the PDF and its checksum.",
+  "updatedAt": "2026-12-18T06:10:40.112843+00:00"
 }
