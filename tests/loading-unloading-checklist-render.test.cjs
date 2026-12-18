@@ -9,6 +9,9 @@ assert.doesNotMatch(runtime,/forEach\(id=>\$\(id\)\.addEventListener/,'No unguar
 assert.match(runtime,/restoreChecklistState\(\);renderLoadingChecklist\(\);/,'Checklist rows must render during initial page startup after state restoration.');
 assert.match(runtime,/function renderLoadingChecklist\(\)/,'Loading-Unloading row renderer must exist.');
 assert.match(runtime,/function scheduleLoadingPdfPreview\(/,'Loading-Unloading PDF preview must refresh automatically after user input.');
+assert.match(html,/id="loadingPdfPreviewZoomControls"/,'Loading-Unloading PDF preview must expose the DAC-equivalent zoom toolbar.');
+assert.match(html,/id="loadingPdfPreviewExpand"/,'Loading-Unloading PDF preview must expose the full-screen viewer action.');
+assert.match(runtime,/bindChecklistPdfViewer\(\{hostId:'loadingPreviewContent'/,'Loading-Unloading must use the shared DAC PDF viewer controls.');
 assert.doesNotMatch(html,/id="loadingPreviewBtn"/,'The manual Preview filled Loading-Unloading button must be removed.');
 assert.doesNotMatch(runtime,/loadingPreviewBtn/,'The manual Loading-Unloading preview click handler must be removed.');
 assert.match(runtime,/window\.addEventListener\('yeti:loading-pdf-template-activated'/,'Approved PDF activation must refresh the checklist schema.');
