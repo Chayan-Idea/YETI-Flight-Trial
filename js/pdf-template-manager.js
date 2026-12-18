@@ -13,17 +13,22 @@
   if(!ids.length)errors.push('Checklist schema contains no checkpoints.');
   if(new Set(ids).size!==ids.length)errors.push('Checklist schema contains duplicate checkpoint IDs.');
   const rows=template?.rows||{};
-  ids.filter(id=>id!=='9.0').forEach(id=>{
-   const row=rows[id];
-   if(!Array.isArray(row)||row.length!==2||!Number.isInteger(row[0])||row[0]<1||row[0]>template.sourcePages||!Number.isFinite(row[1])||row[1]<0||row[1]>template.page.height)errors.push('Missing or invalid PDF row mapping: '+id);
-  });
-  const columns=template?.columns||{};
-  for(const key of ['passCenterX','failCenterX','notAvailableCenterX','remarksLeft','remarksRight']){
-   const value=columns[key];
-   if(!Number.isFinite(value)||value<0||value>template.page.width)errors.push('Missing or invalid required PDF cell coordinate: '+key);
+  const overlayMode=template?.mappingMode!=='web-checklist-fallback';
+  if(overlayMode){
+   ids.forEach(id=>{
+    const row=rows[id],page=Number(row?.[0]);
+    const geometry=(template.pageGeometries||[]).find(entry=>Number(entry.page)===page);
+    const pageHeight=Number(geometry?.height||template.page.height);
+    if(!Array.isArray(row)||row.length!==2||!Number.isInteger(page)||page<1||page>template.sourcePages||!Number.isFinite(row[1])||row[1]<0||row[1]>pageHeight)errors.push('Missing or invalid PDF row mapping: '+id);
+   });
+   const columns=template?.columns||{};
+   for(const key of ['passCenterX','failCenterX','notAvailableCenterX','remarksLeft','remarksRight']){
+    const value=columns[key];
+    if(!Number.isFinite(value)||value<0||value>template.page.width)errors.push('Missing or invalid required PDF cell coordinate: '+key);
+   }
+   if(['passCenterX','failCenterX','notAvailableCenterX'].every(key=>Number.isFinite(columns[key]))&&!(columns.passCenterX<columns.failCenterX&&columns.failCenterX<columns.notAvailableCenterX))errors.push('Status columns must be ordered Pass, Fail, Not Available.');
+   if(Number.isFinite(columns.notAvailableCenterX)&&Number.isFinite(columns.remarksLeft)&&columns.notAvailableCenterX>=columns.remarksLeft)errors.push('Not Available column must precede Remarks.');
   }
-  if(['passCenterX','failCenterX','notAvailableCenterX'].every(key=>Number.isFinite(columns[key]))&&!(columns.passCenterX<columns.failCenterX&&columns.failCenterX<columns.notAvailableCenterX))errors.push('Status columns must be ordered Pass, Fail, Not Available.');
-  if(Number.isFinite(columns.notAvailableCenterX)&&Number.isFinite(columns.remarksLeft)&&columns.notAvailableCenterX>=columns.remarksLeft)errors.push('Not Available column must precede Remarks.');
   return {valid:errors.length===0,errors,checkpointCount:ids.length,coordinateCount:Object.keys(rows).length};
  }
  let active=null,activeValidation=null;const registry=new Map();

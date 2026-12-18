@@ -38,6 +38,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr
           python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
+      - name: Run PDF publication regression tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Validate intake JSON and extract source PDF
         id: intake
         env:
@@ -147,8 +151,14 @@ jobs:
           digest=hashlib.sha256(pdf).hexdigest()
           if digest!=pkg["sourcePdf"]["sha256"] or pkg["activation"]["status"]!="approved": raise SystemExit("Published package verification failed.")
           ids=[i["id"] for s in pkg["sections"] for i in s["items"]]
-          if len(pkg["template"]["rows"])!=len(ids) or set(pkg["template"]["rows"])!=set(ids): raise SystemExit("Every extracted checkpoint must have a generated row mapping.")
-          print("Verified PDF-native package, dynamic checkpoint count, generated row mappings and PDF checksum:",digest)
+          mode=pkg.get("template",{}).get("mappingMode","source-pdf-overlay")
+          if mode not in ("source-pdf-overlay","web-checklist-fallback"): raise SystemExit("Unknown PDF mapping mode.")
+          if mode=="source-pdf-overlay":
+            if len(pkg["template"]["rows"])!=len(ids) or set(pkg["template"]["rows"])!=set(ids): raise SystemExit("Every extracted checkpoint must have a generated row mapping.")
+          elif pkg["template"].get("rows"): raise SystemExit("Fallback mode must not publish guessed PDF row coordinates.")
+          geometry=pkg.get("document",{}).get("pageGeometries",[])
+          if geometry and len(geometry)!=pkg["document"]["pageCount"]: raise SystemExit("Per-page geometry does not match the source PDF page count.")
+          print("Verified PDF-native package, dynamic checkpoint identity, mapping mode and source PDF checksum:",digest,mode)
           PY
       - name: Commit publication atomically
         run: |

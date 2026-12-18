@@ -1,0 +1,72 @@
+name: Daily Airworthiness PDF publication regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/auto-publish-daily-airworthiness-pdf.py'
+      - 'scripts/analyze-pdf-template.py'
+      - 'tests/test_daily_airworthiness_publication.py'
+      - 'template-inbox/regression-source.pdf'
+      - 'js/flight-preparation.js'
+      - '.github/workflows/daily-airworthiness-pdf-regression.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    name: Test real uploaded PDF and duplicate-row publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF extraction dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
+      - name: Run unit regression tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Run existing publisher integration suite
+        run: python tests/daily-airworthiness-auto-publisher.test.py
+      - name: Reconstruct the exact failed admin upload
+        run: |
+          python - <<'PY'
+          import base64,hashlib,json,pathlib
+          intake=json.loads(pathlib.Path('template-inbox/daily-airworthiness-upload.json').read_text())
+          pdf=base64.b64decode(intake['pdfBase64'],validate=True)
+          assert hashlib.sha256(pdf).hexdigest()==intake['sha256']
+          assert intake['sha256']=='169557ba81bc4d05de3e33be527e340aef3afe511ab7054b64b5fc0ab00659d1'
+          pathlib.Path('template-inbox/regression-source.pdf').write_bytes(pdf)
+          PY
+      - name: Analyse the exact failed admin upload
+        run: |
+          mkdir -p template-candidates
+          python scripts/analyze-pdf-template.py template-inbox/regression-source.pdf --output template-candidates/regression-candidate.json
+      - name: Publish the exact failed PDF in the isolated CI workspace
+        run: |
+          python scripts/auto-publish-daily-airworthiness-pdf.py --pdf template-inbox/regression-source.pdf --candidate template-candidates/regression-candidate.json
+      - name: Verify duplicate rows, numbering gaps and complete mappings
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib
+          manifest=pathlib.Path('js/daily-airworthiness-pdf-manifest.js').read_text()
+          line=next((x for x in manifest.splitlines() if 'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL' in x and '=' in x),None)
+          assert line, 'Active package pointer missing'
+          package_url=line.split('=',1)[1].strip().rstrip(';').strip().strip('"').strip("'")
+          package=json.loads(pathlib.Path(package_url.removeprefix('./')).read_text())
+          source=pathlib.Path('template-inbox/regression-source.pdf').read_bytes()
+          digest=hashlib.sha256(source).hexdigest()
+          assert package['activation']['status']=='approved'
+          assert package['sourcePdf']['sha256']==digest
+          items=[item for section in package['sections'] for item in section['items']]
+          row_keys=[item['id'] for item in items]
+          assert len(items)==63, f'Expected 63 extracted rows, got {len(items)}'
+          assert len(set(row_keys))==63, 'Internal row keys are not unique'
+          assert len(package['template']['rows'])==63, 'Not every physical row has a PDF mapping'
+          duplicate_ids=package['extraction'].get('duplicatePrintedIds', [])
+          assert duplicate_ids, 'Expected the failed source PDF to contain duplicate printed serials'
+          assert any(sum(item.get('displayId')==serial for item in items)>1 for serial in duplicate_ids), 'Duplicate printed serials were not all preserved'
+          assert package['extraction']['checkpointIdentity']=='unique-source-row-key-v1'
+          print('PASS: 63 physical rows, duplicate printed serials retained, unique internal keys, full coordinate map and exact PDF checksum.')
+          PY

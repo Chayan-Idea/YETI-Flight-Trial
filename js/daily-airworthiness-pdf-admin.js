@@ -57,11 +57,15 @@
   if(actual.toLowerCase()!==pendingSha.toLowerCase())throw Error('Published PDF checksum verification failed.');
   return true;
  }
- function showPublishedSuccess(){
+ function showPublishedSuccess(publication){
   try{sessionStorage.setItem('yetiDailyPdfPublishedSuccess',pendingSha);}catch(_){}
   pending=false;clearTimeout(timer);proceed.disabled=false;
   try{sessionStorage.removeItem('yetiDailyPdfPending');}catch(_){}
-  say('Published and verified. Refreshing…','success');
+  const count=Number(publication?.checkpointCount)||0;
+  const mode=publication?.mappingMode==='web-checklist-fallback'
+   ?'web checklist fallback (original PDF retained; no guessed overlay)'
+   :'source-PDF field mapping';
+  say('Published and verified: '+count+' checkpoints · '+mode+'. Refreshing…','success');
   setTimeout(()=>location.reload(),1200);
  }
 
@@ -85,7 +89,7 @@
    if(['validating','analysing','extracting','mapping','publishing','quality_check'].includes(s.state)){
     say('Publishing · '+String(s.state).toUpperCase()+'…');return;
    }
-   if(s.state==='published'){if(await verifyPublished(s)){showPublishedSuccess();return;}}
+   if(s.state==='published'){if(await verifyPublished(s)){showPublishedSuccess(s);return;}}
    say('Waiting for publication…');
   }catch(e){say('Status check failed. Retrying…','error');}
   finally{busy=false;if(pending)timer=setTimeout(poll,5000);}

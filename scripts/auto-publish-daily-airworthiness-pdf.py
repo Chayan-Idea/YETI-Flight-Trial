@@ -241,7 +241,7 @@ def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
                 below=[y for y in spanning if y>serial_y+0.5]
                 cell_top=max(above) if above else serial_y-10
                 cell_bottom=min(below) if below else serial_y+10
-                page_checkpoints.append((serial_y,str(item.get("id","")),cell_top,cell_bottom))
+                page_checkpoints.append((serial_y,str(item.get("rowKey",item.get("id",""))),cell_top,cell_bottom))
         for top,bottom in zip(horizontals,horizontals[1:]):
             height=bottom-top
             if height<4 or height>24: continue
@@ -335,10 +335,22 @@ def _clean_checkpoint_description(description, section_title):
                  "along X / longitudinal axis",title,flags=re.I)
     return title.strip()
 
+def _assign_internal_row_keys(checkpoints):
+    """Give every physical source row an identity independent of printed numbering."""
+    assigned=[]
+    for index,source in enumerate(checkpoints,1):
+        item=dict(source)
+        page=int(item.get("page",1) or 1)
+        item["sourceId"]=str(item.get("id","")).strip()
+        item["rowKey"]=f"p{page:03d}-r{index:04d}"
+        assigned.append(item)
+    return assigned
+
 def _sections(candidate, dynamic_fields=None):
     grouped=OrderedDict()
     for item in candidate.get("checkpointCandidates",[]):
-        ident=str(item.get("id","")).strip()
+        printed_id=str(item.get("sourceId",item.get("id",""))).strip()
+        ident=str(item.get("rowKey",item.get("id",""))).strip()
         section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
@@ -352,7 +364,7 @@ def _sections(candidate, dynamic_fields=None):
             raise ValueError("A checkpoint is missing its extracted ID; publication blocked.")
         if not title:
             title=f"[Description not extracted — verify source PDF, page {item.get('page','?')}]"
-        section_item={"id":ident,"title":title,"criteria":[]}
+        section_item={"id":ident,"displayId":printed_id,"title":title,"criteria":[]}
         section_item["valueFields"]=(dynamic_fields or {}).get(ident,[])
         grouped.setdefault(section,[]).append(section_item)
     return [{"title":title,"items":items} for title,items in grouped.items()]
@@ -365,75 +377,93 @@ def publish(pdf_path: Path, candidate_path: Path):
     candidate=json.loads(candidate_path.read_text(encoding="utf-8"))
     if candidate.get("sha256") and candidate["sha256"].lower()!=digest:
         raise ValueError("Extracted candidate checksum does not match the uploaded PDF.")
-    if candidate.get("duplicateCheckpointIds"):
-        raise ValueError("Duplicate checkpoint IDs detected in the new PDF; publication blocked.")
     found=candidate.get("checkpointCandidates",[])
     if not found:
         raise ValueError("No checklist checkpoints could be extracted from the new PDF.")
-    ids=[str(item.get("id","")).strip() for item in found]
-    if any(not ident for ident in ids) or len(set(ids))!=len(ids):
-        raise ValueError("Every checkpoint in the new PDF must have one unique, non-empty ID.")
+    # Printed serials may be duplicated or contain gaps. Physical rows receive
+    # unique internal keys; printed serials remain display-only metadata.
+    found=_assign_internal_row_keys(found)
+    candidate["checkpointCandidates"]=found
+    ids=[item["rowKey"] for item in found]
+    if len(set(ids))!=len(ids):
+        raise ValueError("Internal checkpoint row identity generation failed.")
     doc=fitz.open(stream=raw,filetype="pdf")
     if doc.is_encrypted and not doc.authenticate(""):
         raise ValueError("Encrypted PDF cannot be processed.")
     if len(doc)<1 or len(doc)!=int(candidate.get("pageCount",0)):
         raise ValueError("PDF page count and extracted page metadata do not match.")
     pages=list(doc)
-    dimensions={(round(p.rect.width,2),round(p.rect.height,2)) for p in pages}
-    if len(dimensions)!=1:
-        raise ValueError("Mixed page sizes are not yet supported for source-PDF overlay mapping.")
-    page_width,page_height=next(iter(dimensions))
-    dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,page_width)
-    sections=_sections(candidate,dynamic_fields)
-    if any(p.rotation!=0 for p in pages):
-        raise ValueError("Rotated PDF pages must be normalized before automatic overlay mapping.")
+    page_geometries=[{"page":index+1,"width":round(page.rect.width,3),
+        "height":round(page.rect.height,3),"rotation":int(page.rotation)} for index,page in enumerate(pages)]
+    page_width,page_height=page_geometries[0]["width"],page_geometries[0]["height"]
+    same_page_size=len({(round(p["width"],2),round(p["height"],2)) for p in page_geometries})==1
+    unrotated=all(p["rotation"]==0 for p in page_geometries)
+    mapping_mode="source-pdf-overlay" if same_page_size and unrotated else "web-checklist-fallback"
     rows={}
     row_heights={}
-    by_page={}
-    for item in found:
-        page=int(item.get("page",0));bbox=item.get("bbox") or []
-        if page<1 or page>len(pages) or len(bbox)!=4:
-            raise ValueError("Checkpoint "+str(item.get("id"))+" has invalid page geometry.")
-        x0,y0,x1,y1=map(float,bbox)
-        if not (0<=x0<=x1<=page_width and 0<=y0<=y1<=page_height):
-            raise ValueError("Checkpoint "+str(item.get("id"))+" lies outside its source page.")
-        page_meta=next((entry for entry in candidate.get("pages",[]) if int(entry.get("page",0))==page),{})
-        horizontal=[float(line["y"]) for line in page_meta.get("drawingLines",[])
-                    if line.get("orientation")=="horizontal"
-                    and float(line.get("x0",0))<=x0+1
-                    and float(line.get("x1",0))>=page_width*.75]
-        centre=(y0+y1)/2
-        above=[value for value in horizontal if value<=centre]
-        below=[value for value in horizontal if value>centre]
-        top=max(above) if above else y0
-        bottom=min(below) if below else None
-        if bottom is not None and 4<=bottom-top<=20:
-            row_top=top
-            row_heights[str(item["id"])]=bottom-top
-        else:
-            row_top=y0
-            row_heights[str(item["id"])]=max(6,min(18,y1-y0+3))
-        rows[str(item["id"])]=[page,row_top]
-        by_page.setdefault(page,[]).append((row_top,str(item["id"]),y1-y0))
-    for page,items in by_page.items():
-        items.sort()
-        for index,(center,ident,bbox_height) in enumerate(items):
-            if ident in row_heights and row_heights[ident]>bbox_height+2:
-                continue
-            next_center=items[index+1][0] if index+1<len(items) else None
-            gap=(next_center-center) if next_center is not None else None
-            row_heights[ident]=min(gap,12) if gap and 0.5<gap<=12 else max(6,min(18,bbox_height*2))
-    columns=_infer_columns(candidate,page_width)
-    header=_infer_header_fields(candidate,page_width,page_height)
-    special_fields=_infer_special_fields(candidate,page_width,page_height)
-    if "otherDetails" in special_fields:
-        box=special_fields["otherDetails"]
-        rows["9.0"]=[box["page"],box["y"]]
-        row_heights["9.0"]=box["height"]
-    # A source with no explicit status/remarks headers still becomes a working
-    # checklist. In that case the original PDF is shown unchanged and answers
-    # remain available in the web checklist; no guessed overlay coordinates.
-    version="v-"+digest[:12]+"-g6"
+    columns={}
+    header={}
+    special_fields={}
+    field_boxes={}
+    dynamic_fields={}
+    if mapping_mode=="source-pdf-overlay":
+        try:
+            columns=_infer_columns(candidate,page_width)
+            dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,page_width)
+            header=_infer_header_fields(candidate,page_width,page_height)
+            special_fields=_infer_special_fields(candidate,page_width,page_height)
+            by_page={}
+            for item in found:
+                page=int(item.get("page",0));bbox=item.get("bbox") or []
+                if page<1 or page>len(pages) or len(bbox)!=4:
+                    raise ValueError("Checkpoint "+str(item.get("sourceId",item.get("id")))+" has invalid page geometry.")
+                x0,y0,x1,y1=map(float,bbox)
+                if not (0<=x0<=x1<=page_width and 0<=y0<=y1<=page_height):
+                    raise ValueError("Checkpoint "+str(item.get("sourceId",item.get("id")))+" lies outside its source page.")
+                page_meta=next((entry for entry in candidate.get("pages",[]) if int(entry.get("page",0))==page),{})
+                horizontal=[float(line["y"]) for line in page_meta.get("drawingLines",[])
+                            if line.get("orientation")=="horizontal"
+                            and float(line.get("x0",0))<=x0+1
+                            and float(line.get("x1",0))>=page_width*.75]
+                centre=(y0+y1)/2
+                above=[value for value in horizontal if value<=centre]
+                below=[value for value in horizontal if value>centre]
+                top=max(above) if above else y0
+                bottom=min(below) if below else None
+                row_key=str(item["rowKey"])
+                if bottom is not None and 4<=bottom-top<=20:
+                    row_top=top
+                    row_heights[row_key]=bottom-top
+                else:
+                    row_top=y0
+                    row_heights[row_key]=max(6,min(18,y1-y0+3))
+                rows[row_key]=[page,row_top]
+                by_page.setdefault(page,[]).append((row_top,row_key,y1-y0))
+            for page,items in by_page.items():
+                items.sort()
+                for index,(center,ident,bbox_height) in enumerate(items):
+                    if ident in row_heights and row_heights[ident]>bbox_height+2:
+                        continue
+                    next_center=items[index+1][0] if index+1<len(items) else None
+                    gap=(next_center-center) if next_center is not None else None
+                    row_heights[ident]=min(gap,12) if gap and 0.5<gap<=12 else max(6,min(18,bbox_height*2))
+        except ValueError as error:
+            # A valid PDF with an unfamiliar table layout must still publish.
+            # Do not guess coordinates: retain the source PDF and use the full
+            # web checklist, while keeping the previous version safe.
+            mapping_mode="web-checklist-fallback"
+            rows={}
+            row_heights={}
+            columns={}
+            header={}
+            special_fields={}
+            field_boxes={}
+            dynamic_fields={}
+    sections=_sections(candidate,dynamic_fields)
+    # In fallback mode the original PDF remains the reference preview and all
+    # checklist answers are collected in the web interface; no guessed overlay
+    # coordinates are emitted for mixed-size, rotated or unfamiliar layouts.
+    version="v-"+digest[:12]+"-g8"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
@@ -458,10 +488,12 @@ def publish(pdf_path: Path, candidate_path: Path):
             "approvalReference":"GitHub Actions: source PDF checksum, extraction completeness, unique checkpoint identity and geometry validation",
             "approvalNote":"Checklist content, checkpoint count, IDs, sections, page count and row geometry were generated from this uploaded PDF only."},
           "document":{"templateId":TEMPLATE_ID,"version":version,"pageCount":len(pages),
-            "pageWidth":page_width,"pageHeight":page_height,"orientation":"landscape" if page_width>=page_height else "portrait",
+            "pageWidth":page_width,"pageHeight":page_height,"pageGeometries":page_geometries,
+            "orientation":"landscape" if page_width>=page_height else "portrait",
             "title":Path(candidate.get("sourceFile","Daily Airworthiness Checklist")).stem},
           "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
           "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
+            "mappingMode":mapping_mode,"pageGeometries":page_geometries,
             "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
             "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,
             "sourceColumns":[{"page":int(p.get("page",i+1)),"gridEdges":p.get("tableColumns",{}).get("gridEdges",[]),
@@ -470,9 +502,12 @@ def publish(pdf_path: Path, candidate_path: Path):
             "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"dynamicFieldCount":len(field_boxes),"sectionCount":sections_count,
+            "checkpointIdentity":"unique-source-row-key-v1",
+            "duplicatePrintedIds":candidate.get("duplicateCheckpointIds",[]),
             "numberingGaps":candidate.get("numberingGaps",[]),
             "numberingGapsAreInformational":True,
-            "pageCount":len(pages),"source":"uploaded-pdf","layoutStrategy":"adaptive-header-grid-v1",
+            "pageCount":len(pages),"source":"uploaded-pdf","mappingMode":mapping_mode,
+            "layoutStrategy":"adaptive-header-grid-v2",
             "sourceColumnCount":max((len(p.get("tableColumns",{}).get("columnRegions",[])) for p in candidate.get("pages",[])),default=0),
             "previousTemplateDependency":False}
         }
@@ -496,8 +531,10 @@ def publish(pdf_path: Path, candidate_path: Path):
     status={"state":"published","sourceSha256":digest,"templateId":TEMPLATE_ID,"version":version,
       "packageUrl":f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json",
       "checkpointCount":len(ids),"sectionCount":sections_count,"pageCount":len(pages),
+      "duplicatePrintedIds":candidate.get("duplicateCheckpointIds",[]),
       "numberingGaps":candidate.get("numberingGaps",[]),
-      "message":f"New PDF published with {len(ids)} extracted checkpoints and {len(field_boxes)} independently mapped value fields. Missing serial numbers were retained as numbering gaps; no checkpoints were invented.",
+      "mappingMode":mapping_mode,
+      "message":f"New PDF published with {len(ids)} extracted checkpoints. Mapping mode: {mapping_mode}. Missing serial numbers were retained as numbering gaps; no checkpoints were invented.",
       "updatedAt":datetime.now(timezone.utc).isoformat()}
     STATUS.write_text(json.dumps(status,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(status,indent=2))

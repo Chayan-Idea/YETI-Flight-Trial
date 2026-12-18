@@ -75,16 +75,47 @@ def test_checkpoint_count_is_not_fixed():
         status=json.loads(mod.STATUS.read_text())
         assert status["checkpointCount"]==37
 
-def test_duplicate_ids_fail_without_changing_active_pointer():
+def test_duplicate_printed_ids_publish_as_distinct_physical_rows():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,_=fixture(temp,64)
-        data=json.loads(candidate.read_text());data["checkpointCandidates"][-1]["id"]=data["checkpointCandidates"][0]["id"]
-        candidate.write_text(json.dumps(data));before=mod.MANIFEST.read_text()
-        try: mod.publish(pdf,candidate)
-        except ValueError as error: assert "unique" in str(error) or "Duplicate" in str(error)
-        else: raise AssertionError("Duplicate checkpoint IDs must be rejected.")
-        assert mod.MANIFEST.read_text()==before
-        assert not mod.STATUS.exists()
+        data=json.loads(candidate.read_text())
+        duplicate=data["checkpointCandidates"][0]["id"]
+        data["checkpointCandidates"][-1]["id"]=duplicate
+        data["duplicateCheckpointIds"]=[duplicate]
+        candidate.write_text(json.dumps(data))
+        mod.publish(pdf,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        assert status["state"]=="published" and status["checkpointCount"]==64
+        package=json.loads((temp/status["packageUrl"].removeprefix("./")).read_text())
+        items=[item for section in package["sections"] for item in section["items"]]
+        row_keys=[item["id"] for item in items]
+        display_ids=[item["displayId"] for item in items]
+        assert len(set(row_keys))==64
+        assert display_ids[0]==display_ids[-1]==duplicate
+        assert len(package["template"]["rows"])==64
+        assert package["extraction"]["duplicatePrintedIds"]==[duplicate]
+        assert mod.MANIFEST.read_text()!= 'window.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./old/package.json";'
+
+def test_mixed_page_sizes_publish_with_page_specific_preview_geometry():
+    with tempfile.TemporaryDirectory() as folder:
+        temp=Path(folder);pdf,candidate,_=fixture(temp,12)
+        doc=fitz.open()
+        doc.new_page(width=842,height=595)
+        doc.new_page(width=612,height=792)
+        doc.new_page(width=842,height=595)
+        replacement=temp/"mixed.pdf";doc.save(replacement);doc.close()
+        data=json.loads(candidate.read_text())
+        data["sha256"]=hashlib.sha256(replacement.read_bytes()).hexdigest()
+        candidate.write_text(json.dumps(data))
+        mod.publish(replacement,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        package=json.loads((temp/status["packageUrl"].removeprefix("./")).read_text())
+        assert status["state"]=="published"
+        assert status["mappingMode"]=="web-checklist-fallback"
+        assert [page["width"] for page in package["document"]["pageGeometries"]]==[842,612,842]
+        assert package["template"]["rows"]=={}
+        assert sum(len(section["items"]) for section in package["sections"])==12
+
 
 def test_source_checksum_mismatch_fails():
     with tempfile.TemporaryDirectory() as folder:
@@ -95,7 +126,7 @@ def test_source_checksum_mismatch_fails():
         else: raise AssertionError("Checksum mismatch must be rejected.")
 
 
-def test_missing_status_geometry_fails_closed():
+def test_missing_status_geometry_publishes_without_guessed_pdf_overlay():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,_=fixture(temp,12)
         data=json.loads(candidate.read_text())
@@ -103,12 +134,14 @@ def test_missing_status_geometry_fails_closed():
             page["words"]=[w for w in page["words"] if w["text"]=="Remarks"]
             page["drawingLines"]=[]
         candidate.write_text(json.dumps(data))
-        before=mod.MANIFEST.read_text()
-        try: mod.publish(pdf,candidate)
-        except ValueError as error: assert "geometry" in str(error).lower() or "status" in str(error).lower()
-        else: raise AssertionError("Missing status geometry must block publication.")
-        assert mod.MANIFEST.read_text()==before
-        assert not list((temp/"assets").rglob("template-package.json")) if (temp/"assets").exists() else True
+        mod.publish(pdf,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        assert status["state"]=="published"
+        assert status["mappingMode"]=="web-checklist-fallback"
+        package=json.loads((temp/status["packageUrl"].removeprefix("./")).read_text())
+        assert package["template"]["rows"]=={}
+        assert package["template"]["columns"]=={}
+        assert sum(len(section["items"]) for section in package["sections"])==12
 
 
 def test_special_cells_are_mapped_from_vector_rules():
@@ -214,9 +247,10 @@ if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
     test_same_pdf_retry_is_idempotent()
     test_checkpoint_count_is_not_fixed()
-    test_duplicate_ids_fail_without_changing_active_pointer()
+    test_duplicate_printed_ids_publish_as_distinct_physical_rows()
+    test_mixed_page_sizes_publish_with_page_specific_preview_geometry()
     test_source_checksum_mismatch_fails()
-    test_missing_status_geometry_fails_closed()
+    test_missing_status_geometry_publishes_without_guessed_pdf_overlay()
     test_special_cells_are_mapped_from_vector_rules()
     test_dynamic_uav_specification_fields_map_to_individual_cells()
     test_uploaded_reference_pdf_maps_all_four_uav_specification_cells()
