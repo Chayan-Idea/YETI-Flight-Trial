@@ -53,6 +53,30 @@ def label_y(lines,needles):
   line=norm(" ".join(w[4] for w in ws)).lower()
   if all(n in line for n in needles):return cy
  return None
+def header_value_box(page,needles,page_number):
+ lines=grouped_lines(page);rules=horizontal_rules(page,490.0,790.0)
+ for cy,ws in lines:
+  line=norm(" ".join(w[4] for w in ws)).lower()
+  if not all(n in line for n in needles):continue
+  label_right=max(w[2] for w in ws)
+  above=[y for y in rules if y<=cy+.1];below=[y for y in rules if y>cy+.1]
+  if not above or not below:return None
+  top,bottom=max(above),min(below)
+  xs=[]
+  for drawing in page.get_drawings():
+   for item in drawing.get("items",[]):
+    if item[0]!="l":continue
+    a,b=item[1],item[2]
+    if abs(a.x-b.x)<=.8 and min(a.y,b.y)<=top+.5 and max(a.y,b.y)>=bottom-.5 and (a.x+b.x)/2>label_right+.5:
+     xs.append((a.x+b.x)/2)
+  edges=[]
+  for x in sorted(xs):
+   if not edges or abs(x-edges[-1])>1:edges.append(x)
+  if len(edges)<2:return None
+  left,right=edges[0],edges[1]
+  if right-left<24 or bottom-top<3:return None
+  return {"page":page_number,"x":round(left+.8,2),"y":round(top+.4,2),"width":round(right-left-1.6,2),"height":round(bottom-top-.8,2)}
+ return None
 def analyse(pdf_path):
  raw=pdf_path.read_bytes();doc=fitz.open(stream=raw,filetype="pdf")
  if not doc or doc.page_count<1:raise ValueError("PDF contains no pages.")
@@ -67,7 +91,7 @@ def analyse(pdf_path):
    if pn>1 and signature_page is None:signature_page=pn
    continue
   cols=vertical_boundaries(page)
-  if len(cols)!=7:raise ValueError(f"Page {pn}: expected seven checklist column boundaries; detected {cols}.")
+  if len(cols) not in (6,7):raise ValueError(f"Page {pn}: expected six checklist boundaries (or seven for legacy layouts); detected {cols}.")
   if page_columns:
    ref=next(iter(page_columns.values()))
    if any(abs(a-b)>1.5 for a,b in zip(ref,cols)):raise ValueError(f"Page {pn}: checklist column geometry differs from the first checklist page.")
@@ -107,12 +131,16 @@ def analyse(pdf_path):
  for pn,page in enumerate(doc,1):
   page_header={}
   for key,needles in header_labels.items():
-   y=label_y(grouped_lines(page),needles)
-   if y is not None:page_header[key]={"page":pn,"x":552.0,"y":round(y-4.5,2),"width":231.0,"height":9.0}
+   box=header_value_box(page,needles,pn)
+   if box:page_header[key]=box
   if page_header:header_pages.append({"page":pn,"fields":page_header})
  header=next((entry["fields"] for entry in header_pages if entry["page"]==1),{})
  if not header.get("loadingDate") or not header.get("unloadingDate"):raise ValueError("Loading Date / Unloading Date header fields were not detected on source page 1.")
  first=geometries[0];cols=next(iter(page_columns.values()));special={}
+ if len(cols)==6:
+  detected_columns={"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[4],"remarksRight":cols[5]}
+ else:
+  detected_columns={"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[5],"remarksRight":cols[6]}
  required_header_keys=set(header_labels)
  header_continuations=[]
  if signature_page:
@@ -130,7 +158,7 @@ def analyse(pdf_path):
    if bottom-top>=20:special["checkerReviewer"]={"page":signature_page,"x":106.2,"y":round(top+1,2),"width":683.0,"height":round(bottom-top-2,2)}
   if "continuationDetails" in special and "checkerReviewer" in special and special["continuationDetails"]["y"]+special["continuationDetails"]["height"]>=special["checkerReviewer"]["y"]:
    raise ValueError("Continuation details block would overlap the page-2 signature cell.")
- template={"templateId":TEMPLATE_ID,"version":"candidate","sourcePages":doc.page_count,"mappingMode":"source-pdf-overlay","pageGeometries":geometries,"page":{"width":first["width"],"height":first["height"]},"rows":row_map,"rowGeometry":{"defaultHeight":13.04,"heights":row_heights},"sourceColumns":{"boundaries":cols},"columns":{"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[5],"remarksRight":cols[6]},"header":header,"headerPages":header_continuations,"fieldBoxes":{},"specialFields":special,"signatureMode":"source-signature-cell" if "checkerReviewer" in special else "append-signature-page"}
+ template={"templateId":TEMPLATE_ID,"version":"candidate","sourcePages":doc.page_count,"mappingMode":"source-pdf-overlay","pageGeometries":geometries,"page":{"width":first["width"],"height":first["height"]},"rows":row_map,"rowGeometry":{"defaultHeight":13.04,"heights":row_heights},"sourceColumns":{"boundaries":cols},"columns":detected_columns,"header":header,"headerPages":header_continuations,"fieldBoxes":{},"specialFields":special,"signatureMode":"source-signature-cell" if "checkerReviewer" in special else "append-signature-page"}
  return {"sections":sections,"template":template,"pageGeometries":geometries,"checkpointCount":total,"sectionCount":len(sections),"duplicateDisplayIds":sorted({x for x in ids if ids.count(x)>1}),"sha256":hashlib.sha256(raw).hexdigest(),"pageCount":doc.page_count}
 def main():
  ap=argparse.ArgumentParser();ap.add_argument("--pdf",required=True,type=Path);args=ap.parse_args()
