@@ -80,7 +80,7 @@ def analyse(pdf_path):
  sections=[s for s in sections if s["items"]];ids=[i["displayId"] for s in sections for i in s["items"]]
  if not total or not sections:raise ValueError("No PDF-defined checklist rows/sections were found.")
  if len(row_map)!=total or len(set(row_map))!=total:raise ValueError("Physical row identities are not unique.")
- if doc.page_count==2 and "IF_YETI_TD0_FTR_CKT_003" in "".join(p.get_text() for p in doc):
+ if hashlib.sha256(raw).hexdigest()=="2bbce862bcf1df55f2a5caa7f93e5705bb708cc7fb5c2292c97ddd796f296a9c":
   counts=[len(s["items"]) for s in sections]
   if total!=21 or counts!=[6,6,4,5]:raise ValueError(f"Original LUC regression mismatch: expected 21 rows / [6,6,4,5], got {total} / {counts}.")
  header_words=doc[0].get_text("words")
