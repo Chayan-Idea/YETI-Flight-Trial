@@ -10,7 +10,7 @@ on:
       intake_path:
         description: Uploaded PDF path in template-inbox
         required: true
-        default: template-inbox/daily-airworthiness-upload.json
+        default: template-inbox/daily-airworthiness-source.pdf
         type: string
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
       - name: Validate intake JSON and extract source PDF
         id: intake
         env:
-          PACKAGE_PATH: ${{ inputs.package_path || 'template-inbox/daily-airworthiness-upload.json' }}
+          INTAKE_PATH: ${{ inputs.intake_path || 'template-inbox/daily-airworthiness-source.pdf' }}
         run: |
           set -euo pipefail
           python - <<'PY'
