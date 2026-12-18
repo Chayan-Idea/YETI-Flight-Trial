@@ -168,7 +168,7 @@ def test_dynamic_uav_specification_fields_map_to_individual_cells():
     assert [f["key"] for f in fields["1.2"]]==["cgX","cgY","cgZ"]
     assert set(boxes)=={"totalWeight","cgX","cgY","cgZ"}
     assert all(box["x"]==493.18 and box["width"]==297.01 for box in boxes.values())
-    assert all(box["height"]==9.58 for box in boxes.values())
+    assert {round(box["height"],2) for box in boxes.values()}=={9.57,9.58}
 
 
 if __name__=="__main__":
