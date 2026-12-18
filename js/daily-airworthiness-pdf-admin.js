@@ -81,15 +81,16 @@
    const bytes=new Uint8Array(await f.arrayBuffer()),digest=await crypto.subtle.digest('SHA-256',bytes);
    const sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
    let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+   const jsonName='daily-airworthiness-source-'+new Date().toISOString().replace(/[-:.TZ]/g,'').slice(0,14)+'.json';
    const packageDoc={schemaVersion:1,packageType:'yeti-daily-airworthiness-pdf-intake',fileName:'daily-airworthiness-source.pdf',mimeType:'application/pdf',sizeBytes:bytes.length,sha256,generatedAt:new Date().toISOString(),pdfBase64:btoa(binary)};
    const blob=new Blob([JSON.stringify(packageDoc,null,2)],{type:'application/json'});
    if(blob.size>25*1024*1024)throw Error('Generated JSON package exceeds the GitHub upload limit. Please select a smaller PDF.');
    const objectUrl=URL.createObjectURL(blob),link=document.createElement('a');
-   link.href=objectUrl;link.download='daily-airworthiness-source.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+   link.href=objectUrl;link.download=jsonName;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
    pending=true;pendingSha=sha256;startedAt=Date.now();
    try{sessionStorage.setItem('yetiDailyPdfPending',JSON.stringify({sha256,startedAt}));}catch(_){}
    if(githubTab&&!githubTab.closed)githubTab.location.href=githubUploadUrl;else say('JSON downloaded. Open the GitHub upload folder manually: '+githubUploadUrl);
-   say('JSON package downloaded as daily-airworthiness-source.json. GitHub upload folder opened. Upload this JSON file into template-inbox and click Commit changes. GitHub Actions will then extract, map, validate and publish the new checklist and PDF preview automatically.');
+   say('JSON package downloaded as '+jsonName+'. GitHub upload folder opened. Upload this JSON file into template-inbox and click Commit changes. GitHub Actions will then extract, map, validate and publish the new checklist and PDF preview automatically.');
    candidateLink.hidden=false;candidateLink.textContent='GitHub upload folder: '+githubUploadUrl;
    poll();
   }catch(e){if(githubTab&&!githubTab.closed)githubTab.close();proceed.disabled=false;say('Could not generate the Daily Airworthiness JSON package: '+e.message,'error');}
