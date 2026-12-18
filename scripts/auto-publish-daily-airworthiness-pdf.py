@@ -321,7 +321,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     ids=[str(item.get("id","")).strip() for item in found]
     if any(not ident for ident in ids) or len(set(ids))!=len(ids):
         raise ValueError("Every checkpoint in the new PDF must have one unique, non-empty ID.")
-    dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,842)\n    sections=_sections(candidate,dynamic_fields)
+    dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,page_width)\n    sections=_sections(candidate,dynamic_fields)
     doc=fitz.open(stream=raw,filetype="pdf")
     if doc.is_encrypted and not doc.authenticate(""):
         raise ValueError("Encrypted PDF cannot be processed.")
