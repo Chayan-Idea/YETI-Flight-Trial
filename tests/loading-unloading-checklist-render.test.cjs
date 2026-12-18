@@ -1,10 +1,10 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const runtime=fs.readFileSync('js/flight-preparation.js','utf8');
-const dailyTab=html.match(/<button[^>]*id="dailyTabBtn"[^>]*>([\\s\\S]*?)<\\/button>/)?.[1]||'';
-const loadingTab=html.match(/<button[^>]*id="loadingTabBtn"[^>]*>([\\s\\S]*?)<\\/button>/)?.[1]||'';
-assert.match(loadingTab,/<span class="subtab-number">01B<\\/span>/,'Loading-Unloading must be numbered 01B.');
-assert.match(dailyTab,/<span class="subtab-number">01C<\\/span>/,'Daily Airworthiness must be numbered 01C.');
+const dailyTab=html.match(/<button[^>]*id="dailyTabBtn"[^>]*>([\s\S]*?)<\/button>/)?.[1]||'';
+const loadingTab=html.match(/<button[^>]*id="loadingTabBtn"[^>]*>([\s\S]*?)<\/button>/)?.[1]||'';
+assert.match(loadingTab,/<span class="subtab-number">01B<\/span>/,'Loading-Unloading must be numbered 01B.');
+assert.match(dailyTab,/<span class="subtab-number">01C<\/span>/,'Daily Airworthiness must be numbered 01C.');
 const required=['loadingUavNameId','loadingFrom','unloadingAt','loadingDate','unloadingDate','loadingSearch','loadingList','loadingSignaturePad'];
 for(const id of required)assert.match(html,new RegExp('id="'+id+'"'), 'Missing Loading-Unloading control: '+id);
 assert.doesNotMatch(runtime,/loadingTime/, 'Removed loadingTime control must not be referenced by Loading-Unloading runtime.');
