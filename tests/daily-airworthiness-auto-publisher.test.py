@@ -133,6 +133,44 @@ def test_special_cells_are_mapped_from_vector_rules():
     assert fields["checkerReviewer"]=={"page":2,"x":588.93,"y":326.05,"width":201.08,"height":26.42}
 
 
+
+def test_dynamic_uav_specification_fields_map_to_individual_cells():
+    candidate={"pages":[{"page":1,"words":[
+        {"text":"1.1","bbox":[75.25,107.77,83.41,114.23]},
+        {"text":"1.2","bbox":[75.25,126.92,83.41,133.38]},
+        {"text":"UAV","bbox":[328.81,107.77,339.92,114.23]},
+        {"text":"Total","bbox":[341.38,107.77,354.01,114.23]},
+        {"text":"weight","bbox":[355.47,107.77,373.23,114.23]},
+        {"text":"along","bbox":[318.88,117.35,333.27,123.8]},
+        {"text":"x","bbox":[334.73,117.35,337.53,123.8]},
+        {"text":"longitudinal","bbox":[338.99,117.35,372.33,123.8]},
+        {"text":"axis","bbox":[373.79,117.35,383.62,123.8]},
+        {"text":"along","bbox":[325.97,126.92,340.37,133.38]},
+        {"text":"y","bbox":[341.83,126.92,344.74,133.38]},
+        {"text":"lateral","bbox":[346.2,126.92,365.19,133.38]},
+        {"text":"axis","bbox":[366.65,126.92,376.48,133.38]},
+        {"text":"along","bbox":[324.91,136.5,339.3,142.95]},
+        {"text":"z","bbox":[340.76,136.5,343.31,142.95]},
+        {"text":"vertical","bbox":[344.77,136.5,366.44,142.95]},
+        {"text":"axis","bbox":[367.9,136.5,377.73,142.95]}
+    ],"drawingLines":[
+        *[{"orientation":"horizontal","y":y,"x0":53.26,"x1":790.19}
+          for y in (105.82,115.4,124.97,134.55,144.12)],
+        *[{"orientation":"vertical","x":x,"y0":105.64,"y1":144.3}
+          for x in (53.26,105.57,209.3,493.18,790.19)]
+    ]}]}
+    checkpoints=[
+      {"id":"1.1","page":1,"bbox":[75.25,107.77,83.41,114.23]},
+      {"id":"1.2","page":1,"bbox":[75.25,126.92,83.41,133.38]}
+    ]
+    fields,boxes=mod._infer_dynamic_value_fields(candidate,checkpoints,842)
+    assert [f["key"] for f in fields["1.1"]]==["totalWeight"]
+    assert [f["key"] for f in fields["1.2"]]==["cgX","cgY","cgZ"]
+    assert set(boxes)=={"totalWeight","cgX","cgY","cgZ"}
+    assert all(box["x"]==493.18 and box["width"]==297.01 for box in boxes.values())
+    assert all(box["height"]==9.58 for box in boxes.values())
+
+
 if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
     test_same_pdf_retry_is_idempotent()
@@ -140,5 +178,5 @@ if __name__=="__main__":
     test_duplicate_ids_fail_without_changing_active_pointer()
     test_source_checksum_mismatch_fails()
     test_missing_status_geometry_fails_closed()
-    test_special_cells_are_mapped_from_vector_rules()
+    test_special_cells_are_mapped_from_vector_rules()\n    test_dynamic_uav_specification_fields_map_to_individual_cells()
     print("PDF-native Daily Airworthiness publisher tests passed.")
