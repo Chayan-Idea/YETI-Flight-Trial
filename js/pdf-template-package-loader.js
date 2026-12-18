@@ -17,11 +17,17 @@
   if(!/^[a-f0-9]{64}$/i.test(pkg.sourcePdf?.sha256||''))errors.push('Source PDF SHA-256 missing or invalid.');
   if(!plain(pkg.template)||!Array.isArray(pkg.sections))errors.push('Template geometry and checklist sections are required.');
   if(pkg.template?.page?.width!==pkg.document?.pageWidth||pkg.template?.page?.height!==pkg.document?.pageHeight)errors.push('Page geometry mismatch.');
+  if(Array.isArray(pkg.document?.pageGeometries)){
+   if(pkg.document.pageGeometries.length!==pkg.document.pageCount)errors.push('Per-page geometry count does not match the source PDF.');
+   for(const [index,geometry] of pkg.document.pageGeometries.entries()){
+    if(!plain(geometry)||geometry.page!==index+1||!Number.isFinite(geometry.width)||geometry.width<=0||!Number.isFinite(geometry.height)||geometry.height<=0||![0,90,180,270].includes(geometry.rotation))errors.push('Invalid per-page PDF geometry: '+(index+1));
+   }
+  }
   if(pkg.template?.signatureMode!==undefined&&!['mapped-source-cell','append-signature-page'].includes(pkg.template.signatureMode))errors.push('Unsupported signature placement mode.');
   const ids=(pkg.sections||[]).flatMap(s=>(s.items||[]).map(i=>i.id));
   if(!ids.length)errors.push('No checklist checkpoints found.');
   if(new Set(ids).size!==ids.length)errors.push('Duplicate checkpoint IDs found.');
-  const requiresChecklistMap=pkg.activation?.status==='approved';
+  const requiresChecklistMap=pkg.activation?.status==='approved'&&pkg.template?.mappingMode!=='web-checklist-fallback';
   if(requiresChecklistMap){
    for(const id of ids.filter(id=>id!=='9.0')){
     const row=pkg.template?.rows?.[id];
