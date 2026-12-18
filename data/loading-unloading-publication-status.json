@@ -1,12 +1,12 @@
 {
   "state": "published",
   "sourceSha256": "102009e86b56a9c542ec4736a377920133429e8ddb45200fa1b1d544bab32902",
-  "version": "v-102009e86b56-g2",
+  "version": "v-102009e86b56-g3",
   "checkpointCount": 21,
   "sectionCount": 4,
   "pageCount": 2,
   "mappingMode": "source-pdf-overlay",
   "signatureMode": "source-signature-cell",
   "message": "Published 21 checkpoints in 4 PDF-defined sections.",
-  "updatedAt": "2026-12-18T09:40:43.077810+00:00"
+  "updatedAt": "2026-12-18T09:50:02.477909+00:00"
 }
