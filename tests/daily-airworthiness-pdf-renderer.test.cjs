@@ -23,7 +23,7 @@ assert(renderer.includes('PDF_PAGE_RENDER_TIMEOUT'),'Page rendering must have a 
 assert(sw.includes('./vendor/pdf-runtime/pdf.min.js')&&sw.includes('./vendor/pdf-runtime/pdf.worker.min.js')&&sw.includes('./vendor/pdf-runtime/pdf-lib.min.js'),'Service-worker shell must precache all PDF runtime assets');
 assert(sw.includes('pdfjs-dist@4.10.38'),'Existing Flight Trial SOP reader PDF.js cache support must remain intact');
 assert(/yeti-flight-trial-shell-v\d+/.test(sw),'Service-worker cache must use a versioned shell cache; the PDF publisher increments this version when activating a new package');
-assert(html.includes('pdf-overlay-renderer.js?v=40')&&html.includes('flight-preparation.js?v=35')&&html.includes('pdf-template-package-loader.js?v=6'),'Daily Airworthiness runtime consumers must receive fresh cache keys');
+assert(html.includes('pdf-overlay-renderer.js?v=41')&&html.includes('flight-preparation.js?v=35')&&html.includes('pdf-template-package-loader.js?v=6'),'Daily Airworthiness runtime consumers must receive fresh cache keys');
 assert(renderer.includes('drawSpecialTextPreview')&&renderer.includes('drawSpecialTextExport'),'Other Details text must render in the mapped source cell in preview and export');
 assert(renderer.includes('filter(p=>p&&typeof p.data===\'string\'&&mimeOf(p.data))'),'Shared renderer must accept valid evidence images without hard-coding DAC-only categories.');
 assert(!renderer.includes("(p.category||'daily')==='daily'"),'Photo category scope must not be hard-coded in the shared renderer.');
@@ -32,4 +32,5 @@ assert(renderer.includes('specialFields?.checkerReviewer'),'Checker/Reviewer sig
 assert(renderer.includes('drawContinuationDetailsPreview')&&renderer.includes('continuationDetailRows'),'Loading-Unloading user details must be drawn on the mapped continuation page in preview and export.');
 assert(renderer.includes('grid-template-columns:repeat(3')&&renderer.includes('grid-template-rows:repeat(2'),'Photo evidence must use a shared 2-row by 3-column grid.');
 assert(renderer.includes('buildPhotoEvidenceLayout')&&renderer.includes('protectedBottom'),'Photo evidence placement must flow from the last checklist row and protect mapped fields.');
+assert(renderer.includes('const previewRevisions=new WeakMap()')&&renderer.includes('isCurrentPreview(container,revision)'),'Concurrent DAC and Loading-Unloading preview renders must have independent cancellation state.');
 console.log('Daily Airworthiness local PDF runtime reliability checks passed.');
