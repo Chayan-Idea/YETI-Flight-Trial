@@ -105,7 +105,7 @@ def test_source_checksum_mismatch_fails():
         else: raise AssertionError("Checksum mismatch must be rejected.")
 
 
-def test_missing_status_geometry_fails_closed():
+def test_missing_status_geometry_publishes_without_guessed_pdf_overlay():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,_=fixture(temp,12)
         data=json.loads(candidate.read_text())
@@ -113,12 +113,14 @@ def test_missing_status_geometry_fails_closed():
             page["words"]=[w for w in page["words"] if w["text"]=="Remarks"]
             page["drawingLines"]=[]
         candidate.write_text(json.dumps(data))
-        before=mod.MANIFEST.read_text()
-        try: mod.publish(pdf,candidate)
-        except ValueError as error: assert "geometry" in str(error).lower() or "status" in str(error).lower()
-        else: raise AssertionError("Missing status geometry must block publication.")
-        assert mod.MANIFEST.read_text()==before
-        assert not list((temp/"assets").rglob("template-package.json")) if (temp/"assets").exists() else True
+        mod.publish(pdf,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        assert status["state"]=="published"
+        assert status["mappingMode"]=="web-checklist-fallback"
+        package=json.loads((temp/status["packageUrl"].removeprefix("./")).read_text())
+        assert package["template"]["rows"]=={}
+        assert package["template"]["columns"]=={}
+        assert len(package["sections"][0]["items"])==12
 
 
 def test_special_cells_are_mapped_from_vector_rules():
@@ -226,7 +228,7 @@ if __name__=="__main__":
     test_checkpoint_count_is_not_fixed()
     test_duplicate_printed_ids_publish_as_distinct_physical_rows()
     test_source_checksum_mismatch_fails()
-    test_missing_status_geometry_fails_closed()
+    test_missing_status_geometry_publishes_without_guessed_pdf_overlay()
     test_special_cells_are_mapped_from_vector_rules()
     test_dynamic_uav_specification_fields_map_to_individual_cells()
     test_uploaded_reference_pdf_maps_all_four_uav_specification_cells()
