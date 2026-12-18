@@ -69,7 +69,8 @@ class PublicationIdentityTests(unittest.TestCase):
         sections = PUBLISHER._sections({"checkpointCandidates": assigned})
         by_title = {section["title"]: [item["displayId"] for item in section["items"]]
                     for section in sections}
-        self.assertEqual(by_title["UAV Specification"], ["1.1", "1.2", "1.3", "1.4"])\n        self.assertEqual(by_title["Safety & Crew"], ["2.1"])
+        self.assertEqual(by_title["UAV Specification"], ["1.1", "1.2", "1.3", "1.4"])
+        self.assertEqual(by_title["Safety & Crew"], ["2.1"])
 
 
     def test_only_source_major_heading_is_a_section_not_decimal_subheadings(self):
