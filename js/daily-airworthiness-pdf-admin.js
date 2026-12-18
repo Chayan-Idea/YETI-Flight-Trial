@@ -12,7 +12,6 @@
  let pending=false,pendingSha='',startedAt=0,timer=null,busy=false;
  const say=(message,type='')=>{status.textContent=message;status.classList.toggle('is-success',type==='success');status.classList.toggle('is-error',type==='error');};
  const indicator=$('dailyPdfActiveIndicator');
- const admin=()=>document.body.dataset.yetiAuthRole==='admin';
  function showPostRefreshVerification(detail){
   if(!indicator||!admin()||!detail?.checklistAccurate||!detail?.previewReady)return;
   let expected='';try{expected=sessionStorage.getItem('yetiDailyPdfPublishedSuccess')||'';}catch(_){}
@@ -24,8 +23,8 @@
   try{sessionStorage.removeItem('yetiDailyPdfPublishedSuccess');}catch(_){}
  }
  window.addEventListener('yeti:daily-checklist-rendered',event=>showPostRefreshVerification(event.detail));
- if(window.YETI_DAILY_CHECKLIST_RENDERED)showPostRefreshVerification(window.YETI_DAILY_CHECKLIST_RENDERED);
  const admin=()=>document.body.dataset.yetiAuthRole==='admin';
+ if(window.YETI_DAILY_CHECKLIST_RENDERED)showPostRefreshVerification(window.YETI_DAILY_CHECKLIST_RENDERED);
  function showMode(isEdit){actions.hidden=!isEdit;read.classList.toggle('is-active',!isEdit);edit.classList.toggle('is-active',isEdit);read.setAttribute('aria-pressed',String(!isEdit));edit.setAttribute('aria-pressed',String(isEdit));}
  function syncAdminVisibility(){const allowed=admin();panel.hidden=!allowed;if(!allowed){showMode(false);if(indicator)indicator.hidden=true;}else if(window.YETI_DAILY_CHECKLIST_RENDERED)showPostRefreshVerification(window.YETI_DAILY_CHECKLIST_RENDERED);}
  syncAdminVisibility();
