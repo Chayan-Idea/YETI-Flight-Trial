@@ -281,9 +281,9 @@ jobs:
               && grep -q 'pdf-template-package-loader.js?v=6' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-bootstrap.js?v=3' /tmp/yeti-live-index.html \
               && grep -q 'pdf-coordinate-mapper.js?v=6' /tmp/yeti-live-index.html \
-              && grep -q 'loading-unloading-pdf-manifest.js?v=1' /tmp/yeti-live-index.html \\
-              && grep -q 'loading-unloading-pdf-bootstrap.js?v=1' /tmp/yeti-live-index.html \\
-              && grep -q 'loading-unloading-pdf-admin.js?v=2' /tmp/yeti-live-index.html \\
+              && grep -q 'loading-unloading-pdf-manifest.js?v=1' /tmp/yeti-live-index.html \
+              && grep -q 'loading-unloading-pdf-bootstrap.js?v=1' /tmp/yeti-live-index.html \
+              && grep -q 'loading-unloading-pdf-admin.js?v=2' /tmp/yeti-live-index.html \
               && grep -q 'flight-trial-sop-reader.css?v=4' /tmp/yeti-live-index.html; then
               ready=true
               break
