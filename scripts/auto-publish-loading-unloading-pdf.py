@@ -17,13 +17,13 @@ def grouped_lines(page):
   if g:g[1].append(w)
   else:groups.append([cy,[w]])
  return [(cy,sorted(ws,key=lambda w:w[0])) for cy,ws in sorted(groups,key=lambda x:x[0])]
-def horizontal_rules(page):
+def horizontal_rules(page,table_left,table_right):
  ys=[]
  for d in page.get_drawings():
   for item in d.get("items",[]):
    if item[0]!="l":continue
    a,b=item[1],item[2]
-   if abs(a.y-b.y)<=.8 and min(a.x,b.x)<=55 and max(a.x,b.x)>=690 and abs(a.x-b.x)>=630:ys.append((a.y+b.y)/2)
+   if abs(a.y-b.y)<=.8 and min(a.x,b.x)<=table_left+3 and max(a.x,b.x)>=table_right-3 and abs(a.x-b.x)>=(table_right-table_left-6):ys.append((a.y+b.y)/2)
  out=[]
  for y in sorted(ys):
   if not out or abs(y-out[-1])>1:out.append(y)
@@ -60,10 +60,10 @@ def analyse(pdf_path):
   for cy,ws in lines:
    if not ws:continue
    first=ws[0]
-   if first[0]<125 and re.fullmatch(r"\d+\.",str(first[4]).strip()):
+   if first[0]<columns[1] and re.fullmatch(r"\d+\.",str(first[4]).strip()):
     title=norm(str(first[4]).strip()+" "+" ".join(w[4] for w in ws[1:]))
     if title:events.append((cy,"section",title))
-   serial=next((w for w in ws if w[0]<122 and re.fullmatch(r"\d+\.\d+",str(w[4]).strip())),None)
+   serial=next((w for w in ws if columns[0]-2<=((w[0]+w[2])/2)<=columns[1]+2 and re.fullmatch(r"\d+\.\d+",str(w[4]).strip())),None)
    if serial:events.append((cy,"checkpoint",str(serial[4]).strip()))
   for cy,kind,value in sorted(events,key=lambda x:x[0]):
    if kind=="section":current={"title":value,"items":[]};sections.append(current);continue
