@@ -170,10 +170,16 @@ def _infer_header_fields(candidate, page_width, page_height):
     return boxes
 
 def _infer_special_fields(candidate,page_width,page_height):
-    """Map free-text Other Details and Checker/Reviewer signature cells below their printed labels."""
+    """Map special fields into their source-PDF table cells using the printed label and vector rules.
+
+    Checker/reviewer labels in real checklists commonly use '/', '&', '+', or
+    the word 'and'. The signature target is the blank cell immediately below
+    that label, bounded by the source PDF's horizontal and vertical rules.
+    No fixed coordinates or prior-template geometry are used.
+    """
     found={}
     patterns={"otherDetails":r"\bother\s+details\b",
-              "checkerReviewer":r"\bchecker\s*\+\s*reviewer\b|\bchecker\s+reviewer\b"}
+              "checkerReviewer":r"\bchecker\s*(?:/|&|\+|and)\s*reviewer\b(?:\s+signature)?|\bchecker\s+reviewer\b(?:\s+signature)?"}
     for group in _label_groups(candidate):
         band=_horizontal_cell_band(candidate,group["page"],group["centerY"])
         if not band: continue
@@ -465,7 +471,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # In fallback mode the original PDF remains the reference preview and all
     # checklist answers are collected in the web interface; no guessed overlay
     # coordinates are emitted for mixed-size, rotated or unfamiliar layouts.
-    version="v-"+digest[:12]+"-g10"
+    version="v-"+digest[:12]+"-g11"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
