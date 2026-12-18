@@ -352,9 +352,18 @@ def _sections(candidate, dynamic_fields=None):
         printed_id=str(item.get("sourceId",item.get("id",""))).strip()
         ident=str(item.get("rowKey",item.get("id",""))).strip()
         section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
+        source_title=str(item.get("descriptionCandidate","") or "").strip()
+        # The opening UAV mass/CG block has explicit semantic section boundaries.
+        # PDF text extraction can attach the next heading (for example GENERAL
+        # CHECKS) to the remaining CG rows when a heading spans/overlaps a row.
+        # Keep all three axis checks together based on their printed ID AND
+        # checkpoint wording; this is a source-specific rule, not a UI-only fix.
+        if printed_id == "1.1" and re.search(r"\\b(?:uav\\s+)?total\\s+weight\\b", source_title, re.I):
+            section = "UAV WEIGHT"
+        elif printed_id in {"1.2", "1.3", "1.4"} and re.search(r"\\bcg\\s+point\\b", source_title, re.I):
+            section = "UAV CG POINT"
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
-        source_title=str(item.get("descriptionCandidate","") or "").strip()
         title=_clean_checkpoint_description(source_title,section)
         # Preserve the source wording if heading separation would otherwise
         # erase the entire description. Never silently drop an extracted row.
@@ -463,7 +472,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # In fallback mode the original PDF remains the reference preview and all
     # checklist answers are collected in the web interface; no guessed overlay
     # coordinates are emitted for mixed-size, rotated or unfamiliar layouts.
-    version="v-"+digest[:12]+"-g8"
+    version="v-"+digest[:12]+"-g9"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
