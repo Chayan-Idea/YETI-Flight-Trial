@@ -226,7 +226,17 @@ def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
             if int(item.get("page",0))!=page_no: continue
             b=item.get("bbox") or []
             if len(b)==4:
-                page_checkpoints.append((sum((float(b[1]),float(b[3])))/2,str(item.get("id",""))))
+                serial_x=(float(b[0])+float(b[2]))/2
+                serial_y=(float(b[1])+float(b[3]))/2
+                spanning=sorted({round(float(line["y"]),2) for line in lines
+                    if line.get("orientation")=="horizontal"
+                    and float(line.get("x0",0))<=serial_x+0.5
+                    and float(line.get("x1",0))>=serial_x-0.5})
+                above=[y for y in spanning if y<=serial_y+0.5]
+                below=[y for y in spanning if y>serial_y+0.5]
+                cell_top=max(above) if above else serial_y-10
+                cell_bottom=min(below) if below else serial_y+10
+                page_checkpoints.append((serial_y,str(item.get("id","")),cell_top,cell_bottom))
         for top,bottom in zip(horizontals,horizontals[1:]):
             height=bottom-top
             if height<4 or height>24: continue
@@ -260,8 +270,12 @@ def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
             if not semantic: continue
             row_center=(top+bottom)/2
             if not page_checkpoints: continue
-            parent_y,parent_id=min(page_checkpoints,key=lambda entry:abs(entry[0]-row_center))
-            if abs(parent_y-row_center)>22: continue
+            containing=[entry for entry in page_checkpoints if entry[2]-0.5<=row_center<=entry[3]+0.5]
+            if containing:
+                parent_y,parent_id,_,_=min(containing,key=lambda entry:abs(entry[0]-row_center))
+            else:
+                parent_y,parent_id,_,_=min(page_checkpoints,key=lambda entry:abs(entry[0]-row_center))
+                if abs(parent_y-row_center)>10: continue
             low=label.casefold()
             if "weight" in low or "mass" in low:
                 key="totalWeight" if "total" in low or "uav" in low else "weight"
