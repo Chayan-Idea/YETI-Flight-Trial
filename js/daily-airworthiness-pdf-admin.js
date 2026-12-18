@@ -20,7 +20,7 @@
    const manifestResponse=await fetch('./js/daily-airworthiness-pdf-manifest.js?v='+Date.now(),{cache:'no-store'});
    if(!manifestResponse.ok)throw Error('Manifest unavailable');
    const manifestText=await manifestResponse.text();
-   const match=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*["']([^"']+)["']/);
+   const match=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["']([^"']+)["']/);
    if(!match)throw Error('Active package pointer missing');
    const packageResponse=await fetch(new URL(match[1],location.href).href+'?v='+Date.now(),{cache:'no-store'});
    if(!packageResponse.ok)throw Error('Active package unavailable');
