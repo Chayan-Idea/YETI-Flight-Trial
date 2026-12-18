@@ -8,6 +8,20 @@ class LoadingUnloadingPublicationTests(unittest.TestCase):
   self.source=ROOT/"tests"/"fixtures"/"YETI-Loading-Unloading-Checklist.pdf"
   if not self.source.exists():self.skipTest("Workflow must reconstruct the source PDF fixture before running this suite.")
   self.result=MOD.analyse(self.source)
+ def test_five_column_pdf_geometry_maps_pass_fail_and_remarks(self):
+  cols=[53.24,108.06,490.48,535.82,582.27,790.02]
+  mapped=MOD.column_mapping(cols)
+  self.assertAlmostEqual(mapped["passCenterX"],513.15,places=1)
+  self.assertAlmostEqual(mapped["failCenterX"],559.05,places=1)
+  self.assertAlmostEqual(mapped["remarksLeft"],582.27,places=1)
+  self.assertAlmostEqual(mapped["remarksRight"],790.02,places=1)
+ def test_legacy_six_column_geometry_remains_supported(self):
+  cols=[50,100,400,450,500,550,800]
+  mapped=MOD.column_mapping(cols)
+  self.assertEqual(mapped["remarksLeft"],550)
+  self.assertEqual(mapped["remarksRight"],800)
+ def test_unsupported_column_count_fails_closed(self):
+  with self.assertRaises(ValueError):MOD.column_mapping([50,100,200,300,400])
  def test_original_reference_pdf_structure(self):
   if self.result["sha256"]==ORIGINAL_SHA:
    self.assertEqual(self.result["checkpointCount"],21)
