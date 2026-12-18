@@ -31,23 +31,26 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
    const trial={loadingUavNameId:'YETI TEST 900',loadingFrom:'ORIGIN TEST',unloadingAt:'DESTINATION TEST',loadingDate:'18-12-2026',unloadingDate:'19-12-2026'};
    const canvas=document.createElement('canvas');canvas.width=96;canvas.height=64;
    const ctx=canvas.getContext('2d');ctx.fillStyle='#e8f3ec';ctx.fillRect(0,0,96,64);ctx.fillStyle='#16734a';ctx.fillRect(12,12,72,40);
-   const photo={id:'loading-photo-regression',category:'loading',name:'LOADING EVIDENCE TEST',remarks:'LOADING PHOTO REMARK TEST',data:canvas.toDataURL('image/png')};
+   const photos=Array.from({length:7},(_,index)=>({id:'loading-photo-regression-'+(index+1),category:'loading',name:'LOADING EVIDENCE TEST '+(index+1),remarks:'LOADING PHOTO REMARK TEST '+(index+1),data:canvas.toDataURL('image/png')}));
    const preview=document.createElement('div');preview.style.width='1000px';document.body.appendChild(preview);
-   await renderer.renderPreview(preview,active,active.package.template,null,[photo],{},trial);
-   const previewEvidence={pages:preview.querySelectorAll('.yeti-pdf-photo-page').length,images:preview.querySelectorAll('.yeti-pdf-photo-page img').length,caption:preview.textContent.includes('LOADING EVIDENCE TEST'),remarks:preview.textContent.includes('LOADING PHOTO REMARK TEST')};
-   const bytes=await renderer.exportPdf(active,active.package.template,null,[photo],{},trial);
+   await renderer.renderPreview(preview,active,active.package.template,null,photos,{},trial);
+   const firstGrid=preview.querySelector('.yeti-pdf-source-page .yeti-pdf-photo-page div[style*="grid-template-columns"]');
+   const previewEvidence={pages:preview.querySelectorAll('.yeti-pdf-photo-page').length,images:preview.querySelectorAll('.yeti-pdf-photo-page img').length,inlinePages:preview.querySelectorAll('.yeti-pdf-source-page .yeti-pdf-photo-page').length,columns:firstGrid?.style.gridTemplateColumns||'',caption:preview.textContent.includes('LOADING EVIDENCE TEST 1'),remarks:preview.textContent.includes('LOADING PHOTO REMARK TEST 1')};
+   const bytes=await renderer.exportPdf(active,active.package.template,null,photos,{},trial);
    const [pdfjs]=await renderer.libraries(),pdf=await pdfjs.getDocument({data:bytes}).promise;
    const pageTwo=await pdf.getPage(2),pageTwoContent=await pageTwo.getTextContent();
    const pageThree=await pdf.getPage(3),pageThreeContent=await pageThree.getTextContent();
-   return {version:active.package.document.version,headerPages:active.package.template.headerPages,pageCount:pdf.numPages,pageTwoText:pageTwoContent.items.map(item=>item.str).join(' '),pageThreeText:pageThreeContent.items.map(item=>item.str).join(' '),previewEvidence,acceptedPhotoCount:renderer.safePhotos([photo]).length};
+   return {version:active.package.document.version,headerPages:active.package.template.headerPages,pageCount:pdf.numPages,pageTwoText:pageTwoContent.items.map(item=>item.str).join(' '),pageThreeText:pageThreeContent.items.map(item=>item.str).join(' '),previewEvidence,acceptedPhotoCount:renderer.safePhotos(photos).length};
   });
   for(const value of ['YETI TEST 900','ORIGIN TEST','DESTINATION TEST','18-12-2026','19-12-2026'])
    assert(exportDiagnostics.pageTwoText.includes(value),'Second PDF page must contain user-entered field value: '+value+'; diagnostics: '+JSON.stringify(exportDiagnostics));
-  assert.equal(exportDiagnostics.acceptedPhotoCount,1,'Shared renderer must retain valid Loading-Unloading evidence photos.');
-  assert.deepEqual(exportDiagnostics.previewEvidence,{pages:1,images:1,caption:true,remarks:true},'Live PDF preview must show the Loading-Unloading photo evidence page.');
-  assert.equal(exportDiagnostics.pageCount,3,'One Loading-Unloading photo must append exactly one evidence page after the two source pages.');
-  for(const value of ['PHOTO EVIDENCE','LOADING EVIDENCE TEST','LOADING PHOTO REMARK TEST'])
-   assert(exportDiagnostics.pageThreeText.includes(value),'Exported photo evidence page must contain '+value+'; diagnostics: '+JSON.stringify(exportDiagnostics));
+  assert.equal(exportDiagnostics.acceptedPhotoCount,7,'Shared renderer must retain all valid Loading-Unloading evidence photos.');
+  assert.deepEqual(exportDiagnostics.previewEvidence,{pages:2,images:7,inlinePages:1,columns:'repeat(3,minmax(0,1fr))',caption:true,remarks:true},'Live preview must flow six photos into a 2-row × 3-column grid on the available source page, then continue remaining evidence on an appended page.');
+  assert.equal(exportDiagnostics.pageCount,3,'Seven photos must place six on the existing continuation page and append exactly one overflow evidence page.');
+  for(const value of ['PHOTO EVIDENCE','LOADING EVIDENCE TEST 1','LOADING EVIDENCE TEST 6','LOADING PHOTO REMARK TEST 6'])
+   assert(exportDiagnostics.pageTwoText.includes(value),'Inline evidence on source page 2 must contain '+value+'; diagnostics: '+JSON.stringify(exportDiagnostics));
+  for(const value of ['PHOTO EVIDENCE','LOADING EVIDENCE TEST 7','LOADING PHOTO REMARK TEST 7'])
+   assert(exportDiagnostics.pageThreeText.includes(value),'Overflow evidence page must contain '+value+'; diagnostics: '+JSON.stringify(exportDiagnostics));
   assert.deepEqual(pageErrors,[],'Application must not throw uncaught JavaScript exceptions during checklist startup or PDF export.');
   process.stdout.write('Live Loading-Unloading checklist and page-2 input export test passed: '+JSON.stringify(result)+'\n');
  }finally{await browser.close()}
