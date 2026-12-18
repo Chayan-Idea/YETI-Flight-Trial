@@ -38,6 +38,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr
           python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
+      - name: Run PDF publication regression tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Validate intake JSON and extract source PDF
         id: intake
         env:
