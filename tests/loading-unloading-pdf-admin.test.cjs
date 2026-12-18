@@ -4,6 +4,8 @@ const runtime=fs.readFileSync('js/flight-preparation.js','utf8');
 const bootstrap=fs.readFileSync('js/loading-unloading-pdf-bootstrap.js','utf8');
 const admin=fs.readFileSync('js/loading-unloading-pdf-admin.js','utf8');
 const publisher=fs.readFileSync('scripts/auto-publish-loading-unloading-pdf.py','utf8');
+const dailyWorkflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake.yml','utf8');
+const loadingWorkflow=fs.readFileSync('.github/workflows/loading-unloading-pdf-intake.yml','utf8');
 assert.match(html,/id="loadingUnloadingPdfAdmin"/);
 assert.match(html,/id="loadingUnloadingPdfInput"/);
 assert.match(html,/id="loadingPdfProceedBtn"/);
@@ -19,6 +21,9 @@ assert.match(admin,/yeti-loading-unloading-pdf-intake/);
 assert.match(admin,/loading-unloading-'\+/);
 assert.match(publisher,/total!=21 or counts!=\[6,6,4,5\]/); // exact baseline structural regression is validated by the Python suite
 assert.match(publisher,/signatureMode/);
+assert.match(loadingWorkflow,/template-inbox\/loading-unloading-\*\.json/);
+assert.match(dailyWorkflow,/template-inbox\/daily-airworthiness-\*/);
+assert.doesNotMatch(dailyWorkflow,/template-inbox\/\*\*/);
 assert.match(publisher,/p\{pn:03d\}-r\{total\+1:04d\}/);
 assert.match(runtime,/LOADING_BASE\.map/);
 console.log('PASS: Loading-Unloading has an independent Admin JSON intake, verified PDF package bootstrap and PDF-driven checklist renderer.');
