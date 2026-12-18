@@ -28,6 +28,17 @@ def horizontal_rules(page):
  for y in sorted(ys):
   if not out or abs(y-out[-1])>1:out.append(y)
  return out
+def vertical_boundaries(page):
+ xs=[]
+ for drawing in page.get_drawings():
+  for item in drawing.get("items",[]):
+   if item[0]!="l":continue
+   a,b=item[1],item[2]
+   if abs(a.x-b.x)<=.8 and abs(a.y-b.y)>=35 and 45<=((a.x+b.x)/2)<=810:xs.append((a.x+b.x)/2)
+ out=[]
+ for x in sorted(xs):
+  if not out or abs(x-out[-1])>1:out.append(x)
+ return out
 def cell_text(words,x0,x1,top,bottom):
  selected=[w for w in words if x0<=((w[0]+w[2])/2)<x1 and top-.4<=((w[1]+w[3])/2)<=bottom+.4]
  selected.sort(key=lambda w:(((w[1]+w[3])/2),w[0]));lines=[]
@@ -39,7 +50,7 @@ def cell_text(words,x0,x1,top,bottom):
 def analyse(pdf_path):
  raw=pdf_path.read_bytes();doc=fitz.open(stream=raw,filetype="pdf")
  if not doc:raise ValueError("PDF contains no pages.")
- sections=[];row_map={};row_heights={};geometries=[];total=0;current=None
+ sections=[];row_map={};row_heights={};geometries=[];page_columns=[];total=0;current=None
  for pi,page in enumerate(doc):
   pn=pi+1;width,height=float(page.rect.width),float(page.rect.height)
   geometries.append({"page":pn,"width":round(width,3),"height":round(height,3),"rotation":int(page.rotation)})
@@ -61,7 +72,7 @@ def analyse(pdf_path):
    if not before or not after:raise ValueError(f"Checkpoint {value} on page {pn} has no complete row boundaries.")
    top,bottom=max(before),min(after)
    if bottom-top<5 or bottom-top>80:raise ValueError(f"Checkpoint {value} has implausible row height.")
-   task=cell_text(words,121,436.9,top,bottom);expected=cell_text(words,437,613,top,bottom)
+   task=cell_text(words,columns[1],columns[2],top,bottom);expected=cell_text(words,columns[2],columns[3],top,bottom)
    if not task or not expected:raise ValueError(f"Checkpoint {value}: task/expected cell extraction is incomplete.")
    ident=f"p{pn:03d}-r{total+1:04d}"
    current["items"].append({"id":ident,"displayId":value,"title":task,"expected":expected})
@@ -76,12 +87,12 @@ def analyse(pdf_path):
  date=next((w for w in header_words if str(w[4]).strip().lower()=="date:"),None)
  time=next((w for w in header_words if str(w[4]).strip().lower()=="time:"),None)
  if not date or not time:raise ValueError("Source PDF Date/Time labels were not detected.")
- def box(word,key):return {"page":1,"x":640,"y":round((word[1]+word[3])/2-4.5,2),"width":146,"height":9}
+ def box(word,key):\n  x=round(float(word[2])+3,2)\n  return {"page":1,"x":x,"y":round((word[1]+word[3])/2-4.5,2),"width":round(first["width"]-x-8,2),"height":9}
  first=geometries[0]
  template={"templateId":TEMPLATE_ID,"version":"candidate","sourcePages":doc.page_count,"mappingMode":"source-pdf-overlay",
   "pageGeometries":geometries,"page":{"width":first["width"],"height":first["height"]},"rows":row_map,
   "rowGeometry":{"defaultHeight":13.04,"heights":row_heights},
-  "columns":{"passCenterX":633.7,"failCenterX":674.4,"remarksLeft":694.3,"remarksRight":792.08},
+  "sourceColumns":{"boundaries":page_columns[0]},"columns":{"passCenterX":round((page_columns[0][3]+page_columns[0][4])/2,2),"failCenterX":round((page_columns[0][4]+page_columns[0][5])/2,2),"remarksLeft":page_columns[0][5],"remarksRight":page_columns[0][6]},
   "header":{"loadingDate":box(date,"loadingDate"),"loadingTime":box(time,"loadingTime")},
   "fieldBoxes":{},"specialFields":{},"signatureMode":"append-signature-page"}
  return {"sections":sections,"template":template,"pageGeometries":geometries,"checkpointCount":total,"sectionCount":len(sections),
