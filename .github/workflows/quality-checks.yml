@@ -224,6 +224,8 @@ jobs:
         run: node tests/flight-data-review.test.cjs
       - name: Run Daily Airworthiness PDF admin intake checks
         run: node tests/daily-airworthiness-pdf-admin.test.cjs
+      - name: Run Loading-Unloading checklist render regression checks
+        run: node tests/loading-unloading-checklist-render.test.cjs
       - name: Run Daily Airworthiness text-input record-counter regression checks
         run: node tests/daily-airworthiness-record-counter.test.cjs
       - name: Run Daily Airworthiness GitHub Actions intake workflow checks
@@ -361,6 +363,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}pdf-runtime-smoke.html" -o /tmp/yeti-pdf-runtime-smoke.html
           grep -q 'runYetiPdfRuntimeSmoke' /tmp/yeti-pdf-runtime-smoke.html
           SITE_URL="$SITE_URL" node tests/pdf-runtime-live.e2e.cjs
+          SITE_URL="$SITE_URL" node tests/loading-unloading-checklist-live.e2e.cjs
           echo "Stage 3 PASS — GitHub Pages serves the SOP reader and isolated Flight Data Review with all pinned local runtime assets."
           echo "- Live URL: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
 
