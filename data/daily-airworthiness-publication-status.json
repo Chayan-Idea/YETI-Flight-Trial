@@ -1,8 +1,15 @@
 {
-  "state": "mapping",
+  "state": "published",
   "sourceSha256": "3a77853c117a9ea76f67294f1803ea06527b3f9a594ac5f248f89fc0037c162a",
-  "message": "Generating checklist sections, checkpoint IDs and PDF coordinates directly from the uploaded document.",
-  "updatedAt": "2026-12-18T07:06:28.264937+00:00",
-  "checkpointCandidates": 62,
-  "pageCount": 2
-}\n
+  "templateId": "IF_YETI_TD0_FTR_CKT_005",
+  "version": "v-3a77853c117a-g6",
+  "packageUrl": "./assets/templates/IF_YETI_TD0_FTR_CKT_005/v-3a77853c117a-g6/template-package.json",
+  "checkpointCount": 62,
+  "sectionCount": 17,
+  "pageCount": 2,
+  "numberingGaps": [
+    "4.4.5"
+  ],
+  "message": "New PDF published with 62 extracted checkpoints and 0 independently mapped value fields. Missing serial numbers were retained as numbering gaps; no checkpoints were invented.",
+  "updatedAt": "2026-12-18T07:06:29.857460+00:00"
+}
