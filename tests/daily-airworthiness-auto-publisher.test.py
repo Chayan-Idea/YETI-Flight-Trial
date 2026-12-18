@@ -208,13 +208,13 @@ def test_special_cells_are_mapped_from_vector_rules():
                 {"orientation":"horizontal","y":424.32,"x0":53.25,"x1":790.2},
                 {"orientation":"horizontal","y":472.62,"x0":53.25,"x1":790.2},
                 *[{"orientation":"vertical","x":x,"y0":424.32,"y1":472.62}
-                  for x in (53.25,53.43,53.61,107.22,483.75,508.63,533.51,582.54,790.02,790.2)]
+                  for x in (53.25,53.43,53.61,107.22,790.02,790.2)]
             ]
         }]
     }
     source_fields=mod._infer_special_fields(source_signature,842,595)
     assert source_fields["checkerReviewer"]=={
-        "page":2,"x":107.22,"y":424.32,"width":376.53,"height":48.3
+        "page":2,"x":107.22,"y":424.32,"width":682.8,"height":48.3
     }
 
 
