@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'template-inbox/daily-airworthiness-upload.json'
+      - 'template-inbox/daily-airworthiness-source.pdf'
   workflow_dispatch:
     inputs:
-      package_path:
-        description: Intake JSON path in template-inbox
+      intake_path:
+        description: Uploaded PDF path in template-inbox
         required: true
         default: template-inbox/daily-airworthiness-upload.json
         type: string
@@ -46,14 +46,17 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import base64,hashlib,json,os,pathlib
-          path=pathlib.Path(os.environ["PACKAGE_PATH"])
-          if not str(path).startswith("template-inbox/") or not path.is_file(): raise SystemExit("Intake JSON must be committed under template-inbox/.")
-          data=json.loads(path.read_text(encoding="utf-8"))
-          if data.get("schemaVersion")!=1 or data.get("packageType")!="yeti-daily-airworthiness-pdf-intake": raise SystemExit("Unsupported intake JSON schema.")
-          raw=base64.b64decode(data.get("pdfBase64",""),validate=True)
+          path=pathlib.Path(os.environ["INTAKE_PATH"])
+          if not str(path).startswith("template-inbox/") or not path.is_file(): raise SystemExit("Uploaded PDF must be committed under template-inbox/.")
+          if path.suffix.lower()==".pdf":
+            raw=path.read_bytes()
+          else:
+            data=json.loads(path.read_text(encoding="utf-8"))
+            if data.get("schemaVersion")!=1 or data.get("packageType")!="yeti-daily-airworthiness-pdf-intake": raise SystemExit("Unsupported intake JSON schema.")
+            raw=base64.b64decode(data.get("pdfBase64",""),validate=True)
+            if hashlib.sha256(raw).hexdigest()!=data.get("sha256"): raise SystemExit("PDF SHA-256 does not match the uploaded JSON.")
           if not raw.startswith(b"%PDF-") or not 100<=len(raw)<=18*1024*1024: raise SystemExit("PDF signature or size is invalid.")
           digest=hashlib.sha256(raw).hexdigest()
-          if digest!=data.get("sha256"): raise SystemExit("PDF SHA-256 does not match the uploaded JSON.")
           pathlib.Path("template-inbox/daily-airworthiness-source.pdf").write_bytes(raw)
           with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("sha256="+digest+"\n")
           PY
