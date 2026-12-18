@@ -21,6 +21,7 @@ assert.match(admin,/yeti-loading-unloading-pdf-intake/);
 assert.match(admin,/loading-unloading-'\+/);
 assert.match(publisher,/total!=21 or counts!=\[6,6,4,5\]/); // exact baseline structural regression is validated by the Python suite
 assert.match(publisher,/signatureMode/);
+assert.match(publisher,/continuationDetails/,'Publisher must map user-entered details to the continuation page.');
 assert.match(loadingWorkflow,/template-inbox\/loading-unloading-\*\.json/);
 assert.match(dailyWorkflow,/template-inbox\/daily-airworthiness-\*/);
 assert.doesNotMatch(dailyWorkflow,/template-inbox\/\*\*/);
