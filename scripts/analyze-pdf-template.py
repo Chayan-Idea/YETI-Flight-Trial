@@ -69,7 +69,7 @@ def _is_section_heading(row,columns):
         words=list(row["words"])
     if not words: return None
     words.sort(key=lambda w:w[0]);token=str(words[0][4]).strip()
-    if not SECTION_NUMBER.fullmatch(token): return None
+    if (not SECTION_NUMBER.fullmatch(token)) or (not columns.get("gridDetected") and not re.fullmatch(r"\d+\.",token)): return None
     title=" ".join(str(w[4]) for w in words[1:]).strip()
     centre=(min(float(w[0]) for w in words)+max(float(w[2]) for w in words))/2
     if len(title)<2: return None
