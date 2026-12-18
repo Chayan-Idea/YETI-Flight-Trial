@@ -7,7 +7,7 @@ assert(workflow.includes("      - 'template-inbox/**'"),"Workflow must trigger f
 assert(workflow.includes('ref: ${{ github.sha }}'),"Workflow must check out the exact upload commit, not a moving main branch.");
 assert(workflow.includes('git","diff-tree","--root","--no-commit-id","--name-only","-r",os.environ["GITHUB_SHA"]'),"Workflow must derive changed paths from the exact Git commit.");
 assert(workflow.includes("json_candidates if json_candidates else pdf_candidates"),"When GitHub commits both the Admin JSON package and a PDF copy, the embedded JSON package must be selected as the authoritative input.");
-assert(workflow.includes("INTAKE_PATH") && workflow.includes("Expected exactly one newly committed Daily Airworthiness PDF or intake JSON"),"Workflow must fail clearly when no unique intake file is found.");
+assert(workflow.includes("INTAKE_PATH") && workflow.includes("Expected exactly one changed Daily Airworthiness intake JSON"),"Workflow must fail clearly when no unique intake file is found.");
 assert(workflow.includes('if path.suffix.lower()==".pdf"'));
 assert(workflow.includes("raw=path.read_bytes()"),"Workflow must accept the binary PDF committed directly by GitHub Pages.");
 assert(workflow.includes('"state":"validating"'));
