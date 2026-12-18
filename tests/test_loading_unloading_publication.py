@@ -39,4 +39,13 @@ class LoadingUnloadingPublicationTests(unittest.TestCase):
   header=self.result["template"]["header"]
   for key in ["loadingUavNameId","loadingFrom","loadingDate","unloadingAt","unloadingDate"]:
    self.assertIn(key,header)
+
+ def test_signature_continuation_page_is_mapped_without_checklist_grid(self):
+  box=self.result["template"]["specialFields"].get("checkerReviewer")
+  self.assertIsNotNone(box);self.assertEqual(box["page"],2)
+  self.assertGreater(box["width"],600);self.assertGreater(box["height"],20)
+ def test_header_labels_match_uploaded_pdf(self):
+  header=self.result["template"]["header"]
+  for key in ["loadingUavNameId","loadingFrom","loadingDate","unloadingAt","unloadingDate"]:
+   self.assertIn(key,header)
 if __name__=="__main__":unittest.main()
