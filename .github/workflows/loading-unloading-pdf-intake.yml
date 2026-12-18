@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -34,7 +34,7 @@ jobs:
       - name: Reconstruct and verify uploaded PDF JSON
         id: intake
         env:
-          INPUT_PATH: \${{ inputs.intake_path || '' }}
+          INPUT_PATH: ${{ inputs.intake_path || '' }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -72,7 +72,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_loading_unloading_publication.py' -v
       - name: Publish PDF-native Loading-Unloading package
         env:
-          SHA: \${{ steps.intake.outputs.sha256 }}
+          SHA: ${{ steps.intake.outputs.sha256 }}
         run: |
           set -euo pipefail
           python scripts/auto-publish-loading-unloading-pdf.py --pdf template-inbox/loading-unloading-source.pdf
@@ -101,7 +101,7 @@ jobs:
       - name: Record safe failure without replacing active package
         if: failure()
         env:
-          SHA: \${{ steps.intake.outputs.sha256 }}
+          SHA: ${{ steps.intake.outputs.sha256 }}
         run: |
           set +e
           python - <<'PY'
