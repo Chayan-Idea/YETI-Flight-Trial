@@ -451,11 +451,16 @@ def publish(pdf_path: Path, candidate_path: Path):
           "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
           "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
             "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
-            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,"header":header,"fieldBoxes":field_boxes,"specialFields":special_fields,
+            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,
+            "sourceColumns":[{"page":int(p.get("page",i+1)),"gridEdges":p.get("tableColumns",{}).get("gridEdges",[]),
+              "regions":p.get("tableColumns",{}).get("columnRegions",[])} for i,p in enumerate(candidate.get("pages",[]))],
+            "header":header,"fieldBoxes":field_boxes,"specialFields":special_fields,
             "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"dynamicFieldCount":len(field_boxes),"sectionCount":sections_count,
-            "pageCount":len(pages),"source":"uploaded-pdf","previousTemplateDependency":False}
+            "pageCount":len(pages),"source":"uploaded-pdf","layoutStrategy":"adaptive-header-grid-v1",
+            "sourceColumnCount":max((len(p.get("tableColumns",{}).get("columnRegions",[])) for p in candidate.get("pages",[])),default=0),
+            "previousTemplateDependency":False}
         }
         package_path.write_text(json.dumps(package,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     manifest=MANIFEST.read_text(encoding="utf-8")

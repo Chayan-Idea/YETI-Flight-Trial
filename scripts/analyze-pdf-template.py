@@ -8,11 +8,72 @@ from pathlib import Path
 import fitz
 
 CHECKPOINT = re.compile(r"^\d+(?:\.\d+){1,3}$")
-SECTION_NUMBER = re.compile(r"^\d+\.$")
-SERIAL_X_MAX = 120
-CONTENT_X_MIN = 88
-CONTENT_X_MAX = 500
-ROW_TOLERANCE = 2.2
+SECTION_NUMBER = re.compile(r"^\d+(?:\.\d+)?\.?$")
+
+def _cluster_rows(words):
+    """Group text baselines using each word's font geometry."""
+    clusters=[]
+    for word in sorted(words,key=lambda w:((w[1]+w[3])/2,w[0])):
+        cy=(float(word[1])+float(word[3]))/2
+        tol=max(1.0,min(3.2,(float(word[3])-float(word[1]))*.38))
+        row=next((r for r in reversed(clusters) if abs(r["cy"]-cy)<=max(tol,r["tol"])),None)
+        if row is None:
+            row={"cy":cy,"tol":tol,"words":[]};clusters.append(row)
+        row["words"].append(word)
+        row["cy"]=sum((float(w[1])+float(w[3]))/2 for w in row["words"])/len(row["words"])
+        row["tol"]=max(row["tol"],tol)
+    for row in clusters: row["words"].sort(key=lambda w:w[0])
+    return sorted(clusters,key=lambda r:r["cy"])
+
+def _table_columns(page,words):
+    """Discover serial/checklist columns from the Sl. No header and its vector grid."""
+    header_rows=_cluster_rows(words)
+    header=next((r for r in header_rows if "sl." in " ".join(str(w[4]).casefold() for w in r["words"]) and "no" in " ".join(str(w[4]).casefold() for w in r["words"])),None)
+    if not header:
+        # PDFs without a detectable table grid remain review-only candidates.
+        serials=[w for w in words if CHECKPOINT.fullmatch(str(w[4]).strip()) or str(w[4]).strip()=="9"]
+        if not serials: raise ValueError(f"Page {page.number+1}: no checkpoint identifiers were found.")
+        serial_left=max(0,min(float(w[0]) for w in serials)-4)
+        serial_right=max(float(w[2]) for w in serials)+4
+        return {"serialLeft":serial_left,"serialRight":serial_right,"checklistLeft":serial_right,
+                "checklistRight":float(page.rect.width),"gridEdges":[],"columnRegions":[],"gridDetected":False}
+    labels=[w for w in header["words"] if str(w[4]).casefold() in ("sl.","no")]
+    left_label=min(float(w[0]) for w in labels);right_label=max(float(w[2]) for w in labels)
+    y0=min(float(w[1]) for w in header["words"]);y1=max(float(w[3]) for w in header["words"])
+    edges=[]
+    for drawing in page.get_drawings():
+        for item in drawing.get("items",[]):
+            if item[0]=="l":
+                a,b=item[1],item[2]
+                if abs(a.x-b.x)<=.8 and min(a.y,b.y)<=y1+2 and max(a.y,b.y)>=y0-2: edges.append((a.x+b.x)/2)
+            elif item[0]=="re":
+                rect=item[1]
+                if rect.y0<=y1+2 and rect.y1>=y0-2: edges.extend((rect.x0,rect.x1))
+    edges=sorted({round(float(x),2) for x in edges if 0<=x<=page.rect.width})
+    lefts=[x for x in edges if x<=left_label+1];rights=[x for x in edges if x>right_label+1]
+    if not lefts or len(rights)<2: raise ValueError(f"Page {page.number+1}: table grid does not define serial and checklist columns.")
+    serial_left=max(lefts);serial_right=rights[0];checklist_right=rights[1]
+    if serial_right-serial_left<12 or checklist_right-serial_right<40: raise ValueError("Detected checklist columns are too narrow to map safely.")
+    regions=[]
+    for left,right in zip(edges,edges[1:]):
+        if right-left<3: continue
+        labels=[str(w[4]) for w in header["words"]
+                if left-0.5<=((float(w[0])+float(w[2]))/2)<=right+0.5]
+        regions.append({"left":left,"right":right,"header":" ".join(labels).strip()})
+    return {"serialLeft":serial_left,"serialRight":serial_right,"checklistLeft":serial_right,
+            "checklistRight":checklist_right,"gridEdges":edges,"columnRegions":regions,"gridDetected":True}
+
+def _is_section_heading(row,columns):
+    words=[w for w in row["words"] if columns["checklistLeft"]+1<=((float(w[0])+float(w[2]))/2)<=columns["checklistRight"]-1]
+    if not columns.get("gridDetected"):
+        words=list(row["words"])
+    if not words: return None
+    words.sort(key=lambda w:w[0]);token=str(words[0][4]).strip()
+    if (not SECTION_NUMBER.fullmatch(token)) or (not columns.get("gridDetected") and not re.fullmatch(r"\d+\.",token)): return None
+    title=" ".join(str(w[4]) for w in words[1:]).strip()
+    if len(title)<2: return None
+    return title
+
 
 def _ocr_words(page):
     """Return PyMuPDF-compatible word tuples and confidence values for image-only pages."""
@@ -45,17 +106,7 @@ def _ocr_words(page):
     return words, (round(sum(confidences) / len(confidences), 1) if confidences else 0)
 
 def _rows(page, words=None):
-    words = page.get_text("words", sort=True) if words is None else words
-    clusters=[]
-    for word in sorted(words, key=lambda w: ((w[1]+w[3])/2, w[0])):
-        cy=(word[1]+word[3])/2
-        match=next((row for row in clusters if abs(row["cy"]-cy)<=ROW_TOLERANCE),None)
-        if match is None:
-            match={"cy":cy,"words":[]};clusters.append(match)
-        match["words"].append(word)
-    for row in clusters:
-        row["words"].sort(key=lambda w:w[0])
-    return sorted(clusters,key=lambda row:row["cy"])
+    return _cluster_rows(page.get_text("words",sort=True) if words is None else words)
 
 def _drawing_geometry(page):
     """Capture vector table rules in PDF points for deterministic cell mapping."""
@@ -100,20 +151,19 @@ def analyse(source: Path):
         if len(words) < 4 or (len(words) < 12 and bool(page.get_images(full=True))):
             words,ocr_confidence=_ocr_words(page)
             extraction_method="ocr"
-        rows=_rows(page,words)
+        rows=_cluster_rows(words)
+        columns=_table_columns(page,words)
         serial_rows=[]
         section_rows=set()
         for row_index,row in enumerate(rows):
             row_words=row["words"]
-            for index,word in enumerate(row_words):
-                token=word[4].strip()
-                if SECTION_NUMBER.fullmatch(token) and float(word[0])>250:
-                    heading=" ".join(w[4] for w in row_words[index+1:] if w[0]<CONTENT_X_MAX).strip()
-                    if heading:
-                        latest_section=heading
-                        section_rows.add(row_index)
-            serial=next((w for w in row_words if float(w[0])<SERIAL_X_MAX and
-                         (w[4].strip()=="9" or CHECKPOINT.fullmatch(w[4].strip()))),None)
+            heading=_is_section_heading(row,columns)
+            if heading:
+                latest_section=heading
+                section_rows.add(row_index)
+            serial=next((w for w in row_words if
+                         columns["serialLeft"]-1<=((float(w[0])+float(w[2]))/2)<=columns["serialRight"]+1 and
+                         (str(w[4]).strip()=="9" or CHECKPOINT.fullmatch(str(w[4]).strip()))),None)
             if serial:
                 ident="9.0" if serial[4].strip()=="9" else serial[4].strip()
                 serial_rows.append((row_index,ident,serial,latest_section or f"Page {page_index+1}"))
@@ -125,19 +175,16 @@ def analyse(source: Path):
                 if content_row_index in section_rows:
                     continue
                 content_words=[w for w in rows[content_row_index]["words"]
-                               if float(w[0])>=CONTENT_X_MIN and float(w[0])<CONTENT_X_MAX]
-                # Subsection labels are positioned in the same horizontal band as
-                # some checklist descriptions. Exclude the label and everything
-                # after its standalone numbered marker, not the checklist wording.
-                section_marker=next((i for i,w in enumerate(content_words)
-                    if float(w[0])>250 and SECTION_NUMBER.fullmatch(w[4].strip())),None)
-                if section_marker is not None:
-                    content_words=content_words[:section_marker]
+                               if columns["checklistLeft"]+1<=((float(w[0])+float(w[2]))/2)<=columns["checklistRight"]-1]
                 if content_words:
-                    content_lines.append(" ".join(w[4] for w in content_words).strip())
+                    first=str(content_words[0][4]).strip()
+                    centre=(min(float(w[0]) for w in content_words)+max(float(w[2]) for w in content_words))/2
+                    if SECTION_NUMBER.fullmatch(first) and centre>columns["checklistLeft"]+(columns["checklistRight"]-columns["checklistLeft"])*.35:
+                        continue
+                    content_lines.append(" ".join(str(w[4]) for w in content_words).strip())
             text=" ".join(line for line in content_lines if line).strip()
             if ident=="9.0":
-                text=text or "Other details"
+                text="Other details" if re.search(r"\bother\s+details\b"," ".join(str(w[4]) for w in words),re.I) else text
             item={"id":ident,"page":page_index+1,
                 "bbox":[round(float(v),2) for v in serial[:4]],
                 "descriptionCandidate":text,"sectionTitleCandidate":section_title,
@@ -153,7 +200,7 @@ def analyse(source: Path):
                             round(max(w[2] for w in row_words),2),round(max(w[3] for w in row_words),2)]})
         page_text="\n".join(item["text"] for item in text_lines)
         pages.append({"page":page_index+1,"width":round(page.rect.width,3),
-            "height":round(page.rect.height,3),"rotation":page.rotation,
+            "height":round(page.rect.height,3),"rotation":page.rotation,"tableColumns":columns,
             "text":page_text,"textLines":text_lines,"words":[{"text":str(w[4]),"bbox":[round(float(v),2) for v in w[:4]]} for w in words],"extractionMethod":extraction_method,
             "ocrMeanConfidence":ocr_confidence,"checkpointCandidates":page_candidates,
             "drawingCount":len(page.get_drawings()),"drawingLines":_drawing_geometry(page)})

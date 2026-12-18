@@ -35,6 +35,7 @@ on:
       - 'template-inbox/daily-airworthiness-source-*.json'
       - 'template-inbox/daily-airworthiness-source-*.json'
       - 'scripts/analyze-pdf-template.py'
+      - 'tests/daily-airworthiness-adaptive-extraction.test.py'
       - 'scripts/auto-publish-daily-airworthiness-pdf.py'
       - 'scripts/build-pdf-review-package.py'
       - 'tests/daily-airworthiness-pdf-admin.test.cjs'
@@ -43,6 +44,7 @@ on:
       - 'tests/daily-airworthiness-auto-publisher.test.py'
       - 'tests/daily-airworthiness-pdf-admin.test.cjs'
       - 'tests/daily-airworthiness-pdf-renderer.test.cjs'
+      - 'tests/pdf-intake.test.py'
       - 'js/pdf-overlay-renderer.js'
       - 'js/pdf-template-bootstrap.js'
       - 'js/pdf-template-package-loader.js'
@@ -95,8 +97,10 @@ on:
       - 'template-inbox/daily-airworthiness-upload.json'
       - 'template-inbox/daily-airworthiness-source-*.json'
       - 'scripts/analyze-pdf-template.py'
+      - 'tests/daily-airworthiness-adaptive-extraction.test.py'
       - 'scripts/auto-publish-daily-airworthiness-pdf.py'
       - 'scripts/analyze-pdf-template.py'
+      - 'tests/daily-airworthiness-adaptive-extraction.test.py'
       - 'tests/daily-airworthiness-auto-publisher.test.py'
       - 'tests/daily-airworthiness-pdf-intake-workflow.test.cjs'
       - 'tests/pdf-intake.test.py'
@@ -212,6 +216,7 @@ jobs:
           python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
           python -m py_compile scripts/analyze-pdf-template.py scripts/auto-publish-daily-airworthiness-pdf.py
           python tests/daily-airworthiness-auto-publisher.test.py
+          python tests/daily-airworthiness-adaptive-extraction.test.py
           python tests/pdf-intake.test.py
       - name: Run production package inclusion and cache checks
         run: node tests/production-build.test.cjs
