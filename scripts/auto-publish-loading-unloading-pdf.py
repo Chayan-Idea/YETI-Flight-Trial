@@ -102,11 +102,17 @@ def analyse(pdf_path):
  if hashlib.sha256(raw).hexdigest()==EXPECTED_REFERENCE_SHA:
   counts=[len(s["items"]) for s in sections]
   if total!=21 or counts!=[6,6,4,5]:raise ValueError(f"Reference PDF regression mismatch: expected 21 checkpoints / [6,6,4,5], got {total} / {counts}.")
- header_lines=grouped_lines(doc[0]);header={}
- for key,needles in {"loadingUavNameId":["uav","name/id"],"loadingFrom":["loading","location"],"loadingDate":["loading","date"],"unloadingAt":["unloading","location"],"unloadingDate":["unloading","date"]}.items():
-  y=label_y(header_lines,needles)
-  if y is not None:header[key]={"page":1,"x":552.0,"y":round(y-4.5,2),"width":231.0,"height":9.0}
- if not header.get("loadingDate") or not header.get("unloadingDate"):raise ValueError("Loading Date / Unloading Date header fields were not detected.")
+ header_labels={"loadingUavNameId":["uav","name/id"],"loadingFrom":["loading","location"],"loadingDate":["loading","date"],"unloadingAt":["unloading","location"],"unloadingDate":["unloading","date"]}
+ header_pages=[]
+ for pn,page in enumerate(doc,1):
+  page_header={}
+  for key,needles in header_labels.items():
+   y=label_y(grouped_lines(page),needles)
+   if y is not None:page_header[key]={"page":pn,"x":552.0,"y":round(y-4.5,2),"width":231.0,"height":9.0}
+  if page_header:header_pages.append({"page":pn,"fields":page_header})
+ header=next((entry["fields"] for entry in header_pages if entry["page"]==1),{})
+ if not header.get("loadingDate") or not header.get("unloadingDate"):raise ValueError("Loading Date / Unloading Date header fields were not detected on source page 1.")
+ header_continuations=[entry for entry in header_pages if entry["page"]>1]
  first=geometries[0];cols=next(iter(page_columns.values()));special={}
  if signature_page:
   srules=horizontal_rules(doc[signature_page-1],53.0,791.0)
@@ -114,12 +120,12 @@ def analyse(pdf_path):
   if candidates:
    top=min(candidates);bottom=max(candidates)
    if bottom-top>=20:special["checkerReviewer"]={"page":signature_page,"x":106.2,"y":round(top+1,2),"width":683.0,"height":round(bottom-top-2,2)}
- template={"templateId":TEMPLATE_ID,"version":"candidate","sourcePages":doc.page_count,"mappingMode":"source-pdf-overlay","pageGeometries":geometries,"page":{"width":first["width"],"height":first["height"]},"rows":row_map,"rowGeometry":{"defaultHeight":13.04,"heights":row_heights},"sourceColumns":{"boundaries":cols},"columns":{"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[5],"remarksRight":cols[6]},"header":header,"fieldBoxes":{},"specialFields":special,"signatureMode":"source-signature-cell" if "checkerReviewer" in special else "append-signature-page"}
+ template={"templateId":TEMPLATE_ID,"version":"candidate","sourcePages":doc.page_count,"mappingMode":"source-pdf-overlay","pageGeometries":geometries,"page":{"width":first["width"],"height":first["height"]},"rows":row_map,"rowGeometry":{"defaultHeight":13.04,"heights":row_heights},"sourceColumns":{"boundaries":cols},"columns":{"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[5],"remarksRight":cols[6]},"header":header,"headerPages":header_continuations,"fieldBoxes":{},"specialFields":special,"signatureMode":"source-signature-cell" if "checkerReviewer" in special else "append-signature-page"}
  return {"sections":sections,"template":template,"pageGeometries":geometries,"checkpointCount":total,"sectionCount":len(sections),"duplicateDisplayIds":sorted({x for x in ids if ids.count(x)>1}),"sha256":hashlib.sha256(raw).hexdigest(),"pageCount":doc.page_count}
 def main():
  ap=argparse.ArgumentParser();ap.add_argument("--pdf",required=True,type=Path);args=ap.parse_args()
  if not args.pdf.is_file() or args.pdf.suffix.lower()!=".pdf":raise SystemExit("Input must be an existing PDF.")
- result=analyse(args.pdf);digest=result["sha256"];version="v-"+digest[:12]+"-g2"
+ result=analyse(args.pdf);digest=result["sha256"];version="v-"+digest[:12]+"-g3"
  out=ROOT/"assets/templates"/TEMPLATE_ID/version;out.mkdir(parents=True,exist_ok=True)
  pdf_name="Loading-Unloading-Checklist.pdf";shutil.copyfile(args.pdf,out/pdf_name);result["template"]["version"]=version
  pkg={"packageVersion":1,"activation":{"status":"approved","approvedAt":datetime.now(timezone.utc).isoformat(),"approvedBy":"YETI Loading-Unloading PDF intake validation","approvalReference":"Automatic source-PDF structural, text and geometry validation"},"document":{"templateId":TEMPLATE_ID,"version":version,"pageCount":result["pageCount"],"pageWidth":result["pageGeometries"][0]["width"],"pageHeight":result["pageGeometries"][0]["height"],"pageGeometries":result["pageGeometries"],"orientation":"landscape" if result["pageGeometries"][0]["width"]>=result["pageGeometries"][0]["height"] else "portrait","title":"Loading & Unloading Checklist"},"sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{pdf_name}","sha256":digest},"template":result["template"],"sections":result["sections"],"extraction":{"method":"PyMuPDF text plus page-aware vector table geometry","checkpointCount":result["checkpointCount"],"sectionCount":result["sectionCount"],"duplicateDisplayIds":result["duplicateDisplayIds"],"numberingGaps":[]}}
