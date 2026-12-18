@@ -9,7 +9,7 @@ assert.match(html,/id="loadingUnloadingPdfInput"/);
 assert.match(html,/id="loadingPdfProceedBtn"/);
 assert.match(html,/loading-unloading-pdf-manifest\.js\?v=1/);
 assert.match(html,/loading-unloading-pdf-bootstrap\.js\?v=1/);
-assert.match(html,/loading-unloading-pdf-admin\.js\?v=1/);
+assert.match(html,/loading-unloading-pdf-admin\.js\?v=2/);
 assert.match(runtime,/let LOADING_BASE=window\.YETI_LOADING_UNLOADING_SECTIONS/);
 assert.match(runtime,/yeti:loading-pdf-template-activated/);
 assert.match(runtime,/YETI_ACTIVE_LOADING_PDF_TEMPLATE/);
