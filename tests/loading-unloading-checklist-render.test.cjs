@@ -1,0 +1,13 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const runtime=fs.readFileSync('js/flight-preparation.js','utf8');
+const required=['loadingUavNameId','loadingFrom','unloadingAt','loadingDate','unloadingDate','loadingSearch','loadingList','loadingSignaturePad'];
+for(const id of required)assert.match(html,new RegExp('id="'+id+'"'), 'Missing Loading-Unloading control: '+id);
+assert.doesNotMatch(runtime,/loadingTime/, 'Removed loadingTime control must not be referenced by Loading-Unloading runtime.');
+assert.match(runtime,/const field=\$\(id\);if\(field\)field\.addEventListener\('input'/,'Optional form controls must be null-guarded before event binding.');
+assert.doesNotMatch(runtime,/forEach\(id=>\$\(id\)\.addEventListener/,'No unguarded dynamic form-field event binding is allowed.');
+assert.match(runtime,/restoreChecklistState\(\);renderLoadingChecklist\(\);/,'Checklist rows must render during initial page startup after state restoration.');
+assert.match(runtime,/function renderLoadingChecklist\(\)/,'Loading-Unloading row renderer must exist.');
+assert.match(runtime,/window\.addEventListener\('yeti:loading-pdf-template-activated'/,'Approved PDF activation must refresh the checklist schema.');
+assert.match(runtime,/LOADING_BASE=structuredClone\(sections\);/,'PDF-defined sections must replace the fallback checklist after activation.');
+console.log('PASS: Loading-Unloading checklist startup binds only existing controls and renders the full checklist.');
