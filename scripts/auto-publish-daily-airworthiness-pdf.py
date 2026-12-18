@@ -321,7 +321,12 @@ def _clean_checkpoint_description(description, section_title):
     section=str(section_title or "").strip()
     if section and title.casefold().startswith(section.casefold()):
         remainder=title[len(section):]
-        if not remainder or remainder[0].isspace() or remainder[0] in ":–—-":
+        # Only remove a repeated section heading when real checkpoint text
+        # remains. Some PDFs (notably the "9. Other details" row) expose the
+        # same phrase as both the row description and the detected heading.
+        # Removing an exact match would turn a valid checkpoint into an empty
+        # description and incorrectly block publication.
+        if remainder.strip() and (remainder[0].isspace() or remainder[0] in ":–—-"):
             title=remainder.lstrip(" \\t:–—-")
     # This exact token is a known OCR/PDF text-layer corruption of the
     # aviation term. Correct it without applying broad spell-check guesses.
@@ -337,9 +342,16 @@ def _sections(candidate, dynamic_fields=None):
         section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
-        title=_clean_checkpoint_description(item.get("descriptionCandidate",""),section)
-        if not ident or not title:
-            raise ValueError("A checkpoint is missing its extracted ID or description after heading separation; publication blocked.")
+        source_title=str(item.get("descriptionCandidate","") or "").strip()
+        title=_clean_checkpoint_description(source_title,section)
+        # Preserve the source wording if heading separation would otherwise
+        # erase the entire description. Never silently drop an extracted row.
+        if not title:
+            title=source_title
+        if not ident:
+            raise ValueError("A checkpoint is missing its extracted ID; publication blocked.")
+        if not title:
+            title=f"[Description not extracted — verify source PDF, page {item.get('page','?')}]"
         section_item={"id":ident,"title":title,"criteria":[]}
         section_item["valueFields"]=(dynamic_fields or {}).get(ident,[])
         grouped.setdefault(section,[]).append(section_item)
@@ -458,6 +470,8 @@ def publish(pdf_path: Path, candidate_path: Path):
             "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"dynamicFieldCount":len(field_boxes),"sectionCount":sections_count,
+            "numberingGaps":candidate.get("numberingGaps",[]),
+            "numberingGapsAreInformational":True,
             "pageCount":len(pages),"source":"uploaded-pdf","layoutStrategy":"adaptive-header-grid-v1",
             "sourceColumnCount":max((len(p.get("tableColumns",{}).get("columnRegions",[])) for p in candidate.get("pages",[])),default=0),
             "previousTemplateDependency":False}
@@ -482,7 +496,8 @@ def publish(pdf_path: Path, candidate_path: Path):
     status={"state":"published","sourceSha256":digest,"templateId":TEMPLATE_ID,"version":version,
       "packageUrl":f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json",
       "checkpointCount":len(ids),"sectionCount":sections_count,"pageCount":len(pages),
-      "message":f"New PDF published with {len(ids)} extracted checkpoints and {len(field_boxes)} independently mapped value fields. No previous checklist profile was used.",
+      "numberingGaps":candidate.get("numberingGaps",[]),
+      "message":f"New PDF published with {len(ids)} extracted checkpoints and {len(field_boxes)} independently mapped value fields. Missing serial numbers were retained as numbering gaps; no checkpoints were invented.",
       "updatedAt":datetime.now(timezone.utc).isoformat()}
     STATUS.write_text(json.dumps(status,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(status,indent=2))

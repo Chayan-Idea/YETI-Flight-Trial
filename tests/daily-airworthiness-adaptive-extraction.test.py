@@ -67,3 +67,20 @@ with tempfile.TemporaryDirectory() as tmp:
     assert by_id["9.0"]["descriptionCandidate"]=="Other details",by_id["9.0"]
     assert result["pages"][0]["tableColumns"]["serialRight"]==145
 print("Adaptive PDF extraction tests passed: shifted columns, merged multi-line cells, section headings and Other Details.")
+
+
+# A gap in source numbering is informational, not a publication blocker.
+# Exact heading/description matches must also survive cleanup (e.g. 9. Other details).
+publisher_spec=importlib.util.spec_from_file_location(
+    "publisher",ROOT/"scripts/auto-publish-daily-airworthiness-pdf.py")
+publisher=importlib.util.module_from_spec(publisher_spec);publisher_spec.loader.exec_module(publisher)
+sections=publisher._sections({"checkpointCandidates":[
+    {"id":"4.1","page":1,"descriptionCandidate":"Wing inspection","sectionTitleCandidate":"Wing inspection"},
+    {"id":"4.3","page":1,"descriptionCandidate":"Tail inspection","sectionTitleCandidate":"Tail inspection"},
+    {"id":"9.0","page":2,"descriptionCandidate":"Other details","sectionTitleCandidate":"Other details"},
+]})
+published_ids=[item["id"] for section in sections for item in section["items"]]
+assert published_ids==["4.1","4.3","9.0"],published_ids
+assert sections[-1]["items"][0]["title"]=="Other details"
+assert sections[0]["items"][0]["title"]=="Wing inspection"
+print("Publication regression passed: numbering gaps tolerated and exact-match descriptions preserved.")
