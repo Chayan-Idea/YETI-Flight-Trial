@@ -77,6 +77,12 @@ def header_value_box(page,needles,page_number):
   if right-left<24 or bottom-top<3:return None
   return {"page":page_number,"x":round(left+.8,2),"y":round(top+.4,2),"width":round(right-left-1.6,2),"height":round(bottom-top-.8,2)}
  return None
+def column_mapping(cols):
+ if len(cols)==6:
+  return {"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[4],"remarksRight":cols[5]}
+ if len(cols)==7:
+  return {"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[5],"remarksRight":cols[6]}
+ raise ValueError(f"Expected six or seven checklist boundaries; detected {cols}.")
 def analyse(pdf_path):
  raw=pdf_path.read_bytes();doc=fitz.open(stream=raw,filetype="pdf")
  if not doc or doc.page_count<1:raise ValueError("PDF contains no pages.")
@@ -137,10 +143,7 @@ def analyse(pdf_path):
  header=next((entry["fields"] for entry in header_pages if entry["page"]==1),{})
  if not header.get("loadingDate") or not header.get("unloadingDate"):raise ValueError("Loading Date / Unloading Date header fields were not detected on source page 1.")
  first=geometries[0];cols=next(iter(page_columns.values()));special={}
- if len(cols)==6:
-  detected_columns={"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[4],"remarksRight":cols[5]}
- else:
-  detected_columns={"passCenterX":round((cols[2]+cols[3])/2,2),"failCenterX":round((cols[3]+cols[4])/2,2),"remarksLeft":cols[5],"remarksRight":cols[6]}
+ detected_columns=column_mapping(cols)
  required_header_keys=set(header_labels)
  header_continuations=[]
  if signature_page:
