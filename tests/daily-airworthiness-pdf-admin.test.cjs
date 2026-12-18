@@ -15,6 +15,7 @@ assert(!html.includes('dailyPdfGitHubToken'));
 assert(!js.includes('dailyPdfGitHubToken'));
 assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
 assert(js.includes("setTimeout(poll,5000)"));
+assert(js.includes("s.state==='failed'") && js.indexOf("s.state==='failed'")<js.indexOf("statusTime<startedAt-2000"),"Recent failure status must be handled before the SHA mismatch guard.");
 assert(js.includes("s.state==='published'"));
 assert(js.includes('verifyPublished(s)'));
 assert(js.includes("pkg.activation?.status!=='approved'"));
