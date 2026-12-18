@@ -10,7 +10,7 @@ if(OUT===ROOT||ROOT.startsWith(OUT+path.sep))throw new Error('Refusing to use th
 if(OUT.startsWith(ROOT+path.sep)&&path.basename(OUT)!=='_site')throw new Error('An in-repository production output must use the dedicated _site directory.');
 
 const requiredFiles=['index.html','manifest.webmanifest','service-worker.js'];
-const requiredDirs=['assets','css','js','data','flight-data-review','vendor'];
+const requiredDirs=['assets','css','js','data','flight-data-review','vendor','qc'];
 fs.rmSync(OUT,{recursive:true,force:true});
 fs.mkdirSync(OUT,{recursive:true});
 for(const file of requiredFiles){
