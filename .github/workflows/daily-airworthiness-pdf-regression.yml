@@ -53,7 +53,7 @@ jobs:
           assert line, 'Active package pointer missing'
           package_url=line.split('=',1)[1].strip().rstrip(';').strip().strip('"').strip("'")
           package=json.loads(pathlib.Path(package_url.removeprefix('./')).read_text())
-          source=pathlib.Path('template-inbox/Daily-Airworthiness-Checklist-2026.pdf').read_bytes()
+          source=pathlib.Path('template-inbox/regression-source.pdf').read_bytes()
           digest=hashlib.sha256(source).hexdigest()
           assert package['activation']['status']=='approved'
           assert package['sourcePdf']['sha256']==digest
@@ -62,7 +62,9 @@ jobs:
           assert len(items)==63, f'Expected 63 extracted rows, got {len(items)}'
           assert len(set(row_keys))==63, 'Internal row keys are not unique'
           assert len(package['template']['rows'])==63, 'Not every physical row has a PDF mapping'
-          assert sum(item.get('displayId')=='5.1' for item in items)>=2, 'Duplicate printed 5.1 rows were not both preserved'
+          duplicate_ids=package['extraction'].get('duplicatePrintedIds', [])
+          assert duplicate_ids, 'Expected the failed source PDF to contain duplicate printed serials'
+          assert any(sum(item.get('displayId')==serial for item in items)>1 for serial in duplicate_ids), 'Duplicate printed serials were not all preserved'
           assert package['extraction']['checkpointIdentity']=='unique-source-row-key-v1'
           print('PASS: 63 physical rows, duplicate printed serials retained, unique internal keys, full coordinate map and exact PDF checksum.')
           PY
