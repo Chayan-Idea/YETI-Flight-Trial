@@ -301,7 +301,8 @@ def _sections(candidate, dynamic_fields=None):
         section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
-        item={"id":ident,"title":title,"criteria":[]}\n        item["valueFields"]=(dynamic_fields or {}).get(ident,[])\n        grouped.setdefault(section,[]).append(item)
+        item={"id":ident,"title":title,"criteria":[]}
+        item["valueFields"]=(dynamic_fields or {}).get(ident,[])\n        grouped.setdefault(section,[]).append(item)
     return [{"title":title,"items":items} for title,items in grouped.items()]
 
 def publish(pdf_path: Path, candidate_path: Path):
