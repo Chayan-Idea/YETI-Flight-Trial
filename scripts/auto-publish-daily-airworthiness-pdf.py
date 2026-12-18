@@ -241,7 +241,7 @@ def _infer_dynamic_value_fields(candidate, checkpoint_candidates, page_width):
                 below=[y for y in spanning if y>serial_y+0.5]
                 cell_top=max(above) if above else serial_y-10
                 cell_bottom=min(below) if below else serial_y+10
-                page_checkpoints.append((serial_y,str(item.get("id","")),cell_top,cell_bottom))
+                page_checkpoints.append((serial_y,str(item.get("rowKey",item.get("id",""))),cell_top,cell_bottom))
         for top,bottom in zip(horizontals,horizontals[1:]):
             height=bottom-top
             if height<4 or height>24: continue
@@ -335,10 +335,22 @@ def _clean_checkpoint_description(description, section_title):
                  "along X / longitudinal axis",title,flags=re.I)
     return title.strip()
 
+def _assign_internal_row_keys(checkpoints):
+    """Give every physical source row an identity independent of printed numbering."""
+    assigned=[]
+    for index,source in enumerate(checkpoints,1):
+        item=dict(source)
+        page=int(item.get("page",1) or 1)
+        item["sourceId"]=str(item.get("id","")).strip()
+        item["rowKey"]=f"p{page:03d}-r{index:04d}"
+        assigned.append(item)
+    return assigned
+
 def _sections(candidate, dynamic_fields=None):
     grouped=OrderedDict()
     for item in candidate.get("checkpointCandidates",[]):
-        ident=str(item.get("id","")).strip()
+        printed_id=str(item.get("sourceId",item.get("id",""))).strip()
+        ident=str(item.get("rowKey",item.get("id",""))).strip()
         section=str(item.get("sectionTitleCandidate") or ("Page "+str(item.get("page",1)))).strip()
         if not section or section.lower().startswith("page "):
             section="Extracted checklist"
@@ -352,7 +364,7 @@ def _sections(candidate, dynamic_fields=None):
             raise ValueError("A checkpoint is missing its extracted ID; publication blocked.")
         if not title:
             title=f"[Description not extracted — verify source PDF, page {item.get('page','?')}]"
-        section_item={"id":ident,"title":title,"criteria":[]}
+        section_item={"id":ident,"displayId":printed_id,"title":title,"criteria":[]}
         section_item["valueFields"]=(dynamic_fields or {}).get(ident,[])
         grouped.setdefault(section,[]).append(section_item)
     return [{"title":title,"items":items} for title,items in grouped.items()]
@@ -365,14 +377,15 @@ def publish(pdf_path: Path, candidate_path: Path):
     candidate=json.loads(candidate_path.read_text(encoding="utf-8"))
     if candidate.get("sha256") and candidate["sha256"].lower()!=digest:
         raise ValueError("Extracted candidate checksum does not match the uploaded PDF.")
-    if candidate.get("duplicateCheckpointIds"):
-        raise ValueError("Duplicate checkpoint IDs detected in the new PDF; publication blocked.")
     found=candidate.get("checkpointCandidates",[])
     if not found:
         raise ValueError("No checklist checkpoints could be extracted from the new PDF.")
-    ids=[str(item.get("id","")).strip() for item in found]
-    if any(not ident for ident in ids) or len(set(ids))!=len(ids):
-        raise ValueError("Every checkpoint in the new PDF must have one unique, non-empty ID.")
+    # Printed serials may be duplicated or contain gaps. Physical rows receive
+    # unique internal keys; printed serials remain display-only metadata.
+    found=_assign_internal_row_keys(found)
+    ids=[item["rowKey"] for item in found]
+    if len(set(ids))!=len(ids):
+        raise ValueError("Internal checkpoint row identity generation failed.")
     doc=fitz.open(stream=raw,filetype="pdf")
     if doc.is_encrypted and not doc.authenticate(""):
         raise ValueError("Encrypted PDF cannot be processed.")
@@ -413,8 +426,9 @@ def publish(pdf_path: Path, candidate_path: Path):
         else:
             row_top=y0
             row_heights[str(item["id"])]=max(6,min(18,y1-y0+3))
-        rows[str(item["id"])]=[page,row_top]
-        by_page.setdefault(page,[]).append((row_top,str(item["id"]),y1-y0))
+        row_key=str(item["rowKey"])
+        rows[row_key]=[page,row_top]
+        by_page.setdefault(page,[]).append((row_top,row_key,y1-y0))
     for page,items in by_page.items():
         items.sort()
         for index,(center,ident,bbox_height) in enumerate(items):
@@ -426,10 +440,8 @@ def publish(pdf_path: Path, candidate_path: Path):
     columns=_infer_columns(candidate,page_width)
     header=_infer_header_fields(candidate,page_width,page_height)
     special_fields=_infer_special_fields(candidate,page_width,page_height)
-    if "otherDetails" in special_fields:
-        box=special_fields["otherDetails"]
-        rows["9.0"]=[box["page"],box["y"]]
-        row_heights["9.0"]=box["height"]
+    # Special free-text/signature fields have their own geometry and must not
+    # occupy a checkpoint row key (which could collide with a printed serial).
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
     # remain available in the web checklist; no guessed overlay coordinates.
@@ -470,6 +482,8 @@ def publish(pdf_path: Path, candidate_path: Path):
             "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"dynamicFieldCount":len(field_boxes),"sectionCount":sections_count,
+            "checkpointIdentity":"unique-source-row-key-v1",
+            "duplicatePrintedIds":candidate.get("duplicateCheckpointIds",[]),
             "numberingGaps":candidate.get("numberingGaps",[]),
             "numberingGapsAreInformational":True,
             "pageCount":len(pages),"source":"uploaded-pdf","layoutStrategy":"adaptive-header-grid-v1",
@@ -496,6 +510,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     status={"state":"published","sourceSha256":digest,"templateId":TEMPLATE_ID,"version":version,
       "packageUrl":f"./assets/templates/{TEMPLATE_ID}/{version}/template-package.json",
       "checkpointCount":len(ids),"sectionCount":sections_count,"pageCount":len(pages),
+      "duplicatePrintedIds":candidate.get("duplicateCheckpointIds",[]),
       "numberingGaps":candidate.get("numberingGaps",[]),
       "message":f"New PDF published with {len(ids)} extracted checkpoints and {len(field_boxes)} independently mapped value fields. Missing serial numbers were retained as numbering gaps; no checkpoints were invented.",
       "updatedAt":datetime.now(timezone.utc).isoformat()}
