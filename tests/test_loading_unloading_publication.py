@@ -13,7 +13,7 @@ class LoadingUnloadingPublicationTests(unittest.TestCase):
    self.assertEqual(self.result["checkpointCount"],21)
    self.assertEqual(self.result["sectionCount"],4)
    self.assertEqual([len(s["items"]) for s in self.result["sections"]],[6,6,4,5])
-   self.assertEqual([s["title"] for s in self.result["sections"]],["Pre-Loading Inspection","Loading Into Truck","In-Transit Security Confirmation","Unloading at Test Ground"])
+   self.assertEqual([s["title"] for s in self.result["sections"]],["1. Pre-Loading Inspection","2. Loading Into Truck","3. In-Transit Security Confirmation","4. Unloading at Test Ground"])
  def test_all_extracted_rows_have_unique_internal_ids_and_source_text(self):
   items=[i for s in self.result["sections"] for i in s["items"]]
   ids=[i["id"] for i in items]
