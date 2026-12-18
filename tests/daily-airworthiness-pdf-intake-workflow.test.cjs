@@ -3,7 +3,8 @@ const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake
 const publisher=fs.readFileSync('scripts/auto-publish-daily-airworthiness-pdf.py','utf8');
 const analyzer=fs.readFileSync('scripts/analyze-pdf-template.py','utf8');
 assert(workflow.includes("template-inbox/daily-airworthiness-source.pdf"));
-assert(workflow.includes("      - 'template-inbox/**'"),"Workflow must trigger for JSON uploads regardless of the filename chosen by GitHub upload UI.");
+assert(workflow.includes("      - 'template-inbox/daily-airworthiness-*'")&&workflow.includes("      - 'template-inbox/Daily-Airworthiness-*'"),"Daily Airworthiness intake must accept its JSON/source files while remaining isolated from other checklist modules.");
+assert(!workflow.includes("      - 'template-inbox/**'"),"Daily Airworthiness must not process Loading-Unloading JSON uploads.");
 assert(workflow.includes('ref: ${{ github.sha }}'),"Workflow must check out the exact upload commit, not a moving main branch.");
 assert(workflow.includes('git","diff-tree","--root","--no-commit-id","--name-only","-r",os.environ["GITHUB_SHA"]'),"Workflow must derive changed paths from the exact Git commit.");
 assert(workflow.includes("json_candidates if json_candidates else pdf_candidates"),"When GitHub commits both the Admin JSON package and a PDF copy, the embedded JSON package must be selected as the authoritative input.");
