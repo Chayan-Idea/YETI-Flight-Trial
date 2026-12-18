@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -45,35 +45,46 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import base64,hashlib,json,os,pathlib
+          import base64,hashlib,json,os,pathlib,subprocess
           selected=os.environ.get("INTAKE_PATH","").strip()
           if not selected:
-            event=json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-            commit=event.get("head_commit") or {}
-            changed=list(dict.fromkeys((commit.get("added") or [])+(commit.get("modified") or [])))
-            candidates=[]
+            # Use the exact push commit checked out above. Never infer paths from
+            # head_commit payload fields or from a later main-branch checkout.
+            changed=subprocess.check_output(
+              ["git","diff-tree","--root","--no-commit-id","--name-only","-r",os.environ["GITHUB_SHA"]],
+              text=True
+            ).splitlines()
+            changed=[name for name in changed if name.startswith("template-inbox/")]
+            json_candidates=[]
+            pdf_candidates=[]
             for name in changed:
               candidate=pathlib.Path(name)
-              if not str(candidate).startswith("template-inbox/") or not candidate.is_file(): continue
-              if candidate.suffix.lower()==".pdf":
-                if candidate.read_bytes().startswith(b"%PDF-"): candidates.append(str(candidate))
-              elif candidate.suffix.lower()==".json":
+              if not candidate.is_file(): continue
+              if candidate.suffix.lower()==".json":
                 try:
                   payload=json.loads(candidate.read_text(encoding="utf-8"))
-                  if payload.get("schemaVersion")==1 and payload.get("packageType")=="yeti-daily-airworthiness-pdf-intake": candidates.append(str(candidate))
+                  if payload.get("schemaVersion")==1 and payload.get("packageType")=="yeti-daily-airworthiness-pdf-intake":
+                    json_candidates.append(str(candidate))
                 except Exception: pass
+              elif candidate.suffix.lower()==".pdf" and candidate.read_bytes().startswith(b"%PDF-"):
+                pdf_candidates.append(str(candidate))
+            # The Admin package embeds the PDF and is authoritative when the
+            # same GitHub upload commit contains both the JSON and a PDF copy.
+            candidates=json_candidates if json_candidates else pdf_candidates
             if len(candidates)!=1:
-              raise SystemExit("Expected exactly one newly committed Daily Airworthiness PDF or intake JSON in template-inbox/. Found: "+repr(candidates))
+              raise SystemExit("Expected exactly one changed Daily Airworthiness intake JSON (preferred) or PDF in template-inbox/. JSON candidates: "+repr(json_candidates)+"; PDF candidates: "+repr(pdf_candidates))
             selected=candidates[0]
           path=pathlib.Path(selected)
           if not str(path).startswith("template-inbox/") or not path.is_file(): raise SystemExit("Uploaded PDF/JSON must be committed under template-inbox/.")
           if path.suffix.lower()==".pdf":
             raw=path.read_bytes()
-          else:
+          elif path.suffix.lower()==".json":
             data=json.loads(path.read_text(encoding="utf-8"))
             if data.get("schemaVersion")!=1 or data.get("packageType")!="yeti-daily-airworthiness-pdf-intake": raise SystemExit("Unsupported intake JSON schema.")
             raw=base64.b64decode(data.get("pdfBase64",""),validate=True)
             if hashlib.sha256(raw).hexdigest()!=data.get("sha256"): raise SystemExit("PDF SHA-256 does not match the uploaded JSON.")
+          else:
+            raise SystemExit("Intake file must be a PDF or a Daily Airworthiness JSON package.")
           if not raw.startswith(b"%PDF-") or not 100<=len(raw)<=18*1024*1024: raise SystemExit("PDF signature or size is invalid.")
           digest=hashlib.sha256(raw).hexdigest()
           pathlib.Path("template-inbox/daily-airworthiness-source.pdf").write_bytes(raw)
