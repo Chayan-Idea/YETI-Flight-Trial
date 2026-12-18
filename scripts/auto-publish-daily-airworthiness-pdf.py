@@ -383,6 +383,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # Printed serials may be duplicated or contain gaps. Physical rows receive
     # unique internal keys; printed serials remain display-only metadata.
     found=_assign_internal_row_keys(found)
+    candidate["checkpointCandidates"]=found
     ids=[item["rowKey"] for item in found]
     if len(set(ids))!=len(ids):
         raise ValueError("Internal checkpoint row identity generation failed.")
