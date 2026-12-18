@@ -91,17 +91,7 @@ def _ocr_words(page):
     return words, (round(sum(confidences) / len(confidences), 1) if confidences else 0)
 
 def _rows(page, words=None):
-    words = page.get_text("words", sort=True) if words is None else words
-    clusters=[]
-    for word in sorted(words, key=lambda w: ((w[1]+w[3])/2, w[0])):
-        cy=(word[1]+word[3])/2
-        match=next((row for row in clusters if abs(row["cy"]-cy)<=ROW_TOLERANCE),None)
-        if match is None:
-            match={"cy":cy,"words":[]};clusters.append(match)
-        match["words"].append(word)
-    for row in clusters:
-        row["words"].sort(key=lambda w:w[0])
-    return sorted(clusters,key=lambda row:row["cy"])
+    return _cluster_rows(page.get_text("words",sort=True) if words is None else words)
 
 def _drawing_geometry(page):
     """Capture vector table rules in PDF points for deterministic cell mapping."""
