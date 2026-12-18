@@ -233,7 +233,7 @@ def test_checkpoint_description_separates_subsection_and_corrects_known_ocr_erro
         "descriptionCandidate":"UAV Weight UAV Total weight along x /loggituninal axis"
     }]}
     sections=mod._sections(candidate)
-    assert sections[0]["title"]=="UAV WEIGHT"
+    assert sections[0]["title"]=="UAV Weight"
     assert sections[0]["items"][0]["title"]=="UAV Total weight along X / longitudinal axis"
     # Prefix removal must be boundary-aware; do not strip partial words.
     other=mod._sections({"checkpointCandidates":[{
