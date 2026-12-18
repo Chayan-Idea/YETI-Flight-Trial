@@ -9,8 +9,11 @@ assert(js.includes("throw Error('Active PDF checksum mismatch')"), 'Indicator mu
 assert(js.includes("indicator.classList.add('is-error')"), 'Failed verification must never display green.');
 assert(html.includes('id="dailyAirworthinessPdfInput"'));
 assert(html.includes('id="dailyPdfProceedBtn"'));
-assert(html.includes('daily-airworthiness-pdf-admin.js?v=9'));
-assert(html.includes('opens the GitHub template-inbox upload page'));
+assert(html.includes('daily-airworthiness-pdf-admin.js?v=10'));
+assert(html.includes('Replacement PDF') && html.includes('Upload &amp; Publish'));
+assert(!html.includes('Upload a replacement reference PDF. The newly uploaded PDF becomes the source of truth'));
+assert(!html.includes('No GitHub token is required in this webpage'));
+assert(js.includes("say('JSON downloaded. Upload it to GitHub and click Commit changes.')"));
 assert(!html.includes('dailyPdfGitHubToken'));
 assert(!js.includes('dailyPdfGitHubToken'));
 assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
