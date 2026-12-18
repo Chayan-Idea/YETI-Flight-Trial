@@ -244,7 +244,7 @@ jobs:
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --location "$SITE_URL" -o /tmp/yeti-live-index.html 2>/dev/null \
               && grep -q 'flight-trial-sop-editor.js?v=26' /tmp/yeti-live-index.html \
-              && grep -q 'daily-airworthiness-pdf-admin.js?v=8' /tmp/yeti-live-index.html \
+              && grep -q 'daily-airworthiness-pdf-admin.js?v=9' /tmp/yeti-live-index.html \
               && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
               && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-manager.js?v=5' /tmp/yeti-live-index.html \
@@ -295,14 +295,14 @@ jobs:
           grep -q 'function openPdfDocument' /tmp/yeti-pdf-renderer.js
           grep -q 'task=pdfjs.getDocument' /tmp/yeti-pdf-renderer.js
           grep -q '"status": "approved"' /tmp/yeti-daily-pdf-package.json
-          curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-pdf-admin.js?v=8" -o /tmp/yeti-daily-pdf-admin.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/daily-airworthiness-pdf-admin.js?v=9" -o /tmp/yeti-daily-pdf-admin.js
           grep -q "yetiDailyPdfPending" /tmp/yeti-daily-pdf-admin.js
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-trial-sop-editor.js?v=26" -o /tmp/yeti-sop-editor.js
           curl --fail --silent --show-error --location "${SITE_URL}css/flight-trial-sop-reader.css?v=4" -o /tmp/yeti-sop-reader.css
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q 'yeti-flight-trial-shell-v262' /tmp/yeti-service-worker.js
+          grep -q 'yeti-flight-trial-shell-v263' /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
