@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v279';
+const CACHE='yeti-flight-trial-shell-v280';
 const SHELL=[
  './',
  './index.html',
@@ -13,6 +13,9 @@ const SHELL=[
  './css/flight-trial-sop-reader.css',
  './js/daily-airworthiness-template.js',
  './js/daily-airworthiness-pdf-manifest.js',
+ './js/loading-unloading-pdf-manifest.js',
+ './js/loading-unloading-pdf-bootstrap.js',
+ './js/loading-unloading-pdf-admin.js',
  './js/pdf-template-manager.js',
  './js/pdf-coordinate-mapper.js',
  './js/pdf-template-package-loader.js',
@@ -78,7 +81,7 @@ self.addEventListener('fetch',event=>{
  // SOP data is always network-first so the Admin editor never mistakes an old
  // offline shell copy for the current central revision. Fall back to the last
  // cached copy only when the Pages origin is genuinely unreachable.
- if(pathname.endsWith('/data/flight-trial-sop.json')||pathname.endsWith('/data/sop-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-publication-status.json')){
+ if(pathname.endsWith('/data/flight-trial-sop.json')||pathname.endsWith('/data/sop-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-publication-status.json')||pathname.endsWith('/data/loading-unloading-publication-status.json')){
   event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{
    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(new URL(requestUrl.pathname,self.location.origin).href,copy));}
    return response;
