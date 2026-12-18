@@ -3,9 +3,9 @@ const workflow=fs.readFileSync('.github/workflows/daily-airworthiness-pdf-intake
 const publisher=fs.readFileSync('scripts/auto-publish-daily-airworthiness-pdf.py','utf8');
 const analyzer=fs.readFileSync('scripts/analyze-pdf-template.py','utf8');
 assert(workflow.includes("template-inbox/daily-airworthiness-source.pdf"));
-assert(workflow.includes("template-inbox/daily-airworthiness-source-*.json"),"Workflow must trigger when the SOP-style JSON package is uploaded.");
-assert(workflow.includes("github.event.head_commit.added[0]"),"Workflow must process the uploaded JSON path from the GitHub upload commit.");
-assert(workflow.includes("INTAKE_PATH"));
+assert(workflow.includes("      - 'template-inbox/**'"),"Workflow must trigger for JSON uploads regardless of the filename chosen by GitHub upload UI.");
+assert(workflow.includes("GITHUB_EVENT_PATH") && workflow.includes('commit.get("added")') && workflow.includes('commit.get("modified")'),"Workflow must discover the newly committed intake JSON/PDF from all changed paths.");
+assert(workflow.includes("INTAKE_PATH") && workflow.includes("Expected exactly one newly committed Daily Airworthiness PDF or intake JSON"),"Workflow must fail clearly when no unique intake file is found.");
 assert(workflow.includes('if path.suffix.lower()==".pdf"'));
 assert(workflow.includes("raw=path.read_bytes()"),"Workflow must accept the binary PDF committed directly by GitHub Pages.");
 assert(workflow.includes('"state":"validating"'));
