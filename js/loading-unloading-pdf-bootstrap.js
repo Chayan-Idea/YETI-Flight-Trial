@@ -1,4 +1,4 @@
-/* Independent Loading-Unloading PDF package bootstrap. It never changes the 01B DAC template. */
+/* Independent Loading-Unloading PDF package bootstrap. It never changes the 01C DAC template. */
 (function(root){
  'use strict';
  const url=root.YETI_LOADING_UNLOADING_PDF_PACKAGE_URL;

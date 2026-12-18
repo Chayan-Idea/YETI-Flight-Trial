@@ -1,4 +1,4 @@
-/* Versioned, fail-closed PDF template registry for the 01B checklist. */
+/* Versioned, fail-closed PDF template registry for the 01C checklist. */
 (function(root){
  'use strict';
  const clone=value=>JSON.parse(JSON.stringify(value));

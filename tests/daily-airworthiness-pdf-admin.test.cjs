@@ -3,6 +3,7 @@ const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('js/daily-airworthiness-pdf-admin.js','utf8');
 const flight=fs.readFileSync('js/flight-preparation.js','utf8');
 assert(html.includes('id="dailyAirworthinessPdfAdmin"'));
+assert.match(html,/id="dailyTabBtn"[\s\S]*?<span class="subtab-number">01C<\/span>/,'Daily Airworthiness tab must carry identifier 01C.');
 assert(html.includes('id="dailyPdfActiveIndicator"'), 'The PDF success indicator must exist in the Admin panel.');
 assert(!html.includes('<h2>Daily Airworthiness Checklist <span id="dailyPdfActiveIndicator"'), 'The PDF indicator must not appear in the shared user checklist heading.');
 assert(html.includes('id="dailyPdfActiveIndicator" class="daily-pdf-active-indicator" role="status" aria-live="polite" hidden'), 'The indicator must start hidden.');
