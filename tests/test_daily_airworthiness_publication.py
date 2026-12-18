@@ -51,6 +51,28 @@ class PublicationIdentityTests(unittest.TestCase):
         self.assertEqual([item["displayId"] for item in sections[0]["items"]], ["4.1", "4.3"])
         self.assertEqual(candidate["numberingGaps"], ["4.2"])
 
+
+    def test_cg_axis_rows_stay_under_one_cg_section_when_pdf_heading_overlaps(self):
+        source = [
+            {"id": "1.1", "page": 1, "sectionTitleCandidate": "UAV WEIGHT",
+             "descriptionCandidate": "UAV Total weight"},
+            {"id": "1.2", "page": 1, "sectionTitleCandidate": "UAV CG POINT",
+             "descriptionCandidate": "CG Point along X / longitudinal axis"},
+            {"id": "1.3", "page": 1, "sectionTitleCandidate": "GENERAL CHECKS",
+             "descriptionCandidate": "CG Point along y / lateral axis"},
+            {"id": "1.4", "page": 1, "sectionTitleCandidate": "GENERAL CHECKS",
+             "descriptionCandidate": "CG Point along z / vertical axis"},
+            {"id": "2.1", "page": 1, "sectionTitleCandidate": "GENERAL CHECKS",
+             "descriptionCandidate": "Safety checks completed"},
+        ]
+        assigned = PUBLISHER._assign_internal_row_keys(source)
+        sections = PUBLISHER._sections({"checkpointCandidates": assigned})
+        by_title = {section["title"]: [item["displayId"] for item in section["items"]]
+                    for section in sections}
+        self.assertEqual(by_title["UAV WEIGHT"], ["1.1"])
+        self.assertEqual(by_title["UAV CG POINT"], ["1.2", "1.3", "1.4"])
+        self.assertEqual(by_title["GENERAL CHECKS"], ["2.1"])
+
     def test_row_keys_are_stable_and_page_scoped(self):
         source = [{"id": "1.1", "page": 2}, {"id": "1.1", "page": 3}]
         first = PUBLISHER._assign_internal_row_keys(source)
