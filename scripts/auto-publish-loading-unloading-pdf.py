@@ -87,7 +87,9 @@ def analyse(pdf_path):
  date=next((w for w in header_words if str(w[4]).strip().lower()=="date:"),None)
  time=next((w for w in header_words if str(w[4]).strip().lower()=="time:"),None)
  if not date or not time:raise ValueError("Source PDF Date/Time labels were not detected.")
- def box(word,key):\n  x=round(float(word[2])+3,2)\n  return {"page":1,"x":x,"y":round((word[1]+word[3])/2-4.5,2),"width":round(first["width"]-x-8,2),"height":9}
+ def box(word,key):
+  x=round(float(word[2])+3,2)
+  return {"page":1,"x":x,"y":round((word[1]+word[3])/2-4.5,2),"width":round(first["width"]-x-8,2),"height":9}
  first=geometries[0]
  template={"templateId":TEMPLATE_ID,"version":"candidate","sourcePages":doc.page_count,"mappingMode":"source-pdf-overlay",
   "pageGeometries":geometries,"page":{"width":first["width"],"height":first["height"]},"rows":row_map,
