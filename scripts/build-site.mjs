@@ -47,7 +47,7 @@ const activePdfPath=path.join(activeVersionDir,path.basename(sourcePdfPath));
 if(path.resolve(sourcePdfPath)!==path.resolve(activePdfPath))fs.copyFileSync(sourcePdfPath,activePdfPath);
 const activePdfRelative=path.relative(OUT,activePdfPath).split(path.sep).join('/');
 activePackage.sourcePdf.path=activePdfRelative;
-fs.writeFileSync(activePackagePath,JSON.stringify(activePackage,null,2)+'\\n','utf8');
+fs.writeFileSync(activePackagePath,JSON.stringify(activePackage,null,2)+'\n','utf8');
 for(const entry of fs.readdirSync(templateRoot,{withFileTypes:true})){
  const candidate=path.join(templateRoot,entry.name);
  if(entry.isDirectory()&&path.resolve(candidate)!==path.resolve(activeVersionDir))fs.rmSync(candidate,{recursive:true,force:true});
