@@ -5,7 +5,7 @@ on:
       - 'scripts/auto-publish-daily-airworthiness-pdf.py'
       - 'scripts/analyze-pdf-template.py'
       - 'tests/test_daily_airworthiness_publication.py'
-      - 'template-inbox/Daily-Airworthiness-Checklist-2026.pdf'
+      - 'template-inbox/regression-source.pdf'
       - 'js/flight-preparation.js'
       - '.github/workflows/daily-airworthiness-pdf-regression.yml'
 permissions:
@@ -27,13 +27,23 @@ jobs:
           python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
       - name: Run unit regression tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
-      - name: Analyse the real uploaded PDF
+      - name: Reconstruct the exact failed admin upload
+        run: |
+          python - <<'PY'
+          import base64,hashlib,json,pathlib
+          intake=json.loads(pathlib.Path('template-inbox/daily-airworthiness-upload.json').read_text())
+          pdf=base64.b64decode(intake['pdfBase64'],validate=True)
+          assert hashlib.sha256(pdf).hexdigest()==intake['sha256']
+          assert intake['sha256']=='169557ba81bc4d05de3e33be527e340aef3afe511ab7054b64b5fc0ab00659d1'
+          pathlib.Path('template-inbox/regression-source.pdf').write_bytes(pdf)
+          PY
+      - name: Analyse the exact failed admin upload
         run: |
           mkdir -p template-candidates
-          python scripts/analyze-pdf-template.py template-inbox/Daily-Airworthiness-Checklist-2026.pdf --output template-candidates/regression-candidate.json
-      - name: Publish the real PDF in the isolated CI workspace
+          python scripts/analyze-pdf-template.py template-inbox/regression-source.pdf --output template-candidates/regression-candidate.json
+      - name: Publish the exact failed PDF in the isolated CI workspace
         run: |
-          python scripts/auto-publish-daily-airworthiness-pdf.py --pdf template-inbox/Daily-Airworthiness-Checklist-2026.pdf --candidate template-candidates/regression-candidate.json
+          python scripts/auto-publish-daily-airworthiness-pdf.py --pdf template-inbox/regression-source.pdf --candidate template-candidates/regression-candidate.json
       - name: Verify duplicate rows, numbering gaps and complete mappings
         run: |
           python - <<'PY'
