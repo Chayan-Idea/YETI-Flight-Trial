@@ -245,9 +245,9 @@ jobs:
               && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
               && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-manager.js?v=5' /tmp/yeti-live-index.html \
-              && grep -q 'pdf-overlay-renderer.js?v=33' /tmp/yeti-live-index.html \
+              && grep -q 'pdf-overlay-renderer.js?v=34' /tmp/yeti-live-index.html \
               && grep -q 'daily-airworthiness-template.js?v=4' /tmp/yeti-live-index.html \
-              && grep -q 'daily-airworthiness-pdf-manifest.js?v=5' /tmp/yeti-live-index.html \
+              && grep -q 'daily-airworthiness-pdf-manifest.js?v=6' /tmp/yeti-live-index.html \
               && grep -q 'flight-preparation.js?v=26' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-package-loader.js?v=4' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-bootstrap.js?v=3' /tmp/yeti-live-index.html \
@@ -299,7 +299,7 @@ jobs:
           curl --fail --silent --show-error --location "${SITE_URL}service-worker.js" -o /tmp/yeti-service-worker.js
           curl --fail --silent --show-error --location "${SITE_URL}js/yeti-work-domain.js?v=1" -o /tmp/yeti-work-domain.js
           grep -q "publishDomain" /tmp/yeti-work-domain.js
-          grep -q 'yeti-flight-trial-shell-v257' /tmp/yeti-service-worker.js
+          grep -q 'yeti-flight-trial-shell-v258' /tmp/yeti-service-worker.js
           grep -q 'PDFJS_CDNS' /tmp/yeti-sop-editor.js
           grep -q 'loadPdfJs' /tmp/yeti-sop-editor.js
           grep -q 'Reader diagnostic' /tmp/yeti-sop-editor.js
