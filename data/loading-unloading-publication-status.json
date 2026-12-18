@@ -1,8 +1,8 @@
 {
-  "state": "awaiting-upload",
-  "sourceSha256": "",
+  "state": "failed",
+  "sourceSha256": "102009e86b56a9c542ec4736a377920133429e8ddb45200fa1b1d544bab32902",
   "checkpointCount": 21,
   "sectionCount": 4,
-  "message": "No PDF-native Loading-Unloading package has been published yet. Use Admin → Edit PDF to generate and upload the JSON package.",
-  "updatedAt": "2026-12-18T09:08:28.294Z"
+  "message": "Loading-Unloading PDF validation/publication failed. Previous approved package remains active. See this Actions run for the exact error.",
+  "updatedAt": "2026-12-18T09:23:20.722955+00:00"
 }
