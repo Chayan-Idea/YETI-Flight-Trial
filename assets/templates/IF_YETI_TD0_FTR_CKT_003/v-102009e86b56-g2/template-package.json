@@ -2,7 +2,7 @@
   "packageVersion": 1,
   "activation": {
     "status": "approved",
-    "approvedAt": "2026-12-18T09:29:29.803238+00:00",
+    "approvedAt": "2026-12-18T09:40:43.076752+00:00",
     "approvedBy": "YETI Loading-Unloading PDF intake validation",
     "approvalReference": "Automatic source-PDF structural, text and geometry validation"
   },
