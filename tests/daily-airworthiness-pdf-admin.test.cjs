@@ -15,7 +15,7 @@ assert(js.includes("sessionStorage.getItem('yetiDailyPdfPublishedSuccess')"), 'T
 assert(html.includes('id="dailyAirworthinessPdfInput"'));
 assert(html.includes('id="dailyPdfProceedBtn"'));
 assert(html.includes('daily-airworthiness-pdf-admin.js?v=12'));
-assert(html.includes('flight-preparation.js?v=34'));
+assert(html.includes('flight-preparation.js?v=35'));
 assert(html.includes('app.css?v=15'));
 assert(html.includes('Replacement PDF') && html.includes('Upload &amp; Publish'));
 assert(!html.includes('Upload a replacement reference PDF. The newly uploaded PDF becomes the source of truth'));
