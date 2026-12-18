@@ -1,0 +1,57 @@
+name: Daily Airworthiness PDF publication regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/auto-publish-daily-airworthiness-pdf.py'
+      - 'scripts/analyze-pdf-template.py'
+      - 'tests/test_daily_airworthiness_publication.py'
+      - 'template-inbox/Daily-Airworthiness-Checklist-2026.pdf'
+      - 'js/flight-preparation.js'
+      - '.github/workflows/daily-airworthiness-pdf-regression.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    name: Test real uploaded PDF and duplicate-row publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF extraction dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
+      - name: Run unit regression tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Analyse the real uploaded PDF
+        run: |
+          mkdir -p template-candidates
+          python scripts/analyze-pdf-template.py template-inbox/Daily-Airworthiness-Checklist-2026.pdf --output template-candidates/regression-candidate.json
+      - name: Publish the real PDF in the isolated CI workspace
+        run: |
+          python scripts/auto-publish-daily-airworthiness-pdf.py --pdf template-inbox/Daily-Airworthiness-Checklist-2026.pdf --candidate template-candidates/regression-candidate.json
+      - name: Verify duplicate rows, numbering gaps and complete mappings
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib,re
+          manifest=pathlib.Path('js/daily-airworthiness-pdf-manifest.js').read_text()
+          match=re.search(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*["\\']([^"\\']+)["\\']',manifest)
+          assert match, 'Active package pointer missing'
+          package=json.loads(pathlib.Path(match.group(1).removeprefix('./')).read_text())
+          source=pathlib.Path('template-inbox/Daily-Airworthiness-Checklist-2026.pdf').read_bytes()
+          digest=hashlib.sha256(source).hexdigest()
+          assert package['activation']['status']=='approved'
+          assert package['sourcePdf']['sha256']==digest
+          items=[item for section in package['sections'] for item in section['items']]
+          row_keys=[item['id'] for item in items]
+          assert len(items)==63, f'Expected 63 extracted rows, got {len(items)}'
+          assert len(set(row_keys))==63, 'Internal row keys are not unique'
+          assert len(package['template']['rows'])==63, 'Not every physical row has a PDF mapping'
+          assert sum(item.get('displayId')=='5.1' for item in items)>=2, 'Duplicate printed 5.1 rows were not both preserved'
+          assert package['extraction']['checkpointIdentity']=='unique-source-row-key-v1'
+          print('PASS: 63 physical rows, duplicate printed serials retained, unique internal keys, full coordinate map and exact PDF checksum.')
+          PY
