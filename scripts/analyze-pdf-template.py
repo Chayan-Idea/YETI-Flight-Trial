@@ -8,7 +8,8 @@ from pathlib import Path
 import fitz
 
 CHECKPOINT = re.compile(r"^\d+(?:\.\d+){1,3}$")
-SECTION_NUMBER = re.compile(r"^\d+(?:\.\d+)?\.?$")
+SECTION_NUMBER = re.compile(r"^\d+\.?$")
+SUBSECTION_NUMBER = re.compile(r"^\d+(?:\.\d+){1,3}\.?$")
 
 def _cluster_rows(words):
     """Group text baselines using each word's font geometry."""
@@ -179,7 +180,7 @@ def analyse(source: Path):
                 if content_words:
                     first=str(content_words[0][4]).strip()
                     centre=(min(float(w[0]) for w in content_words)+max(float(w[2]) for w in content_words))/2
-                    if SECTION_NUMBER.fullmatch(first) and centre>columns["checklistLeft"]+(columns["checklistRight"]-columns["checklistLeft"])*.35:
+                    if (SECTION_NUMBER.fullmatch(first) or SUBSECTION_NUMBER.fullmatch(first)) and centre>columns["checklistLeft"]+(columns["checklistRight"]-columns["checklistLeft"])*.35:
                         continue
                     content_lines.append(" ".join(str(w[4]) for w in content_words).strip())
             text=" ".join(line for line in content_lines if line).strip()
