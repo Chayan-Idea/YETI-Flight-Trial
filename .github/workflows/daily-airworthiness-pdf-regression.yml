@@ -37,11 +37,12 @@ jobs:
       - name: Verify duplicate rows, numbering gaps and complete mappings
         run: |
           python - <<'PY'
-          import hashlib,json,pathlib,re
+          import hashlib,json,pathlib
           manifest=pathlib.Path('js/daily-airworthiness-pdf-manifest.js').read_text()
-          match=re.search(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\\s*=\\s*["\\']([^"\\']+)["\\']',manifest)
-          assert match, 'Active package pointer missing'
-          package=json.loads(pathlib.Path(match.group(1).removeprefix('./')).read_text())
+          line=next((x for x in manifest.splitlines() if 'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL' in x and '=' in x),None)
+          assert line, 'Active package pointer missing'
+          package_url=line.split('=',1)[1].strip().rstrip(';').strip().strip('"').strip("'")
+          package=json.loads(pathlib.Path(package_url.removeprefix('./')).read_text())
           source=pathlib.Path('template-inbox/Daily-Airworthiness-Checklist-2026.pdf').read_bytes()
           digest=hashlib.sha256(source).hexdigest()
           assert package['activation']['status']=='approved'
