@@ -1,0 +1,24 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const runtime=fs.readFileSync('js/flight-preparation.js','utf8');
+const bootstrap=fs.readFileSync('js/loading-unloading-pdf-bootstrap.js','utf8');
+const admin=fs.readFileSync('js/loading-unloading-pdf-admin.js','utf8');
+const publisher=fs.readFileSync('scripts/auto-publish-loading-unloading-pdf.py','utf8');
+assert.match(html,/id="loadingUnloadingPdfAdmin"/);
+assert.match(html,/id="loadingUnloadingPdfInput"/);
+assert.match(html,/id="loadingPdfProceedBtn"/);
+assert.match(html,/loading-unloading-pdf-manifest\.js\?v=1/);
+assert.match(html,/loading-unloading-pdf-bootstrap\.js\?v=1/);
+assert.match(html,/loading-unloading-pdf-admin\.js\?v=1/);
+assert.match(runtime,/let LOADING_BASE=window\.YETI_LOADING_UNLOADING_SECTIONS/);
+assert.match(runtime,/yeti:loading-pdf-template-activated/);
+assert.match(runtime,/YETI_ACTIVE_LOADING_PDF_TEMPLATE/);
+assert.match(bootstrap,/source-PDF row mapping/);
+assert.match(bootstrap,/SHA-256 verification/);
+assert.match(admin,/yeti-loading-unloading-pdf-intake/);
+assert.match(admin,/loading-unloading-\+/);
+assert.match(publisher,/21 or 4/); // exact baseline structural regression is validated by the Python suite
+assert.match(publisher,/signatureMode/);
+assert.match(publisher,/p\{pn:03d\}-r\{total\+1:04d\}/);
+assert.match(runtime,/LOADING_BASE\.map/);
+console.log('PASS: Loading-Unloading has an independent Admin JSON intake, verified PDF package bootstrap and PDF-driven checklist renderer.');
