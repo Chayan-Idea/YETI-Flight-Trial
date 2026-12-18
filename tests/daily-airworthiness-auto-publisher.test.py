@@ -176,10 +176,12 @@ def test_dynamic_uav_specification_fields_map_to_individual_cells():
 
 def test_uploaded_reference_pdf_maps_all_four_uav_specification_cells():
     root=Path(__file__).resolve().parents[1]
-    manifest=(root/"js/daily-airworthiness-pdf-manifest.js").read_text()
-    match=re.search(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["\']([^"\']+)["\']',manifest)
-    assert match,"Active PDF package pointer must exist."
-    package=json.loads((root/match.group(1).removeprefix("./")).read_text())
+    # This is a regression test for the original UAV specification-cell
+    # geometry, so it must use an immutable fixture rather than whichever
+    # replacement PDF is currently active in production.
+    package_path=root/"assets/templates/IF_YETI_TD0_FTR_CKT_005/v-001f13d68272-g4/template-package.json"
+    assert package_path.is_file(),"Pinned UAV specification regression package must exist."
+    package=json.loads(package_path.read_text())
     pdf_path=root/package["sourcePdf"]["path"]
     analyzer_spec=importlib.util.spec_from_file_location("pdf_analyzer",root/"scripts/analyze-pdf-template.py")
     analyzer=importlib.util.module_from_spec(analyzer_spec);analyzer_spec.loader.exec_module(analyzer)
