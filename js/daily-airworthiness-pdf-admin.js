@@ -95,6 +95,6 @@
    poll();
   }catch(e){if(githubTab&&!githubTab.closed)githubTab.close();proceed.disabled=false;say('Could not generate the Daily Airworthiness JSON package: '+e.message,'error');}
  });
- try{const saved=JSON.parse(sessionStorage.getItem('yetiDailyPdfPending')||'null');if(saved?.sha256&&saved?.startedAt){pendingSha=saved.sha256;startedAt=saved.startedAt;pending=true;proceed.disabled=true;showMode(true);say('Resuming publication tracking for '+pendingSha.slice(0,12)+'. If not already done, upload daily-airworthiness-source.json to GitHub and commit it.');poll();}}catch(_){}
+ try{const saved=JSON.parse(sessionStorage.getItem('yetiDailyPdfPending')||'null');if(saved?.sha256&&saved?.startedAt){pendingSha=saved.sha256;startedAt=saved.startedAt;pending=true;proceed.disabled=true;showMode(true);say('Resuming publication tracking for '+pendingSha.slice(0,12)+'. If not already done, upload the downloaded JSON package to GitHub and commit it.');poll();}}catch(_){}
  document.addEventListener('visibilitychange',()=>{if(pending&&document.visibilityState==='visible')poll();});
 })();
