@@ -5,7 +5,7 @@ assert(html.includes('id="dailyAirworthinessPdfAdmin"'));
 assert(html.includes('id="dailyAirworthinessPdfInput"'));
 assert(html.includes('id="dailyPdfProceedBtn"'));
 assert(html.includes('daily-airworthiness-pdf-admin.js?v=7'));
-assert(html.includes('GitHub upload folder'));
+assert(html.includes('opens the GitHub upload page'));
 assert(!html.includes('dailyPdfGitHubToken'));
 assert(!js.includes('dailyPdfGitHubToken'));
 assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
