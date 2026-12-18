@@ -283,7 +283,7 @@ jobs:
               && grep -q 'pdf-coordinate-mapper.js?v=6' /tmp/yeti-live-index.html \
               && grep -q 'loading-unloading-pdf-manifest.js?v=1' /tmp/yeti-live-index.html \\
               && grep -q 'loading-unloading-pdf-bootstrap.js?v=1' /tmp/yeti-live-index.html \\
-              && grep -q 'loading-unloading-pdf-admin.js?v=1' /tmp/yeti-live-index.html \\
+              && grep -q 'loading-unloading-pdf-admin.js?v=2' /tmp/yeti-live-index.html \\
               && grep -q 'flight-trial-sop-reader.css?v=4' /tmp/yeti-live-index.html; then
               ready=true
               break
@@ -317,7 +317,7 @@ jobs:
           grep -q 'YETI_DAILY_AIRWORTHINESS_TEMPLATE=\[\]' /tmp/yeti-daily-template.js
           curl --fail --silent --show-error --location "${SITE_URL}js/flight-preparation.js?v=29" -o /tmp/yeti-flight-preparation.js
           curl --fail --silent --show-error --location "${SITE_URL}js/loading-unloading-pdf-bootstrap.js?v=1" -o /tmp/yeti-loading-bootstrap.js
-          curl --fail --silent --show-error --location "${SITE_URL}js/loading-unloading-pdf-admin.js?v=1" -o /tmp/yeti-loading-admin.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/loading-unloading-pdf-admin.js?v=2" -o /tmp/yeti-loading-admin.js
           grep -q 'YETI_LOADING_UNLOADING_PDF_PACKAGE_URL' /tmp/yeti-loading-bootstrap.js
           grep -q 'yeti-loading-unloading-pdf-intake' /tmp/yeti-loading-admin.js
           ! grep -q 'const BASE=\[' /tmp/yeti-flight-preparation.js
