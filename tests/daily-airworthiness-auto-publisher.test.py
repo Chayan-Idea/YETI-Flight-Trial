@@ -96,6 +96,27 @@ def test_duplicate_printed_ids_publish_as_distinct_physical_rows():
         assert package["extraction"]["duplicatePrintedIds"]==[duplicate]
         assert mod.MANIFEST.read_text()!= 'window.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./old/package.json";'
 
+def test_mixed_page_sizes_publish_with_page_specific_preview_geometry():
+    with tempfile.TemporaryDirectory() as folder:
+        temp=Path(folder);pdf,candidate,_=fixture(temp,12)
+        doc=fitz.open()
+        doc.new_page(width=842,height=595)
+        doc.new_page(width=612,height=792)
+        doc.new_page(width=842,height=595)
+        replacement=temp/"mixed.pdf";doc.save(replacement);doc.close()
+        data=json.loads(candidate.read_text())
+        data["sha256"]=hashlib.sha256(replacement.read_bytes()).hexdigest()
+        candidate.write_text(json.dumps(data))
+        mod.publish(replacement,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        package=json.loads((temp/status["packageUrl"].removeprefix("./")).read_text())
+        assert status["state"]=="published"
+        assert status["mappingMode"]=="web-checklist-fallback"
+        assert [page["width"] for page in package["document"]["pageGeometries"]]==[842,612,842]
+        assert package["template"]["rows"]=={}
+        assert len(package["sections"][0]["items"])==12
+
+
 def test_source_checksum_mismatch_fails():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,_=fixture(temp,64)
@@ -227,6 +248,7 @@ if __name__=="__main__":
     test_same_pdf_retry_is_idempotent()
     test_checkpoint_count_is_not_fixed()
     test_duplicate_printed_ids_publish_as_distinct_physical_rows()
+    test_mixed_page_sizes_publish_with_page_specific_preview_geometry()
     test_source_checksum_mismatch_fails()
     test_missing_status_geometry_publishes_without_guessed_pdf_overlay()
     test_special_cells_are_mapped_from_vector_rules()
