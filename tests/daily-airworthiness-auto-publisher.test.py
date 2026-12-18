@@ -75,16 +75,26 @@ def test_checkpoint_count_is_not_fixed():
         status=json.loads(mod.STATUS.read_text())
         assert status["checkpointCount"]==37
 
-def test_duplicate_ids_fail_without_changing_active_pointer():
+def test_duplicate_printed_ids_publish_as_distinct_physical_rows():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,_=fixture(temp,64)
-        data=json.loads(candidate.read_text());data["checkpointCandidates"][-1]["id"]=data["checkpointCandidates"][0]["id"]
-        candidate.write_text(json.dumps(data));before=mod.MANIFEST.read_text()
-        try: mod.publish(pdf,candidate)
-        except ValueError as error: assert "unique" in str(error) or "Duplicate" in str(error)
-        else: raise AssertionError("Duplicate checkpoint IDs must be rejected.")
-        assert mod.MANIFEST.read_text()==before
-        assert not mod.STATUS.exists()
+        data=json.loads(candidate.read_text())
+        duplicate=data["checkpointCandidates"][0]["id"]
+        data["checkpointCandidates"][-1]["id"]=duplicate
+        data["duplicateCheckpointIds"]=[duplicate]
+        candidate.write_text(json.dumps(data))
+        mod.publish(pdf,candidate)
+        status=json.loads(mod.STATUS.read_text())
+        assert status["state"]=="published" and status["checkpointCount"]==64
+        package=json.loads((temp/status["packageUrl"].removeprefix("./")).read_text())
+        items=[item for section in package["sections"] for item in section["items"]]
+        row_keys=[item["id"] for item in items]
+        display_ids=[item["displayId"] for item in items]
+        assert len(set(row_keys))==64
+        assert display_ids[0]==display_ids[-1]==duplicate
+        assert len(package["template"]["rows"])==64
+        assert package["extraction"]["duplicatePrintedIds"]==[duplicate]
+        assert mod.MANIFEST.read_text()!= 'window.YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="./old/package.json";'
 
 def test_source_checksum_mismatch_fails():
     with tempfile.TemporaryDirectory() as folder:
@@ -214,7 +224,7 @@ if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
     test_same_pdf_retry_is_idempotent()
     test_checkpoint_count_is_not_fixed()
-    test_duplicate_ids_fail_without_changing_active_pointer()
+    test_duplicate_printed_ids_publish_as_distinct_physical_rows()
     test_source_checksum_mismatch_fails()
     test_missing_status_geometry_fails_closed()
     test_special_cells_are_mapped_from_vector_rules()
