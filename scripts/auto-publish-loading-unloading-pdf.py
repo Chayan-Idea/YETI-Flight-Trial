@@ -50,7 +50,7 @@ def analyse(pdf_path):
    if not ws:continue
    first=ws[0]
    if first[0]<125 and re.fullmatch(r"\d+\.",str(first[4]).strip()):
-    title=norm(" ".join(w[4] for w in ws[1:]))
+    title=norm(str(first[4]).strip()+" "+" ".join(w[4] for w in ws[1:]))
     if title:events.append((cy,"section",title))
    serial=next((w for w in ws if w[0]<122 and re.fullmatch(r"\d+\.\d+",str(w[4]).strip())),None)
    if serial:events.append((cy,"checkpoint",str(serial[4]).strip()))
