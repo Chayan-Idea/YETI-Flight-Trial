@@ -463,7 +463,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # In fallback mode the original PDF remains the reference preview and all
     # checklist answers are collected in the web interface; no guessed overlay
     # coordinates are emitted for mixed-size, rotated or unfamiliar layouts.
-    version="v-"+digest[:12]+"-g7"
+    version="v-"+digest[:12]+"-g8"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
