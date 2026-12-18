@@ -72,4 +72,4 @@ function completePendingRefresh(){
 }
 if(document.readyState==='complete')completePendingRefresh();
 else window.addEventListener('load',completePendingRefresh,{once:true});
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=26',{updateViaCache:'none'}).catch(err=>console.error('Service worker registration failed',err)));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=27',{updateViaCache:'none'}).catch(err=>console.error('Service worker registration failed',err)));
