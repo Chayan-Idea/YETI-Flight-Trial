@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {loginToYeti}=require('./helpers/yeti-login.cjs');
 (async()=>{
  const site=(process.env.SITE_URL||'https://chayan-idea.github.io/YETI-Flight-Trial/').replace(/\/$/,'')+'/';
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -9,6 +10,7 @@ const {chromium}=require('playwright');
   page.on('pageerror',error=>pageErrors.push(error.message));
   const response=await page.goto(site,{waitUntil:'domcontentloaded',timeout:30000});
   assert(response&&response.ok(),'YETI application must load from GitHub Pages.');
+  await loginToYeti(page,'user','vv');
   await page.locator('#loadingTabBtn').click();
   await page.waitForFunction(()=>document.querySelectorAll('#loadingList .loading-item').length===21,{timeout:15000});
   const result=await page.evaluate(()=>({
