@@ -35,7 +35,7 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
    const preview=document.createElement('div');preview.style.width='1000px';document.body.appendChild(preview);
    await renderer.renderPreview(preview,active,active.package.template,null,photos,{},trial);
    const firstGrid=preview.querySelector('.yeti-pdf-source-page .yeti-pdf-photo-page div[style*="grid-template-columns"]');
-   const previewEvidence={pages:preview.querySelectorAll('.yeti-pdf-photo-page').length,images:preview.querySelectorAll('.yeti-pdf-photo-page img').length,inlinePages:preview.querySelectorAll('.yeti-pdf-source-page .yeti-pdf-photo-page').length,columns:firstGrid?.style.gridTemplateColumns.match(/^repeat\\((\\d+)/)?.[1]||'',caption:preview.textContent.includes('LOADING EVIDENCE TEST 1'),remarks:preview.textContent.includes('LOADING PHOTO REMARK TEST 1')};
+   const previewEvidence={pages:preview.querySelectorAll('.yeti-pdf-photo-page').length,images:preview.querySelectorAll('.yeti-pdf-photo-page img').length,inlinePages:preview.querySelectorAll('.yeti-pdf-source-page .yeti-pdf-photo-page').length,columns:firstGrid?.style.gridTemplateColumns.match(/^repeat\((\d+)/)?.[1]||'',caption:preview.textContent.includes('LOADING EVIDENCE TEST 1'),remarks:preview.textContent.includes('LOADING PHOTO REMARK TEST 1')};
    const bytes=await renderer.exportPdf(active,active.package.template,null,photos,{},trial);
    const [pdfjs]=await renderer.libraries(),pdf=await pdfjs.getDocument({data:bytes}).promise;
    const pageTwo=await pdf.getPage(2),pageTwoContent=await pageTwo.getTextContent();
