@@ -1,4 +1,4 @@
-import hashlib, importlib.util, json, tempfile
+import hashlib, importlib.util, json, re, tempfile
 from pathlib import Path
 import fitz
 
@@ -173,6 +173,25 @@ def test_dynamic_uav_specification_fields_map_to_individual_cells():
     assert {round(box["height"],2) for box in boxes.values()}=={9.57,9.58}
 
 
+
+def test_uploaded_reference_pdf_maps_all_four_uav_specification_cells():
+    root=Path(__file__).resolve().parents[1]
+    manifest=(root/"js/daily-airworthiness-pdf-manifest.js").read_text()
+    match=re.search(r'YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["\']([^"\']+)["\']',manifest)
+    assert match,"Active PDF package pointer must exist."
+    package=json.loads((root/match.group(1).removeprefix("./")).read_text())
+    pdf_path=root/package["sourcePdf"]["path"]
+    analyzer_spec=importlib.util.spec_from_file_location("pdf_analyzer",root/"scripts/analyze-pdf-template.py")
+    analyzer=importlib.util.module_from_spec(analyzer_spec);analyzer_spec.loader.exec_module(analyzer)
+    candidate=analyzer.analyse(pdf_path)
+    fields,boxes=mod._infer_dynamic_value_fields(candidate,candidate["checkpointCandidates"],package["document"]["pageWidth"])
+    assert [field["key"] for field in fields["1.1"]]==["totalWeight"]
+    assert [field["key"] for field in fields["1.2"]]==["cgX","cgY","cgZ"]
+    assert set(boxes)=={"totalWeight","cgX","cgY","cgZ"}
+    assert all(abs(box["x"]-493.18)<0.5 and abs(box["width"]-296.9)<0.5 for box in boxes.values())
+    assert all(box["page"]==1 for box in boxes.values())
+
+
 if __name__=="__main__":
     test_new_64_checkpoint_pdf_is_independent()
     test_same_pdf_retry_is_idempotent()
@@ -182,4 +201,5 @@ if __name__=="__main__":
     test_missing_status_geometry_fails_closed()
     test_special_cells_are_mapped_from_vector_rules()
     test_dynamic_uav_specification_fields_map_to_individual_cells()
+    test_uploaded_reference_pdf_maps_all_four_uav_specification_cells()
     print("PDF-native Daily Airworthiness publisher tests passed.")
