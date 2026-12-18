@@ -284,7 +284,7 @@ jobs:
               && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
               && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
               && grep -q 'pdf-template-manager.js?v=6' /tmp/yeti-live-index.html \
-              && grep -q 'pdf-overlay-renderer.js?v=40' /tmp/yeti-live-index.html \
+              && grep -q 'pdf-overlay-renderer.js?v=41' /tmp/yeti-live-index.html \
               && grep -q 'daily-airworthiness-template.js?v=4' /tmp/yeti-live-index.html \
               && grep -q 'daily-airworthiness-pdf-manifest.js?v=12' /tmp/yeti-live-index.html \
               && grep -q 'flight-preparation.js?v=35' /tmp/yeti-live-index.html \
@@ -315,7 +315,7 @@ jobs:
           test -s /tmp/yeti-review-plotly.js
           test -s /tmp/yeti-review-papaparse.js
           test -s /tmp/yeti-review-jspdf.js
-          curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=40" -o /tmp/yeti-pdf-renderer.js
+          curl --fail --silent --show-error --location "${SITE_URL}js/pdf-overlay-renderer.js?v=41" -o /tmp/yeti-pdf-renderer.js
           curl --fail --silent --show-error --location "${SITE_URL}js/pdf-coordinate-mapper.js?v=6" -o /tmp/yeti-pdf-mapper.js
           grep -q 'hasRemarks' /tmp/yeti-pdf-mapper.js
           grep -q 'pageGeometries' /tmp/yeti-pdf-mapper.js

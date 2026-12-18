@@ -1,7 +1,11 @@
 /* Original-PDF renderer with shared live overlays for preview and export. */
 (function(root){
  'use strict';
- let pdfJsPromise=null,pdfJsLibrary=null,pdfLibPromise=null,previewRevision=0,previewZoom=1,pdfJsWorkerUrl='';
+ let pdfJsPromise=null,pdfJsLibrary=null,pdfLibPromise=null,previewZoom=1,pdfJsWorkerUrl='';
+  // Preview cancellation is scoped per container so one checklist cannot cancel the other.
+  const previewRevisions=new WeakMap();
+  function advancePreviewRevision(container){if(!container||typeof container!=='object')return 0;const next=(previewRevisions.get(container)||0)+1;previewRevisions.set(container,next);return next;}
+  function isCurrentPreview(container,revision){return !!container&&previewRevisions.get(container)===revision;}
   const MIN_PREVIEW_ZOOM=.75,MAX_PREVIEW_ZOOM=3;
   function clampZoom(value){return Math.min(MAX_PREVIEW_ZOOM,Math.max(MIN_PREVIEW_ZOOM,Number(value)||1))}
   function applyPreviewZoom(container){
@@ -345,22 +349,22 @@
   page.append(title,details,slot,note);container.appendChild(page);
  }
  function invalidatePreview(container,message='Updating PDF preview…'){
-  previewRevision++;
+  const revision=advancePreviewRevision(container);
   if(container){const status=document.createElement('div');status.className='yeti-pdf-preview-status';status.setAttribute('role','status');status.textContent=message;container.replaceChildren(status)}
-  return previewRevision;
+  return revision;
  }
  async function renderPreview(container,candidate,manifest,signature,photos,answers={},trialInfo={}){
-  const revision=++previewRevision;bindTouchZoom(container);
-  const [pdfjs]=await libraries();if(revision!==previewRevision)return;
+  const revision=advancePreviewRevision(container);bindTouchZoom(container);
+  const [pdfjs]=await libraries();if(!isCurrentPreview(container,revision))return;
   const stage=document.createElement('div');stage.className='yeti-pdf-preview-stage';
   const pdf=await openPdfDocument(pdfjs,candidate.pdfBytes);
-  if(revision!==previewRevision){await pdf.destroy?.();return}
+  if(!isCurrentPreview(container,revision)){await pdf.destroy?.();return}
   const expectedPages=Number(manifest?.sourcePages||manifest?.pageCount||0);
   if(expectedPages&&pdf.numPages!==expectedPages){await pdf.destroy?.();throw pdfRuntimeError('PDF_PAGE_COUNT_MISMATCH','Approved package expects '+expectedPages+' pages, but the source PDF decoded as '+pdf.numPages+'. Preview activation was stopped.')}
   let pageWidth=0,pageHeight=0;
   const sourcePageWraps=[],sourcePageScales=[];
   for(let index=1;index<=pdf.numPages;index++){
-   const page=await withTimeout(pdf.getPage(index),15000,'PDF_PAGE_DECODE_TIMEOUT','PDF page '+index+' decoding');if(revision!==previewRevision){await pdf.destroy?.();return}
+   const page=await withTimeout(pdf.getPage(index),15000,'PDF_PAGE_DECODE_TIMEOUT','PDF page '+index+' decoding');if(!isCurrentPreview(container,revision)){await pdf.destroy?.();return}
    const base=page.getViewport({scale:1});
    const pageGeometry=(manifest?.pageGeometries||[]).find(entry=>Number(entry.page)===index);
    const expectedWidth=Number(pageGeometry?.width||manifest?.page?.width||0),expectedHeight=Number(pageGeometry?.height||manifest?.page?.height||0);
@@ -388,12 +392,12 @@
    }
    try{await paintSource(renderPixelRatio)}
    catch(firstError){
-    if(revision!==previewRevision)return;
+    if(!isCurrentPreview(container,revision))return;
     renderPixelRatio=Math.max(0.5,renderPixelRatio/2);
     try{await paintSource(renderPixelRatio)}
     catch(retryError){throw new Error('PDF page '+index+' could not be rasterized within browser canvas limits. Initial: '+firstError.message+'; retry: '+retryError.message)}
    }
-   if(revision!==previewRevision)return;
+   if(!isCurrentPreview(container,revision))return;
    const overlayContext=overlay.getContext('2d');if(!overlayContext)throw new Error('Browser could not allocate the PDF overlay canvas.');overlayContext.save();overlayContext.scale(renderPixelRatio,renderPixelRatio);
    drawLivePreview(overlayContext,manifest,answers,trialInfo,viewport.width/(manifest?.page?.width||base.width),viewport.height/(manifest?.page?.height||base.height),index);
    if(signature&&signatureBox(manifest)?.page===index)await drawSignaturePreview(overlayContext,signature,manifest,index,scale);
@@ -402,7 +406,7 @@
   const appendixDetails=Boolean(trialInfo?.loadingUavNameId||trialInfo?.loadingFrom||trialInfo?.unloadingAt);if((signature||appendixDetails)&&!signatureBox(manifest)&&manifest?.signatureMode==='append-signature-page')appendSignaturePreview(stage,signature,pageWidth,pageHeight,trialInfo);
   const evidenceGroups=buildPhotoEvidenceLayout(manifest,photos),previewScale=pageWidth/(manifest?.page?.width||842);
   evidenceGroups.forEach(group=>{if(group.pageIndex<sourcePageWraps.length){photoPage(sourcePageWraps[group.pageIndex],group.photos,pageWidth,pageHeight,{inline:true,top:group.top,height:group.height,scale:sourcePageScales[group.pageIndex]||previewScale})}else{photoPage(stage,group.photos,pageWidth,pageHeight,{top:28,height:group.height,scale:previewScale})}});
-  if(revision===previewRevision){container.replaceChildren(stage);applyPreviewZoom(container)}
+  if(isCurrentPreview(container,revision)){container.replaceChildren(stage);applyPreviewZoom(container)}
   await pdf.destroy?.();
  }
  async function exportPdf(candidate,manifest,signature,photos,answers={},trialInfo={}){
