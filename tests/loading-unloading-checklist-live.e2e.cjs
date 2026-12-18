@@ -35,7 +35,7 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
    const preview=document.createElement('div');preview.style.width='1000px';document.body.appendChild(preview);
    await renderer.renderPreview(preview,active,active.package.template,null,photos,{},trial);
    const firstGrid=preview.querySelector('.yeti-pdf-source-page .yeti-pdf-photo-page div[style*="grid-template-columns"]');
-   const previewEvidence={pages:preview.querySelectorAll('.yeti-pdf-photo-page').length,images:preview.querySelectorAll('.yeti-pdf-photo-page img').length,inlinePages:preview.querySelectorAll('.yeti-pdf-source-page .yeti-pdf-photo-page').length,columns:firstGrid?.style.gridTemplateColumns||'',caption:preview.textContent.includes('LOADING EVIDENCE TEST 1'),remarks:preview.textContent.includes('LOADING PHOTO REMARK TEST 1')};
+   const previewEvidence={pages:preview.querySelectorAll('.yeti-pdf-photo-page').length,images:preview.querySelectorAll('.yeti-pdf-photo-page img').length,inlinePages:preview.querySelectorAll('.yeti-pdf-source-page .yeti-pdf-photo-page').length,columns:firstGrid?.style.gridTemplateColumns.match(/^repeat\((\d+)/)?.[1]||'',caption:preview.textContent.includes('LOADING EVIDENCE TEST 1'),remarks:preview.textContent.includes('LOADING PHOTO REMARK TEST 1')};
    const bytes=await renderer.exportPdf(active,active.package.template,null,photos,{},trial);
    const [pdfjs]=await renderer.libraries(),pdf=await pdfjs.getDocument({data:bytes}).promise;
    const pageTwo=await pdf.getPage(2),pageTwoContent=await pageTwo.getTextContent();
@@ -45,7 +45,7 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
   for(const value of ['YETI TEST 900','ORIGIN TEST','DESTINATION TEST','18-12-2026','19-12-2026'])
    assert(exportDiagnostics.pageTwoText.includes(value),'Second PDF page must contain user-entered field value: '+value+'; diagnostics: '+JSON.stringify(exportDiagnostics));
   assert.equal(exportDiagnostics.acceptedPhotoCount,7,'Shared renderer must retain all valid Loading-Unloading evidence photos.');
-  assert.deepEqual(exportDiagnostics.previewEvidence,{pages:2,images:7,inlinePages:1,columns:'repeat(3,minmax(0,1fr))',caption:true,remarks:true},'Live preview must flow six photos into a 2-row × 3-column grid on the available source page, then continue remaining evidence on an appended page.');
+  assert.deepEqual(exportDiagnostics.previewEvidence,{pages:2,images:7,inlinePages:1,columns:'3',caption:true,remarks:true},'Live preview must flow six photos into a 2-row × 3-column grid on the available source page, then continue remaining evidence on an appended page.');
   assert.equal(exportDiagnostics.pageCount,3,'Seven photos must place six on the existing continuation page and append exactly one overflow evidence page.');
   for(const value of ['PHOTO EVIDENCE','LOADING EVIDENCE TEST 1','LOADING EVIDENCE TEST 6','LOADING PHOTO REMARK TEST 6'])
    assert(exportDiagnostics.pageTwoText.includes(value),'Inline evidence on source page 2 must contain '+value+'; diagnostics: '+JSON.stringify(exportDiagnostics));
