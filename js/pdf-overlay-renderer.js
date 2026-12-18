@@ -289,12 +289,48 @@
   const box=signatureBox(manifest);if(!signature||!box||box.page!==pageIndex)return Promise.resolve();
   return new Promise(resolve=>{const img=new Image();img.onload=()=>{const maxW=box.width*scale,maxH=box.height*scale,fit=Math.min(maxW/img.width,maxH/img.height),w=img.width*fit,h=img.height*fit;ctx.drawImage(img,(box.x*scale)+(maxW-w)/2,(box.y*scale)+(maxH-h)/2,w,h);resolve()};img.onerror=resolve;img.src=signature});
  }
- function photoPage(container,photos,width,height){
+ function photoEvidenceBoxes(manifest){
+  const header=[...Object.entries(manifest?.header||{}),...(manifest?.headerPages||[]).flatMap(group=>Object.entries(group.fields||{}))].map(([,box])=>box);
+  return [...header,...Object.values(manifest?.fieldBoxes||{}),...Object.values(manifest?.specialFields||{})]
+   .filter(box=>box&&Number.isFinite(Number(box.page))&&Number.isFinite(Number(box.y))&&Number.isFinite(Number(box.height))&&Number(box.height)>0);
+ }
+ function buildPhotoEvidenceLayout(manifest,photos){
+  const clean=safePhotos(photos);if(!clean.length)return [];
+  const rows=Object.entries(manifest?.rows||{}).map(([id,row])=>{
+   const page=Number(row?.[0]),top=Number(row?.[1]),height=Number(manifest?.rowGeometry?.heights?.[id]||manifest?.rowGeometry?.defaultHeight||9.58);
+   return {page,top,height};
+  }).filter(row=>Number.isFinite(row.page)&&row.page>0&&Number.isFinite(row.top)&&Number.isFinite(row.height)&&row.height>0);
+  rows.sort((a,b)=>a.page-b.page||a.top-b.top);
+  const lastRow=rows[rows.length-1],sourcePages=Math.max(1,Number(manifest?.sourcePages||manifest?.pageCount||manifest?.page?.count||1));
+  const lastTablePage=lastRow?.page||sourcePages,lastTableBottom=lastRow?lastRow.top+lastRow.height:28;
+  const boxes=photoEvidenceBoxes(manifest),pageHeight=Number(manifest?.page?.height||595),pageWidth=Number(manifest?.page?.width||842);
+  let first=null;
+  for(let page=lastTablePage;page<=sourcePages;page++){
+   let top=page===lastTablePage?lastTableBottom:28;
+   const protectedBottom=boxes.filter(box=>Number(box.page)===page).reduce((bottom,box)=>Math.max(bottom,Number(box.y)+Number(box.height)),0);
+   if(protectedBottom>top)top=protectedBottom+12;
+   const height=pageHeight-28-top;
+   // Keep a complete, legible 2-row × 3-column block together. Never squeeze it
+   // into the footer or overprint signatures just to avoid a page break.
+   if(height>=220){first={pageIndex:page-1,top,height};break;}
+  }
+  if(!first)first={pageIndex:sourcePages,top:28,height:pageHeight-56};
+  const groups=[];
+  for(let offset=0;offset<clean.length;offset+=6){
+   const groupIndex=offset/6;
+   groups.push({pageIndex:groupIndex===0?first.pageIndex:sourcePages+groupIndex-1,top:groupIndex===0?first.top:28,height:groupIndex===0?first.height:pageHeight-56,startIndex:offset,photos:clean.slice(offset,offset+6)});
+  }
+  return groups.map(group=>({...group,pageWidth}));
+ }
+ function photoPage(container,photos,width,height,layout={}){
   const page=document.createElement('section');page.className='yeti-pdf-photo-page';
-  page.style.cssText='position:relative;box-sizing:border-box;width:'+width+'px;height:'+height+'px;max-width:100%;margin:0 auto 18px;padding:3.5%;background:#fff;border:1px solid #bbb;box-shadow:0 2px 12px #0002;color:#111;font-family:Arial,sans-serif';
-  const title=document.createElement('div');title.textContent='PHOTO EVIDENCE';title.style.cssText='font-size:18px;font-weight:700;text-align:center;margin:0 0 2.5%';
-  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2%;height:88%';
-  photos.forEach((photo,index)=>{const cell=document.createElement('div');cell.style.cssText='border:1px solid #777;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:2%;overflow:hidden';const img=document.createElement('img');img.src=photo.data;img.alt=photo.name||'Photo evidence '+(index+1);img.style.cssText='width:100%;height:64%;min-height:0;object-fit:contain;flex:0 0 64%';const remark=document.createElement('div');remark.className='yeti-photo-remarks';remark.textContent='Remarks: '+(photo.remarks||'—');remark.style.cssText='font-size:10px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;padding:5px 2px 2px;min-height:0;flex:1';const caption=document.createElement('div');caption.textContent=photo.name||('Photo '+(index+1));caption.style.cssText='font-size:8px;text-align:center;max-width:100%;overflow-wrap:anywhere;padding-top:3px;border-top:1px solid #ddd';cell.append(img,remark,caption);grid.appendChild(cell)});
+  const inline=layout.inline===true,scale=Number(layout.scale)||1,margin=28*scale,blockHeight=(Number(layout.height)||height)*scale;
+  page.style.cssText=inline
+   ?'position:absolute;z-index:4;box-sizing:border-box;top:'+(Number(layout.top)||0)*scale+'px;left:'+margin+'px;width:calc(100% - '+(margin*2)+'px);height:'+blockHeight+'px;padding:0;background:#fff;color:#111;font-family:Arial,sans-serif;overflow:hidden'
+   :'position:relative;box-sizing:border-box;width:'+width+'px;height:'+height+'px;max-width:100%;margin:0 auto 18px;padding:'+margin+'px;background:#fff;border:1px solid #bbb;box-shadow:0 2px 12px #0002;color:#111;font-family:Arial,sans-serif;overflow:hidden';
+  const title=document.createElement('div');title.textContent='PHOTO EVIDENCE';title.style.cssText='height:'+(20*scale)+'px;box-sizing:border-box;font-size:'+(inline?12:16)*scale+'px;font-weight:700;text-align:center;margin:0 0 '+(6*scale)+'px';
+  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2%;height:calc(100% - '+(26*scale)+'px);min-height:0';
+  photos.forEach((photo,index)=>{const cell=document.createElement('div');cell.style.cssText='border:1px solid #777;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1.5%;overflow:hidden';const img=document.createElement('img');img.src=photo.data;img.alt=photo.name||'Photo evidence '+(index+1);img.style.cssText='width:100%;height:62%;min-height:0;object-fit:contain;flex:0 0 62%';const remark=document.createElement('div');remark.className='yeti-photo-remarks';remark.textContent='Remarks: '+(photo.remarks||'—');remark.style.cssText='font-size:'+(inline?7:9)*scale+'px;line-height:1.2;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;padding:3px 1px 1px;min-height:0;flex:1;overflow:hidden';const caption=document.createElement('div');caption.textContent=photo.name||('Photo '+(index+1));caption.style.cssText='font-size:'+(inline?6:8)*scale+'px;text-align:center;max-width:100%;overflow-wrap:anywhere;padding-top:2px;border-top:1px solid #ddd';cell.append(img,remark,caption);grid.appendChild(cell)});
   page.append(title,grid);container.appendChild(page);
  }
  function appendSignaturePreview(container,signature,width,height,trialInfo={}){
@@ -322,6 +358,7 @@
   const expectedPages=Number(manifest?.sourcePages||manifest?.pageCount||0);
   if(expectedPages&&pdf.numPages!==expectedPages){await pdf.destroy?.();throw pdfRuntimeError('PDF_PAGE_COUNT_MISMATCH','Approved package expects '+expectedPages+' pages, but the source PDF decoded as '+pdf.numPages+'. Preview activation was stopped.')}
   let pageWidth=0,pageHeight=0;
+  const sourcePageWraps=[],sourcePageScales=[];
   for(let index=1;index<=pdf.numPages;index++){
    const page=await withTimeout(pdf.getPage(index),15000,'PDF_PAGE_DECODE_TIMEOUT','PDF page '+index+' decoding');if(revision!==previewRevision){await pdf.destroy?.();return}
    const base=page.getViewport({scale:1});
@@ -340,6 +377,7 @@
    const canvas=document.createElement('canvas');canvas.style.cssText='display:block;width:100%;height:auto';
    const overlay=document.createElement('canvas');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
    wrap.append(canvas,overlay);stage.appendChild(wrap);
+   sourcePageWraps[index-1]=wrap;sourcePageScales[index-1]=scale;
    async function paintSource(ratio){
     const pixelWidth=Math.ceil(viewport.width*ratio),pixelHeight=Math.ceil(viewport.height*ratio);
     canvas.width=pixelWidth;canvas.height=pixelHeight;overlay.width=pixelWidth;overlay.height=pixelHeight;
@@ -362,8 +400,8 @@
    overlayContext.restore();
   }
   const appendixDetails=Boolean(trialInfo?.loadingUavNameId||trialInfo?.loadingFrom||trialInfo?.unloadingAt);if((signature||appendixDetails)&&!signatureBox(manifest)&&manifest?.signatureMode==='append-signature-page')appendSignaturePreview(stage,signature,pageWidth,pageHeight,trialInfo);
-  const cleanPhotos=safePhotos(photos);
-  for(let i=0;i<cleanPhotos.length;i+=4)photoPage(stage,cleanPhotos.slice(i,i+4),pageWidth,pageHeight);
+  const evidenceGroups=buildPhotoEvidenceLayout(manifest,photos),previewScale=pageWidth/(manifest?.page?.width||842);
+  evidenceGroups.forEach(group=>{if(group.pageIndex<sourcePageWraps.length){photoPage(sourcePageWraps[group.pageIndex],group.photos,pageWidth,pageHeight,{inline:true,top:group.top,height:group.height,scale:sourcePageScales[group.pageIndex]||previewScale})}else{photoPage(stage,group.photos,pageWidth,pageHeight,{top:28,height:group.height,scale:previewScale})}});
   if(revision===previewRevision){container.replaceChildren(stage);applyPreviewZoom(container)}
   await pdf.destroy?.();
  }
@@ -394,27 +432,28 @@
    else page.drawText('Signature not provided',{x:40,y:boxY+boxH/2,size:10,font:regular,color:PDFLib.rgb(.4,.4,.4)});
    page.drawText('Supplementary details/signature page. No signature cell exists in the source PDF.',{x:28,y:18,size:7,font:regular});
   }
-  const cleanPhotos=safePhotos(photos);
-  for(let i=0;i<cleanPhotos.length;i+=4){
-   const page=doc.addPage([manifest.page.width,manifest.page.height]),group=cleanPhotos.slice(i,i+4),margin=28,gap=14,titleY=manifest.page.height-34;
-   const font=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),regular=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-   page.drawText('PHOTO EVIDENCE',{x:margin,y:titleY,size:14,font});
-   const cellW=(manifest.page.width-2*margin-gap)/2,cellH=(manifest.page.height-2*margin-42-gap)/2;
-   for(let k=0;k<group.length;k++){
-    const photo=group[k],col=k%2,row=Math.floor(k/2),x=margin+col*(cellW+gap),top=manifest.page.height-62-row*(cellH+gap),y=top-cellH;
+  const evidenceGroups=buildPhotoEvidenceLayout(manifest,photos),pageWidth=Number(manifest?.page?.width||pages[0]?.getWidth()||842),pageHeight=Number(manifest?.page?.height||pages[0]?.getHeight()||595);
+  const photoBold=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),photoRegular=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+  for(const group of evidenceGroups){
+   const page=group.pageIndex<doc.getPages().length?doc.getPages()[group.pageIndex]:doc.addPage([pageWidth,pageHeight]);
+   const margin=28,gap=10,top=group.top,blockHeight=group.height,titleSize=12;
+   page.drawText('PHOTO EVIDENCE',{x:margin,y:pageHeight-top-titleSize,size:titleSize,font:photoBold});
+   const gridTop=top+28,gridHeight=blockHeight-34,cellW=(pageWidth-2*margin-2*gap)/3,cellH=(gridHeight-gap)/2;
+   for(let k=0;k<group.photos.length;k++){
+    const photo=group.photos[k],col=k%3,row=Math.floor(k/3),x=margin+col*(cellW+gap),cellTop=gridTop+row*(cellH+gap),y=pageHeight-cellTop-cellH;
     page.drawRectangle({x,y,width:cellW,height:cellH,borderWidth:.7,borderColor:PDFLib.rgb(.35,.35,.35)});
     const bytes=dataBytes(photo.data),mime=mimeOf(photo.data),image=mime==='png'?await doc.embedPng(bytes):await doc.embedJpg(bytes);
-    const maxW=cellW-16,maxH=cellH-94,fit=Math.min(maxW/image.width,maxH/image.height),w=image.width*fit,h=image.height*fit;
-    page.drawImage(image,{x:x+(cellW-w)/2,y:y+88+(maxH-h)/2,width:w,height:h});
+    const maxW=cellW-14,maxH=Math.max(24,cellH-52),fit=Math.min(maxW/image.width,maxH/image.height),w=image.width*fit,h=image.height*fit;
+    page.drawImage(image,{x:x+(cellW-w)/2,y:y+40+(maxH-h)/2,width:w,height:h});
     const remark=String(photo.remarks||'—').replace(/\r/g,'').slice(0,420),words=remark.split(/\s+/),lines=[];let line='';
-    for(const word of words){const next=line?line+' '+word:word;if(regular.widthOfTextAtSize(next,7)>cellW-16&&line){lines.push(line);line=word}else line=next;}
-    if(line)lines.push(line);if(lines.length>4){lines.length=4;lines[3]=lines[3].replace(/\s+$/,'')+'…';}
-    page.drawText('Remarks: '+lines.join('\n'),{x:x+8,y:y+35,size:7,font:regular,lineHeight:8.5,maxWidth:cellW-16});
-    const caption=String(photo.name||('Photo '+(i+k+1))).slice(0,90);
-    page.drawText(caption,{x:x+6,y:y+9,size:6,font:regular,maxWidth:cellW-12});
+    for(const word of words){const next=line?line+' '+word:word;if(regular.widthOfTextAtSize(next,6.2)>cellW-14&&line){lines.push(line);line=word}else line=next;}
+    if(line)lines.push(line);if(lines.length>3){lines.length=3;lines[2]=lines[2].replace(/\s+$/,'')+'…';}
+    page.drawText('Remarks: '+lines.join('\n'),{x:x+7,y:y+20,size:6.2,font:photoRegular,lineHeight:7.2,maxWidth:cellW-14});
+    const caption=String(photo.name||('Photo '+(group.startIndex+k+1))).slice(0,90);
+    page.drawText(caption,{x:x+6,y:y+7,size:6,font:photoRegular,maxWidth:cellW-12});
    }
   }
   return await doc.save();
  }
- root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,setPreviewZoom,getPreviewZoom,diagnostics:()=>({pdfjsVersion:pdfJsLibrary?.version||null,pdfLibAvailable:!!root.PDFLib,workerUrl:pdfJsWorkerUrl,workerOrigin:pdfJsWorkerUrl?new URL(pdfJsWorkerUrl).origin:null})});
+ root.YETI_PDF_OVERLAY_RENDERER=Object.freeze({libraries,renderPreview,invalidatePreview,exportPdf,safePhotos,buildPhotoEvidenceLayout,setPreviewZoom,getPreviewZoom,diagnostics:()=>({pdfjsVersion:pdfJsLibrary?.version||null,pdfLibAvailable:!!root.PDFLib,workerUrl:pdfJsWorkerUrl,workerOrigin:pdfJsWorkerUrl?new URL(pdfJsWorkerUrl).origin:null})});
 })(window);
