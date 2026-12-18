@@ -9,7 +9,7 @@ assert(js.includes("throw Error('Active PDF checksum mismatch')"), 'Indicator mu
 assert(js.includes("indicator.classList.add('is-error')"), 'Failed verification must never display green.');
 assert(html.includes('id="dailyAirworthinessPdfInput"'));
 assert(html.includes('id="dailyPdfProceedBtn"'));
-assert(html.includes('daily-airworthiness-pdf-admin.js?v=8'));
+assert(html.includes('daily-airworthiness-pdf-admin.js?v=9'));
 assert(html.includes('opens the GitHub template-inbox upload page'));
 assert(!html.includes('dailyPdfGitHubToken'));
 assert(!js.includes('dailyPdfGitHubToken'));
