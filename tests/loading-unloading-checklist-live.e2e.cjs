@@ -32,6 +32,16 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
   assert.equal(result.previewPanelVisible,true,'The PDF preview must remain visible without a manual open action.');
   assert.equal(result.closePreviewButtonCount,0,'The always-live PDF preview must not be manually closable.');
   await page.waitForFunction(()=>Boolean(window.YETI_ACTIVE_LOADING_PDF_TEMPLATE&&window.YETI_PDF_OVERLAY_RENDERER),{timeout:20000});
+  await page.waitForFunction(()=>Boolean(document.querySelector('#loadingPreviewContent .yeti-pdf-preview-stage')),{timeout:20000});
+  await page.locator('#loadingPdfPreviewZoomControls [data-pdf-zoom="in"]').click();
+  await page.waitForFunction(()=>document.querySelector('#loadingPreviewContent').dataset.previewZoom==='1.25',{timeout:5000});
+  assert.equal(await page.locator('#loadingPdfPreviewZoomLevel').textContent(),'125%','Zoom indicator must update for Loading-Unloading preview.');
+  await page.locator('#loadingPdfPreviewZoomControls [data-pdf-zoom="reset"]').click();
+  await page.waitForFunction(()=>document.querySelector('#loadingPreviewContent').dataset.previewZoom==='1',{timeout:5000});
+  await page.locator('#loadingPdfPreviewExpand').click();
+  await page.waitForFunction(()=>document.querySelector('#loadingPreviewPanel').classList.contains('pdf-preview-expanded'),{timeout:5000});
+  await page.locator('#loadingPdfPreviewClose').click();
+  await page.waitForFunction(()=>!document.querySelector('#loadingPreviewPanel').classList.contains('pdf-preview-expanded'),{timeout:5000});
   await page.evaluate(()=>{
    const renderer=window.YETI_PDF_OVERLAY_RENDERER,original=renderer.renderPreview.bind(renderer);
    window.__loadingPreviewLast=null;
