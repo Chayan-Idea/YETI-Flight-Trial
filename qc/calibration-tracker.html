@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f57">
+<title>YETI QC · Calibration Tracker</title>
+
+<!--
+  YETI Flight Trial · Quality control · Calibration tracker (standalone build, same look as the Dimensional Inspection Report)
+
+  WHAT IT DOES: keeps a register of measuring instruments, works out each calibration due date, flags what is overdue or
+  falls due within the reminder window (default 30 days), and exports reminders to a calendar (.ics), Excel, CSV and a JSON backup.
+
+  WHERE THE SHOP-SPECIFIC BITS ARE: the CFG block at the top of the CORE script (logo, module links, reminder window,
+  default interval, instrument categories, storage key). Colours are the :root tokens below.
+
+  STORAGE: the register is kept in this browser (localStorage), nothing is uploaded. It is NOT shared between people or
+  computers: use Export > Backup, or move the register into the repo, when more than one person needs the same list.
+
+  LIMIT: a web page cannot send an email or a notification while it is closed. Reminders that arrive on their own come from
+  the calendar file (.ics). See the Reminders tab.
+-->
+
+<style>
+:root{
+  --navy:#102f57; --navy-2:#1d4a82; --navy-3:#dbe6f4;
+  --ink:#0f1c2e; --muted:#58698a; --line:#d2dbe7; --paper:#edf1f7; --card:#fff;
+  --ok:#17794a; --ok-bg:#e1f3e8; --ng:#c0272d; --ng-bg:#fbe5e6; --warn:#8a5200; --warn-bg:#fff2d6; --warn-line:#e3b04b;
+  --green:#78b21a;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--sans)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--navy-2);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+.top{background:var(--navy);color:#fff}
+.top-in{max-width:1320px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo-chip{background:#fff;border-radius:8px;padding:6px 10px;display:flex;align-items:center;height:40px}
+.logo-chip img{height:26px;display:block}
+.wm{font-weight:800;color:var(--navy);font-style:italic}
+.top h1{margin:0;font-size:20px;font-weight:700}
+.top p{margin:0;font-size:12.5px;opacity:.78}
+.top-act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mods{display:flex;gap:6px;flex-wrap:wrap}
+.mods a{color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.35)}
+.mods a:hover{background:rgba(255,255,255,.12)}
+.mods a[aria-current="page"]{background:#fff;color:var(--navy);border-color:#fff}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;line-height:1.2;text-decoration:none}
+.btn:hover{background:var(--navy-2)}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.sec:hover{background:var(--navy-3)}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.danger{background:#fff;color:var(--ng);border-color:#e0a7a9}
+.btn.danger:hover{background:var(--ng-bg)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--navy-2);text-decoration:underline;cursor:pointer;padding:2px;font-size:inherit}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;line-height:1;color:var(--muted)}
+.icon-btn:hover{background:var(--navy-3);color:var(--navy)}
+
+/* ---------- tabs ---------- */
+.tabs-bar{background:#fff;border-bottom:1px solid var(--line)}
+.tabs{max-width:1320px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.tab{flex:none;border:0;background:none;padding:12px 14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;display:flex;gap:7px;align-items:center;white-space:nowrap}
+.tab:hover{color:var(--navy)}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+.pill{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ng);color:#fff;font-size:12px;font-weight:700}
+.pill.amber{background:var(--warn)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{margin:0 0 4px;font-size:18px;line-height:1.25}
+.panel h3{margin:0 0 4px;font-size:15px}
+.lead{margin:0 0 14px;color:var(--muted);font-size:13px;max-width:80ch}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.two.w420{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.sec-h{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.sec-h h2,.sec-h h3{margin:0}
+
+/* ---------- banner + tiles ---------- */
+.banner{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-left-width:6px;border-radius:12px;background:#fff;padding:14px 16px}
+.banner b{display:block;font-size:16px}
+.banner.bad{border-color:#e0a7a9;border-left-color:var(--ng);background:var(--ng-bg)}
+.banner.soon{border-color:var(--warn-line);border-left-color:#d38b0c;background:var(--warn-bg)}
+.banner.good{border-color:#a9d6bb;border-left-color:var(--ok);background:var(--ok-bg)}
+.banner .bi{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--muted)}
+.banner.bad .bi{background:var(--ng)} .banner.soon .bi{background:#b8730b} .banner.good .bi{background:var(--ok)}
+.warnbox{border:1px solid var(--warn-line);background:var(--warn-bg);color:#5c3a00;border-radius:10px;padding:10px 12px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{display:grid;gap:2px;text-align:left;background:#fff;border:1px solid var(--line);border-top-width:4px;border-radius:12px;padding:12px 14px;cursor:pointer}
+.tile:hover{background:#f8fafd}
+.tile .n{font-size:30px;font-weight:700;line-height:1.1}
+.tile .l{font-size:13px;color:var(--muted)}
+.tile.overdue{border-top-color:var(--ng)} .tile.overdue .n{color:var(--ng)}
+.tile.soon{border-top-color:#d38b0c} .tile.soon .n{color:var(--warn)}
+.tile.ok{border-top-color:var(--ok)} .tile.ok .n{color:var(--ok)}
+.tile.nodate{border-top-color:#8a98b2} .tile.away{border-top-color:#8a98b2}
+
+/* ---------- status chip ---------- */
+.chip{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.chip b{font-size:11px}
+.chip.overdue{background:var(--ng-bg);color:var(--ng);border-color:#e7b1b3}
+.chip.soon{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
+.chip.soon.urg{background:#ffe0b3;border-color:#d38b0c;color:#6b3a00}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:#a9d6bb}
+.chip.nodate,.chip.out,.chip.lab,.chip.retired,.chip.notreq{background:#eef1f6;color:#44546f;border-color:#cdd6e4}
+.left{font-size:12.5px;color:var(--muted)}
+
+/* ---------- needs-action list ---------- */
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.alist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.alist li:first-child{border-top:0}
+.a-main b{font-weight:700}
+.a-sub{font-size:12.5px;color:var(--muted)}
+.a-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+/* ---------- months bars ---------- */
+.bars{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end}
+.bars li{display:grid;grid-template-rows:20px 110px auto;gap:3px;text-align:center;font-size:11.5px;color:var(--muted)}
+.bars .n{font-weight:700;color:var(--ink);align-self:end}
+.bars .col{display:flex;align-items:flex-end;justify-content:center}
+.bars .b{display:flex;flex-direction:column;justify-content:flex-end;width:70%;max-width:34px;min-height:2px;background:var(--navy-2);border-radius:4px 4px 0 0;overflow:hidden}
+.bars .b i{display:block;background:#d38b0c;width:100%}
+.bars li.zero .b{background:var(--line)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--navy-2)}
+.legend span.am::before{background:#d38b0c}
+
+/* ---------- forms ---------- */
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid #b9c6d9;background:#fff;border-radius:8px;padding:8px 10px;min-height:38px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--navy-2)}
+.grid-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 14px}
+.fld{display:grid;gap:4px;align-content:start}
+.fld.wide{grid-column:span 2}
+/* the three setting boxes line up even when one heading wraps onto two lines: each box shares the same three rows (heading, box, hint) */
+.grid-f.aligned .fld{grid-row:span 3;grid-template-rows:subgrid;gap:4px}
+.fl{font-size:12.5px;font-weight:600;color:#2a3d5c}
+.hint{font-size:12px;color:var(--muted)}
+.echo{font-style:normal;font-weight:600;color:var(--navy-2);margin-left:4px}
+.err{font-size:12.5px;color:var(--ng);font-weight:600}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
+.chk input{width:18px;height:18px}
+input.bad,select.bad{border-color:var(--ng);background:#fff8f8}
+
+/* ---------- instruments table ---------- */
+.bar{display:grid;grid-template-columns:minmax(180px,2fr) repeat(4,minmax(120px,1fr)) auto;gap:8px;align-items:end;margin-bottom:12px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{position:sticky;top:0;background:#e8eef6;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:#33496b;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tbody tr:first-child td{border-top:0}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:#f5f8fc}
+.tbl .no{font-weight:700;color:var(--navy);background:none;border:0;padding:0;cursor:pointer;text-align:left;font-size:inherit}
+.tbl .sub{display:block;font-size:12px;color:var(--muted)}
+.tbl .num{white-space:nowrap}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- reminders / data ---------- */
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfcfe;display:grid;gap:10px;align-content:start}
+.card h3{margin:0}
+.row-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sumbox{width:100%;min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.limit{border-left:4px solid #8a98b2;background:#f1f4f9;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13px}
+
+/* ---------- dialogs ---------- */
+dialog{border:0;border-radius:12px;padding:18px;max-width:760px;width:calc(100% - 24px);max-height:calc(100vh - 24px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35);color:var(--ink)}
+dialog.wide{max-width:980px}
+dialog::backdrop{background:rgba(10,25,48,.55)}
+dialog h3{margin:0 0 6px;font-size:18px}
+.dlg-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.dlg-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.hist{width:100%;border-collapse:collapse;font-size:13px}
+.hist th{text-align:left;font-size:12px;color:#33496b;background:#e8eef6;padding:6px 8px}
+.hist td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.hist td.dt{white-space:nowrap}
+.imp{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:8px 10px;font-size:12.5px;color:#5c3a00;margin-top:4px}
+.sect{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.st-add{color:var(--ok);font-weight:700} .st-update{color:var(--navy-2);font-weight:700} .st-same{color:var(--muted)} .st-skip{color:var(--ng);font-weight:700}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.counts span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:13px}
+.pv-scroll{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
+#toast .link{color:#bcd3f3}
+
+@media(max-width:900px){
+  .bar{grid-template-columns:1fr 1fr}
+  .bar .fld:first-child{grid-column:1/-1}
+}
+@media(max-width:700px){
+  input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{font-size:16px}
+  .fld.wide{grid-column:auto}
+  .top-act{margin-left:0;width:100%}
+  .alist li{grid-template-columns:1fr}
+  .a-act{justify-content:flex-start}
+  .bars{gap:3px} .bars li{font-size:10.5px}
+  .tbl-wrap{border:0;overflow:visible}
+  table.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl thead{display:none}
+  .tbl tbody tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 10px;background:#fff}
+  .tbl td{border:0;padding:3px 0;display:flex;gap:10px;justify-content:space-between}
+  .tbl td::before{content:attr(data-l);color:var(--muted);font-size:12px;flex:none}
+  .tbl td.first::before{content:none}
+  .kv{grid-template-columns:1fr}
+  .kv dt{margin-top:6px}
+  .hist,.hist tbody,.hist tr,.hist td{display:block;width:100%}
+  .hist thead{display:none}
+  .hist tr{border-top:1px solid var(--line);padding:6px 0}
+  .hist td{border:0;padding:1px 0}
+}
+@media(prefers-reduced-motion:no-preference){.tile{transition:background .15s}}
+</style>
+</head>
+<body><script>
+/* QC tools inherit the authenticated YETI tab identity; standalone use remains supported. */
+const QC_USER_SCOPE = (() => {
+ try {
+  const raw = window.parent !== window ? window.parent.sessionStorage.getItem('yetiTabAuthSessionV1') : null;
+  const session = JSON.parse(raw || 'null');
+  return String(session && (session.userId || session.role) || 'local').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'local';
+ } catch (_) { return 'local'; }
+})();
+</script>
+<header class="top">
+  <div class="top-in">
+    <div class="logo-chip"><img id="topLogo" alt="ideaForge"></div>
+    <div>
+      <h1>Calibration Tracker</h1>
+      <p>YETI Flight Trial · Quality control · <span id="todayLbl"></span></p>
+    </div>
+    <div class="top-act">
+      <nav class="mods" id="mods" aria-label="Quality modules"></nav>
+      <button class="btn ghost sm" id="btnAddTop" type="button">+ Add instrument</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <div class="tabs" role="tablist" aria-label="Calibration tracker sections">
+    <button class="tab" role="tab" id="t-overview"    aria-controls="tab-overview"    aria-selected="true"  data-tab="overview">Overview <span class="pill" id="bdgOver" hidden></span></button>
+    <button class="tab" role="tab" id="t-instruments" aria-controls="tab-instruments" aria-selected="false" data-tab="instruments" tabindex="-1">Instruments <span class="muted small" id="cntAll"></span></button>
+    <button class="tab" role="tab" id="t-reminders"   aria-controls="tab-reminders"   aria-selected="false" data-tab="reminders" tabindex="-1">Reminders</button>
+    <button class="tab" role="tab" id="t-data"        aria-controls="tab-data"        aria-selected="false" data-tab="data" tabindex="-1">Import / Export</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="warnbox" id="storeWarn" hidden>This browser would not save the register (private window or storage blocked). Anything you enter will be lost when the page closes: use Import / Export → Backup before you leave.</div>
+
+  <!-- ===== Overview ===== -->
+  <section id="tab-overview" role="tabpanel" aria-labelledby="t-overview" tabindex="0">
+    <div id="banner" class="banner" role="status"></div>
+    <div class="tiles" id="tiles" style="margin-top:14px"></div>
+    <div class="two" style="margin-top:16px">
+      <div class="panel">
+        <div class="sec-h"><h2>Needs action</h2><span class="muted small" id="needSub"></span></div>
+        <ul class="alist" id="needList"></ul>
+      </div>
+      <div class="panel">
+        <h2>Calibrations falling due</h2>
+        <p class="lead" style="margin-bottom:0">Instruments due in each of the next 12 months.</p>
+        <ol class="bars" id="bars" aria-label="Instruments due per month"></ol>
+        <div class="legend"><span>Due</span><span class="am">Inside the reminder window</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Instruments ===== -->
+  <section id="tab-instruments" role="tabpanel" aria-labelledby="t-instruments" tabindex="0" hidden>
+    <div class="panel">
+      <div class="sec-h"><h2>Instrument register</h2><button class="btn sm" id="btnAdd" type="button">+ Add instrument</button></div>
+      <div class="bar">
+        <label class="fld"><span class="fl">Search</span><input type="search" id="fQ" placeholder="MET no., description, make, serial…" autocomplete="off"></label>
+        <label class="fld"><span class="fl">Status</span>
+          <select id="fStatus">
+            <option value="all">All</option><option value="action">Needs action</option><option value="overdue">Overdue</option><option value="soon">Due soon</option>
+            <option value="ok">In calibration</option><option value="nodate">No due date</option><option value="away">Out of service / at lab</option><option value="retired">Retired / not required</option>
+          </select></label>
+        <label class="fld"><span class="fl">Category</span><select id="fCat"></select></label>
+        <label class="fld"><span class="fl">Location</span><select id="fLoc"></select></label>
+        <label class="fld"><span class="fl">Sort by</span>
+          <select id="fSort"><option value="due">Next due</option><option value="no">MET no.</option><option value="name">Description</option><option value="last">Last calibrated</option></select></label>
+        <button class="btn sec sm" id="fClear" type="button">Clear filters</button>
+      </div>
+      <p class="muted small" id="listCount" role="status"></p>
+      <div id="listBox"></div>
+    </div>
+  </section>
+
+  <!-- ===== Reminders ===== -->
+  <section id="tab-reminders" role="tabpanel" aria-labelledby="t-reminders" tabindex="0" hidden>
+    <div class="panel">
+      <h2>Reminders</h2>
+      <p class="lead">Reminders start <b id="leadLbl">30</b> days before a calibration falls due. A web page cannot send an email or a notification while it is closed, so there are three ways to be reminded: the calendar file (works on its own), a browser notification when you open this page, and a summary you can send yourself.</p>
+      <div class="grid-f aligned" style="max-width:720px">
+        <label class="fld"><span class="fl">Remind me this many days before the due date</span><input type="number" id="sLead" min="1" max="365" step="1" inputmode="numeric"><span class="hint">Default 30. Applies to the status, the notification and the calendar file.</span></label>
+        <label class="fld"><span class="fl">Mark as urgent inside the last (days)</span><input type="number" id="sUrg" min="1" max="365" step="1" inputmode="numeric"><span class="hint">Shown in a stronger colour. Calendar file adds a second reminder.</span></label>
+        <label class="fld"><span class="fl">Default calibration interval (months)</span><input type="number" id="sIv" min="1" max="240" step="1" inputmode="numeric"><span class="hint">Used for new instruments. Each instrument can have its own.</span></label>
+      </div>
+      <p class="err" id="sErr" role="alert" hidden></p>
+    </div>
+
+    <div class="two w420" style="margin-top:16px">
+      <div class="card">
+        <h3>1 · Calendar reminders (.ics)</h3>
+        <p class="small muted" style="margin:0">Best option: your calendar (Outlook, Google, phone) raises the reminders itself, whether or not this page is open. The file holds one all-day event on the date the reminder starts and one on the due date, each with an alert at 9 am.</p>
+        <label class="fld"><span class="fl">Include calibrations due within</span>
+          <select id="icsHor"><option value="92">3 months</option><option value="183">6 months</option><option value="366" selected>12 months</option><option value="731">24 months</option><option value="">Any date</option></select></label>
+        <label class="chk"><input type="checkbox" id="icsUrg"> <span>Also add the urgent reminder</span></label>
+        <div class="row-f"><button class="btn" id="btnIcs" type="button">Download calendar file</button><span class="small muted" id="icsInfo" role="status"></span></div>
+        <p class="hint" style="margin:0">Import it into the calendar (Outlook: File → Open &amp; Export → Import/Export; Google Calendar: Settings → Import). Import the file once: importing it again later may create duplicates, so delete the old events first. Only instruments in use with a future due date are included. Not yet checked in your calendar application.</p>
+      </div>
+
+      <div class="card">
+        <h3>2 · Notification in this browser</h3>
+        <p class="small muted" style="margin:0">Shows one summary a day, the first time you open this page that day. It cannot appear if the page is not open.</p>
+        <div class="small" id="notifState"></div>
+        <div class="row-f">
+          <button class="btn sec sm" id="btnNotifAsk" type="button" hidden>Allow notifications</button>
+          <label class="chk" id="notifToggleWrap" hidden><input type="checkbox" id="notifOn"> <span>Show the daily summary</span></label>
+          <button class="btn sec sm" id="btnNotifTest" type="button" hidden>Send a test</button>
+        </div>
+        <p class="hint" style="margin:0">Works on the hosted (https) site. Browsers may refuse notifications when the file is opened straight from a folder, and some phones only allow them for installed web apps.</p>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h3>3 · Summary to send yourself or a colleague</h3>
+        <textarea class="sumbox" id="sumText" readonly aria-label="Calibration summary"></textarea>
+        <div class="row-f"><button class="btn sec sm" id="btnCopy" type="button">Copy summary</button><a class="btn sec sm" id="btnMail" href="mailto:">Open email draft</a></div>
+      </div>
+    </div>
+
+    <div class="limit" style="margin-top:16px"><b>Reminders when nobody opens the page.</b> That needs something that runs on a schedule, for example a small job in the repository that reads a shared copy of the register and emails the list. This page does not do that. Until then, use the calendar file.</div>
+  </section>
+
+  <!-- ===== Import / Export ===== -->
+  <section id="tab-data" role="tabpanel" aria-labelledby="t-data" tabindex="0" hidden>
+    <div class="two w420">
+      <div class="panel">
+        <h2>Import the master list</h2>
+        <p class="lead">Excel (.xlsx) or CSV with one row per instrument. The columns are recognised by their names, and you see a preview before anything changes. Instruments are matched by MET number: a match updates that instrument, a new number adds one. Nothing is deleted.</p>
+        <label class="btn" style="cursor:pointer;display:inline-flex">Choose Excel or CSV file<input class="sr" type="file" id="fImport" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+        <button class="btn sec" id="btnTemplate" type="button" style="margin-left:6px">Download template</button>
+        <p class="hint">The layout is the Calibration Master List: Sl. No., Instrument Description, Instrument Category, <b>MET Number (required)</b>, Product ID / Asset ID, Serial Number, Brand / Make, Model Number, Quantity, Department / Bin Owner, Location / Bin Number, Calibration Required (Yes/No), Last Calibration Date, Calibration Due Date, Next Due Date (Auto), Calibration Status, Calibration Vendor, Certificate Number, Calibration Frequency (Yearly, Half-Yearly, Quarterly, Monthly or e.g. “18 months”), Condition of Instrument, Remarks, Traceability, Internal / External Calibration, Approval Status, Verified By / Date. Every sheet with a MET Number column is read (the Master List and Other). Rows with no MET number, as on the Other sheet, are listed as OTH-001, OTH-002 … Next Due Date (Auto) and Calibration Status are worked out by the tracker and not read. Dates may be dd-mm-yyyy, dd/mm/yyyy, yyyy-mm-dd, 05-Mar-2026 or real Excel dates; 05-06-2026 is read as 5 June.</p>
+        <p class="small" id="impMsg" role="status"></p>
+      </div>
+      <div class="panel">
+        <h2>Export</h2>
+        <p class="lead">The register as it stands now, with status as of today. The Excel file has the same columns as the Calibration Master List: instruments that need calibration on the “Calibration Master List” sheet, the rest on “Other”, plus a Dashboard and a Calibration history sheet. Excel and CSV carry the latest calibration only. Use the backup to keep the full history.</p>
+        <div class="row-f"><button class="btn" id="btnXlsx" type="button">Excel (.xlsx)</button><button class="btn sec" id="btnCsv" type="button">CSV</button></div>
+        <h3 style="margin-top:18px">Backup and restore</h3>
+        <p class="lead" style="margin-bottom:8px">The register lives in this browser only. Keep a backup file, and use it to move the register to another computer.</p>
+        <div class="row-f"><button class="btn sec" id="btnBackup" type="button">Download backup (.json)</button>
+          <label class="btn sec" style="cursor:pointer;display:inline-flex">Restore backup<input class="sr" type="file" id="fRestore" accept=".json,application/json"></label></div>
+        <p class="small" id="bakMsg" role="status"></p>
+        <h3 style="margin-top:18px">Register</h3>
+        <div class="row-f"><button class="btn danger sm" id="btnClear" type="button">Delete all instruments</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- add / edit instrument -->
+<dialog id="itemDlg" aria-labelledby="itemTitle">
+  <form id="itemForm" novalidate>
+    <div class="dlg-h"><h3 id="itemTitle">Add instrument</h3><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+    <div class="grid-f">
+      <label class="fld"><span class="fl">MET no. *</span><input type="text" id="iNo" maxlength="60" autocomplete="off" placeholder="e.g. IF/MET/001"><span class="err" id="iNoErr" hidden></span></label>
+      <label class="fld wide"><span class="fl">Description</span><input type="text" id="iName" maxlength="160" placeholder="e.g. Digital vernier caliper 0–150 mm"></label>
+      <label class="fld"><span class="fl">Category</span><input type="text" id="iCat" maxlength="60" list="dl-cat" autocomplete="off"></label>
+      <label class="fld"><span class="fl">Make</span><input type="text" id="iMake" maxlength="80"></label>
+      <label class="fld"><span class="fl">Model</span><input type="text" id="iModel" maxlength="80"></label>
+      <label class="fld"><span class="fl">Serial no.</span><input type="text" id="iSerial" maxlength="80"></label>
+      <label class="fld"><span class="fl">Range</span><input type="text" id="iRange" maxlength="80" placeholder="e.g. 0–150 mm"></label>
+      <label class="fld"><span class="fl">Least count</span><input type="text" id="iLc" maxlength="40" placeholder="e.g. 0.01 mm"></label>
+      <label class="fld"><span class="fl">Location</span><input type="text" id="iLoc" maxlength="80" list="dl-loc" autocomplete="off"></label>
+      <label class="fld"><span class="fl">Department / bin owner</span><input type="text" id="iOwner" maxlength="80"></label>
+      <label class="fld"><span class="fl">Calibration interval (months)</span><input type="number" id="iIv" min="1" max="240" step="1" inputmode="numeric"><span class="hint">Suggests the next due date when you log a calibration.</span><span class="err" id="iIvErr" hidden></span></label>
+      <label class="fld"><span class="fl">State</span><select id="iState"></select></label>
+      <label class="fld" id="iDueWrap"><span class="fl">First calibration due <em class="echo" data-for="iDue"></em></span><input type="date" id="iDue" min="1950-01-01" max="2100-12-31"><span class="hint">Only until a calibration is logged. Then the due date comes from the record.</span><span class="err" id="iDueErr" hidden></span></label>
+      <label class="fld"><span class="fl">Product ID / Asset ID</span><input type="text" id="iAid" maxlength="60" autocomplete="off"></label>
+      <label class="fld"><span class="fl">Quantity</span><input type="text" id="iQty" maxlength="10" inputmode="numeric" autocomplete="off"></label>
+      <label class="fld"><span class="fl">Traceability</span><input type="text" id="iTrace" maxlength="40" list="dl-trace" autocomplete="off" placeholder="NABL / Non NABL"></label>
+      <label class="fld"><span class="fl">Internal / External calibration</span><input type="text" id="iHow" maxlength="40" list="dl-how" autocomplete="off"></label>
+      <label class="fld"><span class="fl">Approval status</span><input type="text" id="iAppr" maxlength="40" list="dl-appr" autocomplete="off"></label>
+      <label class="fld"><span class="fl">Verified by / date</span><input type="text" id="iVer" maxlength="60" autocomplete="off"></label>
+      <label class="fld wide"><span class="fl">Remarks</span><input type="text" id="iRem" maxlength="500"></label>
+    </div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="iReq" checked> <span>Needs periodic calibration (untick for items that are only checked, such as fixtures)</span></label>
+    <div class="dlg-act"><button class="btn sec" type="button" data-close>Cancel</button><button class="btn" type="submit" id="itemSave">Save</button></div>
+  </form>
+</dialog>
+
+<!-- instrument detail + log calibration -->
+<dialog id="detDlg" class="wide" aria-labelledby="detTitle">
+  <div class="dlg-h"><div><h3 id="detTitle"></h3><div id="detChip"></div></div><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+  <dl class="kv" id="detKv"></dl>
+  <div class="sect">
+    <h3>Log a calibration</h3>
+    <form id="calForm" novalidate>
+      <div class="grid-f">
+        <label class="fld"><span class="fl">Calibration date * <em class="echo" data-for="cDate"></em></span><input type="date" id="cDate" min="1950-01-01" max="2100-12-31"><span class="err" id="cDateErr" hidden></span></label>
+        <label class="fld"><span class="fl">Next due <em class="echo" data-for="cNext"></em></span><input type="date" id="cNext" min="1950-01-01" max="2100-12-31"><span class="hint" id="cNextHint"></span><span class="err" id="cNextErr" hidden></span></label>
+        <label class="fld"><span class="fl">Result *</span><select id="cRes"></select></label>
+        <label class="fld"><span class="fl">Calibration lab</span><input type="text" id="cLab" maxlength="120" placeholder="e.g. NABL-accredited lab"></label>
+        <label class="fld"><span class="fl">Certificate no.</span><input type="text" id="cCert" maxlength="80"></label>
+        <label class="fld wide"><span class="fl">Notes</span><input type="text" id="cNotes" maxlength="500"></label>
+      </div>
+      <div class="dlg-act" style="margin-top:10px"><button class="btn" type="submit">Add calibration record</button></div>
+    </form>
+  </div>
+  <div class="sect"><h3>Calibration history</h3><div id="detHist"></div></div>
+  <div class="dlg-act"><button class="btn danger" type="button" id="detDelete">Delete instrument</button><button class="btn sec" type="button" id="detEdit">Edit details</button><button class="btn" type="button" data-close>Close</button></div>
+</dialog>
+
+<!-- import preview -->
+<dialog id="impDlg" class="wide" aria-labelledby="impTitle">
+  <div class="dlg-h"><h3 id="impTitle">Import preview</h3><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+  <p class="small muted" id="impSrc" style="margin:0"></p>
+  <div class="counts" id="impCounts"></div>
+  <div id="impNotes"></div>
+  <div class="pv-scroll" id="impTbl"></div>
+  <div class="dlg-act"><button class="btn sec" type="button" data-close>Cancel</button><button class="btn" type="button" id="impApply">Apply import</button></div>
+</dialog>
+
+<!-- confirm -->
+<dialog id="askDlg" aria-labelledby="askTitle">
+  <h3 id="askTitle">Please confirm</h3>
+  <p id="askMsg" style="margin:6px 0 0"></p>
+  <div class="dlg-act"><button class="btn sec" type="button" id="askNo">Cancel</button><button class="btn danger" type="button" id="askYes">Confirm</button></div>
+</dialog>
+
+<datalist id="dl-cat"></datalist>
+<datalist id="dl-loc"></datalist>
+<datalist id="dl-trace"><option value="NABL"><option value="Non NABL"></datalist>
+<datalist id="dl-how"><option value="External"><option value="Internal"></datalist>
+<datalist id="dl-appr"><option value="Approved"><option value="Pending"><option value="NA"></datalist>
+<div id="toast" hidden><span id="toastMsg"></span><button class="link" id="toastAct" type="button" hidden></button></div>
+<script id="core">
+/* ---------- configuration: the lines to edit when this file goes into the repo ---------- */
+const CFG = {
+  storeKey: 'iqc-cal-register-v1',          // browser storage key. Other tools on the same site can read the register from here.
+  leadDays: 30,                             // "due soon" window: the reminder starts this many days before the due date
+  urgentDays: 7,                            // shown in a stronger colour inside the window
+  defaultInterval: 12,                      // months, offered when a new instrument is added
+  maxItems: 5000, maxCals: 300,             // guard rails for damaged or hostile files
+  logoUrl: '../assets/ideaforge-logo.png',
+  currentModule: 'cal',
+  modules: [                                // links shown in the top bar: change the hrefs to match the repo
+    { id:'qc',  label:'Dimensional inspection', href:'index.html' },
+    { id:'vis', label:'Visual inspection',      href:'visual-inspection.html' },
+    { id:'cal', label:'Calibration tracker',    href:'calibration-tracker.html' }
+  ],
+  categories: ['Vernier caliper', 'Micrometer', 'Dial gauge', 'Height gauge', 'Bore gauge', 'Radius gauge', 'Thread gauge', 'Go / No-Go gauge', 'Torque wrench', 'Weighing machine', 'Multimeter', 'Thermometer', 'Pressure gauge', 'CMM', 'Other']
+};
+const STATES = ['active', 'lab', 'out', 'retired'];
+const STATE_LABEL = { active:'In use', lab:'At calibration lab', out:'Out of service', retired:'Retired' };
+const RESULTS = ['pass', 'adjusted', 'fail'];
+const RESULT_LABEL = { pass:'Pass (in tolerance)', adjusted:'Adjusted (was out of tolerance)', fail:'Fail (not usable)' };
+const STATUS = {
+  overdue:{ label:'Overdue', sym:'\u2715' }, soon:{ label:'Due soon', sym:'!' }, ok:{ label:'In calibration', sym:'\u2713' },
+  nodate:{ label:'No due date', sym:'?' }, out:{ label:'Out of service', sym:'\u2013' }, lab:{ label:'At lab', sym:'\u21BB' },
+  retired:{ label:'Retired', sym:'\u2013' }, notreq:{ label:'Not required', sym:'\u2013' }
+};
+
+/* ---------- small helpers ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str = v => (v == null || typeof v === 'object') ? '' : String(v).trim();
+const squash = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+let uidN = 0;
+const uid = () => 'i' + Date.now().toString(36) + (uidN++).toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- dates: whole days only, kept as "YYYY-MM-DD" text and counted in UTC so time zones and daylight saving cannot move a date ---------- */
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad2 = n => String(n).padStart(2, '0');
+function fmtISO(y, m, d){ return String(y).padStart(4, '0') + '-' + pad2(m) + '-' + pad2(d); }
+function dayNum(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof iso === 'string' ? iso : '');
+  if(!m) return NaN;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if(y < 1900 || y > 2199) return NaN;
+  const t = Date.UTC(y, mo - 1, d), dt = new Date(t);
+  if(dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return NaN;
+  return t / 86400000;
+}
+const isDay = iso => Number.isFinite(dayNum(iso));
+function isoFromDay(n){ const dt = new Date(n * 86400000); return fmtISO(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
+const fmtDMY = iso => isDay(iso) ? iso.slice(8, 10) + '-' + iso.slice(5, 7) + '-' + iso.slice(0, 4) : '';
+const daysBetween = (a, b) => dayNum(b) - dayNum(a);
+const addDays = (iso, n) => isDay(iso) ? isoFromDay(dayNum(iso) + n) : '';
+function addMonths(iso, n){                      // 31-Jan + 1 month = 28/29-Feb: the day is pulled back to the end of a shorter month
+  if(!isDay(iso)) return '';
+  const y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10), tot = y * 12 + (m - 1) + Math.trunc(n);
+  const ny = Math.floor(tot / 12), nm = tot - ny * 12 + 1, last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  const out = fmtISO(ny, nm, Math.min(d, last));
+  return isDay(out) ? out : '';
+}
+function localTodayISO(now){ now = now || new Date(); return fmtISO(now.getFullYear(), now.getMonth() + 1, now.getDate()); }
+
+const MONTH_IDX = { jan:1, january:1, feb:2, february:2, mar:3, march:3, apr:4, april:4, may:5, jun:6, june:6, jul:7, july:7, aug:8, august:8, sep:9, sept:9, september:9, oct:10, october:10, nov:11, november:11, dec:12, december:12 };
+const yr = s => { const y = +s; return s.length <= 2 ? 2000 + y : y; };
+/* text dates from spreadsheets. India reads day first (12-11-2026 is 12 November); amb=true when the day and month could be swapped */
+function parseDateText(s){
+  s = String(s == null ? '' : s).trim(); if(!s) return null;
+  let m, y, mo, d, amb = false;
+  if((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/.exec(s))){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if((m = /^(\d{1,2})[-/.\s](\d{1,2})[-/.\s](\d{2}|\d{4})$/.exec(s))){
+    d = +m[1]; mo = +m[2]; y = yr(m[3]);
+    if(mo > 12 && d <= 12){ const t = d; d = mo; mo = t; }            // 11-25-2026 can only be month first
+    else if(d <= 12 && mo <= 12 && d !== mo) amb = true;
+  }
+  else if((m = /^(\d{1,2})[-/.\s]+([A-Za-z]{3,9})\.?[-/.,\s]+(\d{2}|\d{4})$/.exec(s)) && MONTH_IDX[m[2].toLowerCase()]){ d = +m[1]; mo = MONTH_IDX[m[2].toLowerCase()]; y = yr(m[3]); }
+  else if((m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/.exec(s)) && MONTH_IDX[m[1].toLowerCase()]){ mo = MONTH_IDX[m[1].toLowerCase()]; d = +m[2]; y = +m[3]; }
+  else return null;
+  const iso = fmtISO(y, mo, d);
+  return isDay(iso) && y >= 1950 && y <= 2100 ? { iso, amb } : null;
+}
+/* a spreadsheet cell -> {iso, amb} | {bad:true} | null (blank) */
+function toISODate(v){
+  if(v == null || v === '') return null;
+  if(v instanceof Date){ if(!isFinite(v.getTime())) return { bad:true }; const iso = isoFromDay(Math.floor(v.getTime() / 86400000)); return +iso.slice(0, 4) >= 1950 && +iso.slice(0, 4) <= 2100 ? { iso, amb:false } : { bad:true }; }
+  if(typeof v === 'number'){ if(!(v > 18000 && v < 80000)) return { bad:true }; return { iso:isoFromDay(Math.floor(v) - 25569), amb:false }; }   // Excel day number (1 Jan 1900 system)
+  if(typeof v === 'object'){ const r = v.result !== undefined ? v.result : v.text !== undefined ? v.text : null; return r == null ? null : toISODate(r); }
+  const s = String(v).trim(); if(!s) return null;
+  const p = parseDateText(s); return p || { bad:true };
+}
+/* "12", "12 months", "1 year", "6M", "annual", "half yearly" -> months (1..240) or null */
+function parseInterval(v){
+  if(v == null || v === '') return null;
+  if(typeof v === 'number') return v >= 0.5 && v <= 240 ? Math.round(v) : null;
+  let s = String(v).trim().toLowerCase().replace(/^every\s+/, '').replace(/[-_]/g, ' ').replace(/\s+/g, ' '); if(!s) return null;
+  const W = { annual:12, annually:12, yearly:12, 'half yearly':6, halfyearly:6, 'semi annual':6, 'semi annually':6, quarterly:3, monthly:1, 'six monthly':6, 'three monthly':3 };
+  if(W[s] != null) return W[s];
+  const m = /^(\d+(?:[.,]\d+)?)\s*(months?|mos?|m|years?|yrs?|y)?(?:\s*ly)?$/.exec(s); if(!m) return null;
+  let n = +m[1].replace(',', '.'); if(m[2] && /^y/.test(m[2])) n *= 12;
+  n = Math.round(n); return n >= 1 && n <= 240 ? n : null;
+}
+
+/* ---------- instruments and calibration status ---------- */
+function latestCal(item){
+  let best = null;
+  for(const c of (item.cals || [])){ if(!isDay(c.date)) continue; if(!best || dayNum(c.date) >= dayNum(best.date)) best = c; }     // same-day records: the one added last wins
+  return best;
+}
+function dueOf(item){
+  const lc = latestCal(item);
+  if(lc){
+    if(isDay(lc.next)) return lc.next;
+    return item.interval > 0 ? addMonths(lc.date, item.interval) : '';
+  }
+  return isDay(item.due) ? item.due : '';
+}
+/* the calibration is valid through the due date itself and overdue from the day after */
+function calStatus(item, today, lead){
+  lead = lead == null ? CFG.leadDays : lead;
+  if(item.state === 'retired') return { key:'retired' };
+  if(item.calReq === false) return { key:'notreq' };
+  if(item.state === 'out') return { key:'out' };
+  if(item.state === 'lab') return { key:'lab' };
+  const lc = latestCal(item);
+  if(lc && lc.result === 'fail') return { key:'out', failed:true };
+  const due = dueOf(item); if(!due) return { key:'nodate' };
+  const left = daysBetween(today, due);
+  return { key:left < 0 ? 'overdue' : left <= lead ? 'soon' : 'ok', due, left };
+}
+function describeLeft(st){
+  if(st.left == null) return '';
+  if(st.left < 0) return `${-st.left} day${st.left === -1 ? '' : 's'} overdue`;
+  if(st.left === 0) return 'due today';
+  return `in ${st.left} day${st.left === 1 ? '' : 's'}`;
+}
+/* which calibration covered a given day (the hand-off note shows how the inspection report tool can call this)
+    (for "was this gauge in calibration when it was used?") */
+function validOn(item, onISO){
+  if(!isDay(onISO)) return { valid:false, reason:'bad date' };
+  let best = null;
+  for(const c of (item.cals || [])) if(isDay(c.date) && dayNum(c.date) <= dayNum(onISO) && (!best || dayNum(c.date) >= dayNum(best.date))) best = c;
+  if(!best) return { valid:false, reason:'no calibration on or before that date' };
+  if(best.result === 'fail') return { valid:false, reason:'the calibration was failed', cal:best };
+  const due = isDay(best.next) ? best.next : (item.interval > 0 ? addMonths(best.date, item.interval) : '');
+  if(!due) return { valid:false, reason:'no due date recorded', cal:best };
+  return dayNum(onISO) <= dayNum(due) ? { valid:true, cal:best, due } : { valid:false, reason:'the calibration had expired', cal:best, due };
+}
+/* an "adjusted" or "fail" calibration means the gauge was out of tolerance when received: measurements since the previous calibration need review (ISO 9001:2015, 7.1.5.2) */
+function impactWindow(item, calId){
+  const c = (item.cals || []).find(x => x.id === calId);
+  if(!c || c.result === 'pass' || !isDay(c.date)) return null;
+  let prev = null;
+  for(const x of item.cals) if(x !== c && isDay(x.date) && dayNum(x.date) < dayNum(c.date) && (!prev || dayNum(x.date) >= dayNum(prev.date))) prev = x;
+  return { from:prev ? prev.date : '', to:c.date };
+}
+const needsAction = st => st.key === 'overdue' || st.key === 'soon';
+function sortItems(items, how, today, lead){
+  const natural = (a, b) => String(a).localeCompare(String(b), 'en', { numeric:true, sensitivity:'base' });
+  const rank = it => { const st = calStatus(it, today, lead); return st.due ? dayNum(st.due) : (st.key === 'nodate' ? 1e9 : 2e9); };
+  const arr = items.slice();
+  if(how === 'no') arr.sort((a, b) => natural(a.no, b.no));
+  else if(how === 'name') arr.sort((a, b) => natural(a.name, b.name) || natural(a.no, b.no));
+  else if(how === 'last') arr.sort((a, b) => { const la = latestCal(a), lb = latestCal(b); return (lb ? dayNum(lb.date) : -1) - (la ? dayNum(la.date) : -1) || natural(a.no, b.no); });
+  else arr.sort((a, b) => rank(a) - rank(b) || natural(a.no, b.no));
+  return arr;
+}
+const FILTERS = {
+  all:     st => true,
+  action:  st => needsAction(st),
+  overdue: st => st.key === 'overdue',
+  soon:    st => st.key === 'soon',
+  ok:      st => st.key === 'ok',
+  nodate:  st => st.key === 'nodate',
+  away:    st => st.key === 'out' || st.key === 'lab',
+  retired: st => st.key === 'retired' || st.key === 'notreq'
+};
+function filterItems(items, o, today, lead){
+  const q = squash(o.q || '').length ? String(o.q).trim().toLowerCase() : '';
+  return items.filter(it => {
+    const st = calStatus(it, today, lead);
+    if(!(FILTERS[o.status || 'all'] || FILTERS.all)(st)) return false;
+    if(o.cat && it.cat !== o.cat) return false;
+    if(o.loc && it.loc !== o.loc) return false;
+    if(q){ const hay = [it.no, it.name, it.make, it.model, it.serial, it.cat, it.loc, it.owner, it.remarks].join(' ').toLowerCase(); if(!q.split(/\s+/).every(w => hay.includes(w))) return false; }
+    return true;
+  });
+}
+function summarise(items, today, lead){
+  const counts = { overdue:0, soon:0, ok:0, nodate:0, out:0, lab:0, retired:0, notreq:0 }, needs = [], months = [];
+  const y0 = +today.slice(0, 4), m0 = +today.slice(5, 7);
+  for(let i = 0; i < 12; i++){ const t = y0 * 12 + (m0 - 1) + i, y = Math.floor(t / 12), m = t - y * 12 + 1; months.push({ ym:y + '-' + pad2(m), label:MONTH_NAMES[m - 1] + ' ' + String(y).slice(2), count:0, urgent:0 }); }
+  for(const it of items){
+    const st = calStatus(it, today, lead); counts[st.key]++;
+    if(needsAction(st)) needs.push({ item:it, st });
+    if(st.due && (st.key === 'ok' || st.key === 'soon')){ const b = months.find(x => x.ym === st.due.slice(0, 7)); if(b){ b.count++; if(st.key === 'soon') b.urgent++; } }
+  }
+  needs.sort((a, b) => a.st.left - b.st.left || String(a.item.no).localeCompare(String(b.item.no), 'en', { numeric:true }));
+  return { counts, needs, months };
+}
+function alertText(sum, lead, today){
+  const L = [];
+  const od = sum.needs.filter(n => n.st.key === 'overdue'), sn = sum.needs.filter(n => n.st.key === 'soon');
+  L.push(`Calibration status on ${fmtDMY(today)}: ${od.length} overdue, ${sn.length} due within ${lead} days.`);
+  const line = n => `- ${n.item.no}  ${n.item.name || ''}  due ${fmtDMY(n.st.due)} (${describeLeft(n.st)})`.replace(/\s+\(/, ' (');
+  if(od.length){ L.push('', 'OVERDUE'); od.forEach(n => L.push(line(n))); }
+  if(sn.length){ L.push('', `DUE WITHIN ${lead} DAYS`); sn.forEach(n => L.push(line(n))); }
+  return L.join('\n');
+}
+
+/* ---------- storage: clean whatever comes from the browser, a backup file or an import ---------- */
+function cleanCal(c){
+  if(!c || typeof c !== 'object' || Array.isArray(c) || !isDay(c.date)) return null;
+  return { id:str(c.id).slice(0, 40) || uid(), date:c.date, next:isDay(c.next) ? c.next : '', lab:str(c.lab).slice(0, 120), cert:str(c.cert).slice(0, 80), result:RESULTS.includes(c.result) ? c.result : 'pass', notes:str(c.notes).slice(0, 500) };
+}
+function cleanItem(r){
+  if(!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const no = str(r.no).slice(0, 60); if(!no) return null;
+  const iv = Math.round(Number(r.interval));
+  return {
+    id:str(r.id).slice(0, 40) || uid(), no, name:str(r.name).slice(0, 160), make:str(r.make).slice(0, 80), model:str(r.model).slice(0, 80), serial:str(r.serial).slice(0, 80),
+    cat:str(r.cat).slice(0, 60), range:str(r.range).slice(0, 80), lc:str(r.lc).slice(0, 40), loc:str(r.loc).slice(0, 80), owner:str(r.owner).slice(0, 80), remarks:str(r.remarks).slice(0, 500),
+    assetId:str(r.assetId).slice(0, 60), qty:str(r.qty).slice(0, 10), cond:str(r.cond).slice(0, 60), trace:str(r.trace).slice(0, 40), how:str(r.how).slice(0, 40), appr:str(r.appr).slice(0, 40), ver:str(r.ver).slice(0, 60),
+    interval:iv >= 1 && iv <= 240 ? iv : 0, state:STATES.includes(r.state) ? r.state : 'active', calReq:r.calReq !== false, due:isDay(r.due) ? r.due : '',
+    cals:(Array.isArray(r.cals) ? r.cals.slice(0, CFG.maxCals) : []).map(cleanCal).filter(Boolean)
+  };
+}
+function defaultSettings(){ return { leadDays:CFG.leadDays, urgentDays:CFG.urgentDays, defaultInterval:CFG.defaultInterval, notifyOn:false, lastNotified:'' }; }
+function cleanSettings(s){
+  s = s && typeof s === 'object' ? s : {}; const d = defaultSettings();
+  const lead = Math.round(Number(s.leadDays)), urg = Math.round(Number(s.urgentDays)), di = Math.round(Number(s.defaultInterval));
+  const leadDays = lead >= 1 && lead <= 365 ? lead : d.leadDays;
+  return { leadDays, urgentDays:urg >= 1 && urg <= leadDays ? urg : Math.min(d.urgentDays, leadDays), defaultInterval:di >= 1 && di <= 240 ? di : d.defaultInterval, notifyOn:s.notifyOn === true, lastNotified:isDay(s.lastNotified) ? s.lastNotified : '' };
+}
+function normalizeStore(j){
+  j = j && typeof j === 'object' && !Array.isArray(j) ? j : {};
+  const seenId = new Set(), seenNo = new Set(), items = [];
+  for(const raw of (Array.isArray(j.items) ? j.items.slice(0, CFG.maxItems) : [])){
+    const it = cleanItem(raw); if(!it) continue;
+    const k = squash(it.no); if(seenNo.has(k)) continue; seenNo.add(k);
+    while(seenId.has(it.id)) it.id = uid(); seenId.add(it.id);
+    const cid = new Set(); it.cals.forEach(c => { while(cid.has(c.id)) c.id = uid(); cid.add(c.id); });
+    items.push(it);
+  }
+  return { v:1, settings:cleanSettings(j.settings), items };
+}
+
+/* ---------- calendar file (RFC 5545): the reminders arrive from the calendar app even when the tracker is closed ---------- */
+const icsEsc = s => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function icsFold(line){                                     // lines are cut at 75 bytes, never inside a multi-byte character
+  const enc = new TextEncoder();
+  if(enc.encode(line).length <= 75) return line;
+  const out = []; let cur = '', bytes = 0;
+  for(const ch of line){ const b = enc.encode(ch).length; if(bytes + b > 75){ out.push(cur); cur = ' '; bytes = 1; } cur += ch; bytes += b; }
+  out.push(cur); return out.join('\r\n');
+}
+function buildICS(items, o){
+  const today = o.today, lead = o.lead, horizon = o.horizonDays, now = o.now || new Date();
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), seq = Math.max(0, dayNum(today) - 19000);
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IQC Tools//Calibration tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Calibration due dates'];
+  let events = 0; const used = new Set();
+  const ev = (item, kind, date, summary, desc) => {
+    const alarm = ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(summary), 'TRIGGER:PT9H', 'END:VALARM'];
+    L.push('BEGIN:VEVENT', `UID:${String(item.id).replace(/[^A-Za-z0-9_-]/g, '')}-${kind}@iqc-cal`, 'DTSTAMP:' + stamp, 'SEQUENCE:' + seq,
+      'DTSTART;VALUE=DATE:' + date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + addDays(date, 1).replace(/-/g, ''), 'SUMMARY:' + icsEsc(summary), 'DESCRIPTION:' + icsEsc(desc), 'TRANSP:TRANSPARENT', ...alarm, 'END:VEVENT');
+    events++; used.add(item.id);
+  };
+  for(const it of items){
+    if(it.state !== 'active' || it.calReq === false) continue;
+    const st = calStatus(it, today, lead); if(!st.due || st.key === 'out') continue;
+    if(daysBetween(today, st.due) < 0) continue;
+    if(horizon != null && daysBetween(today, st.due) > horizon) continue;
+    const lc = latestCal(it);
+    const desc = [`MET no.: ${it.no}`, it.name && `Description: ${it.name}`, (it.make || it.model) && `Make / model: ${[it.make, it.model].filter(Boolean).join(' ')}`, it.serial && `Serial no.: ${it.serial}`, it.loc && `Location: ${it.loc}`,
+      lc && `Last calibration: ${fmtDMY(lc.date)}${lc.lab ? ' by ' + lc.lab : ''}${lc.cert ? ' (certificate ' + lc.cert + ')' : ''}`, `Calibration due: ${fmtDMY(st.due)}`].filter(Boolean).join('\n');
+    const tag = `${it.no}${it.name ? ' ' + it.name : ''}`.replace(/\s+/g, ' ');
+    const pre = addDays(st.due, -lead);
+    if(daysBetween(today, pre) >= 0) ev(it, 'pre', pre, `Calibration due in ${lead} days: ${tag}`, desc);
+    if(o.urgent){ const u = addDays(st.due, -CFG.urgentDays); if(daysBetween(today, u) >= 0 && u !== pre) ev(it, 'urg', u, `Calibration due in ${CFG.urgentDays} days: ${tag}`, desc); }
+    ev(it, 'due', st.due, `Calibration DUE: ${tag}`, desc);
+  }
+  L.push('END:VCALENDAR');
+  return { text:L.map(icsFold).join('\r\n') + '\r\n', events, instruments:used.size };
+}
+
+/* ---------- CSV ---------- */
+function csvParse(text){
+  text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  const first = (() => { let q = false, out = ''; for(const ch of text){ if(ch === '"') q = !q; else if(!q && (ch === '\n' || ch === '\r')) break; else if(!q) out += ch; } return out; })();
+  const cnt = c => first.split(c).length - 1;
+  const delim = [',', ';', '\t'].reduce((best, c) => cnt(c) > cnt(best) ? c : best, ',');
+  const rows = []; let row = [], cur = '', q = false, i = 0;
+  const endCell = () => { row.push(cur); cur = ''; }, endRow = () => { endCell(); rows.push(row); row = []; };
+  while(i < text.length){
+    const ch = text[i];
+    if(q){ if(ch === '"'){ if(text[i + 1] === '"'){ cur += '"'; i += 2; continue; } q = false; i++; continue; } cur += ch; i++; continue; }
+    if(ch === '"' && cur === ''){ q = true; i++; continue; }
+    if(ch === delim){ endCell(); i++; continue; }
+    if(ch === '\r'){ endRow(); i += text[i + 1] === '\n' ? 2 : 1; continue; }
+    if(ch === '\n'){ endRow(); i++; continue; }
+    cur += ch; i++;
+  }
+  if(cur !== '' || row.length) endRow();
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+function csvCell(v){
+  let s = v == null ? '' : String(v);
+  if(/^[=+@\t\r]/.test(s) || /^-(?!$)/.test(s)) s = "'" + s;                  // a text cell must never be read as a spreadsheet formula
+  return /[",\r\n;\t]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+const csvStringify = rows => '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+
+/* ---------- register -> table (used by the Excel and CSV exports) ----------
+   The columns are the columns of the Calibration Master List (IFG Hanger), in the same order. Instruments that need calibration go on the
+   "Calibration Master List" sheet, the rest on "Other". The same headings are read back by the import. */
+const MASTER_HEAD = ['Sl. No.', 'Instrument Description', 'Instrument Category', 'MET Number', 'Product ID / Asset ID', 'Serial Number', 'Brand / Make', 'Model Number', 'Quantity', 'Department / Bin Owner', 'Location / Bin Number', 'Calibration Required (Yes/No)', 'Last Calibration Date', 'Calibration Due Date', 'Next Due Date (Auto)', 'Calibration Status', 'Calibration Vendor', 'Certificate Number', 'Calibration Frequency', 'Condition of Instrument', 'Remarks', 'Traceability (NABL / ISO)', 'Internal / External Calibration', 'Approval Status', 'Verified By / Date'];
+const OTHER_HEAD = MASTER_HEAD.map(x => x === 'Calibration Vendor' ? 'Calibration Vendor / Lab Name' : x);
+const EXPORT_DATE_COLS = [12, 13, 14, 24];        // 0-based: last calibration, due date, next due (auto), verified date
+const SHEET_WIDTHS = [10, 44, 21, 15, 21, 17, 20, 22, 11, 25, 24, 31, 24, 23, 21, 20, 20, 21, 23, 24, 10, 24, 28, 18, 18];
+const FREQ_TEXT = { 1:'Monthly', 3:'Quarterly', 6:'Half-Yearly', 12:'Yearly' };
+const freqText = iv => FREQ_TEXT[iv] || (iv ? iv + ' months' : '');
+const isOth = no => /^OTH-\d+$/i.test(String(no));            // instruments listed without a MET number get OTH-001, OTH-002 ... and the MET column stays blank
+const CAL_TEXT = { ok:'Completed', soon:'Completed', overdue:'Overdue', nodate:'Pending', out:'Pending', lab:'Pending', retired:'NA', notreq:'NA' };
+const COND_TEXT = { out:'Out of service', lab:'At calibration lab', retired:'Retired' };
+function registerRows(items, today, lead, df){
+  df = df || fmtDMY;
+  return items.map((it, i) => {
+    const st = calStatus(it, today, lead), lc = latestCal(it), due = st.due || dueOf(it);
+    const auto = lc && FREQ_TEXT[it.interval] ? addMonths(lc.date, it.interval) : '';
+    const ver = isDay(it.ver) ? df(it.ver) : it.ver;
+    return [isOth(it.no) ? +String(it.no).slice(4) : i + 1, it.name, it.cat, isOth(it.no) ? '' : it.no, it.assetId, it.serial, it.make, it.model, it.qty, it.owner, it.loc, it.calReq === false ? 'No' : 'Yes',
+      lc ? df(lc.date) : '', due ? df(due) : '', auto ? df(auto) : '', CAL_TEXT[st.key], lc ? lc.lab : '', lc ? lc.cert : '', freqText(it.interval),
+      it.state === 'active' ? (it.cond || 'Good') : COND_TEXT[it.state], it.remarks, it.trace, it.how, it.appr, ver];
+  });
+}
+const HISTORY_HEAD = ['MET Number', 'Description', 'Calibration date', 'Result', 'Calibration lab', 'Certificate no.', 'Next due', 'Notes'];
+const HISTORY_DATE_COLS = [2, 6];
+function historyRows(items, df){
+  df = df || fmtDMY; const out = [];
+  for(const it of items) for(const c of it.cals.slice().sort((a, b) => dayNum(b.date) - dayNum(a.date))) out.push([it.no, it.name, df(c.date), RESULT_LABEL[c.result].split(' (')[0], c.lab, c.cert, c.next ? df(c.next) : '', c.notes]);
+  return out;
+}
+
+/* ---------- import a master list (Excel or CSV) ---------- */
+const COLS = [
+  { key:'no',       label:'MET Number',      syn:['metnumber', 'metno', 'met', 'assetno', 'assetnumber', 'instrumentno', 'instrumentid', 'instrumentnumber', 'idno', 'id', 'equipmentno', 'equipmentid', 'gaugeno', 'toolno', 'tagno', 'calibrationid', 'itemno', 'controlno'] },
+  { key:'name',     label:'Description',     syn:['instrumentdescription', 'description', 'instrument', 'instrumentname', 'equipment', 'equipmentname', 'name', 'particulars', 'item', 'gauge', 'instrumentdescription', 'nameofinstrument', 'nameofequipment'] },
+  { key:'make',     label:'Make',            syn:['brandmake', 'make', 'manufacturer', 'brand', 'mfr', 'mfg'] },
+  { key:'model',    label:'Model',           syn:['model', 'modelno', 'modelnumber'] },
+  { key:'serial',   label:'Serial no.',      syn:['serialno', 'serialnumber', 'serial', 'instrumentserialno'] },
+  { key:'cat',      label:'Category',        syn:['instrumentcategory', 'category', 'type', 'instrumenttype', 'class', 'group', 'equipmenttype'] },
+  { key:'range',    label:'Range',           syn:['range', 'measuringrange', 'capacity', 'size'] },
+  { key:'lc',       label:'Least count',     syn:['leastcount', 'resolution', 'lc', 'leastcountmm'] },
+  { key:'loc',      label:'Location',        syn:['locationbinnumber', 'location', 'dept', 'department', 'area', 'storagelocation', 'stationlocation', 'lablocation'] },
+  { key:'owner',    label:'Department / Bin Owner', syn:['departmentbinowner', 'custodian', 'owner', 'responsible', 'incharge', 'user', 'responsibleperson', 'assignedto'] },
+  { key:'interval', label:'Interval',        syn:['interval', 'frequency', 'calibrationfrequency', 'calibrationinterval', 'intervalmonths', 'calibrationintervalmonths', 'freq', 'periodicity', 'calfrequency'] },
+  { key:'last',     label:'Last calibration', syn:['lastcalibration', 'lastcalibrationdate', 'calibrationdate', 'calibrateddate', 'lastcaldate', 'dateofcalibration', 'calibdate', 'lastcal', 'calibrationdoneon', 'calibrateddateon', 'calibratedon', 'lastcalibrated', 'lastcalibratedon', 'lastcalibrationon', 'lastcaldate', 'lastcalon'] },
+  { key:'due',      label:'Next due',        syn:['nextdue', 'duedate', 'nextcalibration', 'nextcalibrationdate', 'caldue', 'calibrationdue', 'nextcaldate', 'nextcalibdate', 'validupto', 'calibrationduedate', 'nextcalibrationdue', 'duedateofcalibration', 'nextcalibrationon', 'nextdueon', 'duedateon', 'nextcalibdue', 'nextcalon', 'nextcalibrationduedate'] },
+  { key:'lab',      label:'Calibration lab', syn:['calibrationvendorlabname', 'calibrationvendor', 'calibrationlab', 'calibratedby', 'agency', 'calibrationagency', 'lab', 'laboratory', 'calibrationlaboratory', 'calibrationvendor'] },
+  { key:'cert',     label:'Certificate no.', syn:['certificateno', 'certno', 'certificatenumber', 'certificate', 'calibrationcertificate', 'calibrationcertificateno', 'certificateref'] },
+  { key:'res',      label:'Last result',     syn:['lastresult', 'result', 'calibrationresult', 'lastcalibrationresult'] },
+  { key:'req',      label:'Needs calibration', syn:['calibrationrequiredyesno', 'needscalibration', 'calibrationrequired', 'calibrationreq', 'calrequired', 'calreq'] },
+  { key:'state',    label:'Status',          syn:['status', 'state', 'currentstatus', 'instrumentstatus', 'instrumentstate'] },
+  { key:'remarks',  label:'Remarks',         syn:['remarks', 'remark', 'notes', 'comments', 'note'] },
+  { key:'sl',       label:'Sl. No.',         syn:['slno', 'sno', 'srno', 'slnumber'] },
+  { key:'assetId',  label:'Product ID / Asset ID', syn:['productidassetid', 'productid', 'assetid', 'productassetid'] },
+  { key:'qty',      label:'Quantity',        syn:['quantity', 'qty'] },
+  { key:'cond',     label:'Condition',       syn:['conditionofinstrument', 'condition'] },
+  { key:'trace',    label:'Traceability',    syn:['traceabilitynabliso', 'traceability', 'nabl'] },
+  { key:'how',      label:'Internal / External', syn:['internalexternalcalibration', 'internalexternal'] },
+  { key:'appr',     label:'Approval status', syn:['approvalstatus', 'approval'] },
+  { key:'ver',      label:'Verified by / date', syn:['verifiedbydate', 'verifiedby'] }
+];
+/* columns the tracker works out itself: they are recognised and left alone */
+const CALC_HEADS = ['nextduedateauto', 'nextdueauto', 'calibrationstatus'];
+function mapHeaders(headers){
+  const map = {}, unmapped = [], calc = [];
+  headers.forEach((h, i) => {
+    const n = String(h == null ? '' : h).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if(!n) return;
+    const col = COLS.find(c => c.syn.includes(n) && map[c.key] == null);
+    if(col) map[col.key] = i; else if(CALC_HEADS.includes(n)) calc.push(String(h).trim()); else unmapped.push(String(h).trim());
+  });
+  return { map, unmapped, calc };
+}
+function parseState(v){
+  const s = String(v == null ? '' : v).trim().toLowerCase(); if(!s) return null;
+  if(/^(active|in ?use|ok|good|working|serviceable|valid|in calibration|calibrated|in date)$/.test(s)) return 'active';
+  if(/retired|scrap|obsolete|disposed|condemn/.test(s)) return 'retired';
+  if(/out of service|oos|repair|reject|quarantine|defective|damaged|not in use|unserviceable/.test(s)) return 'out';
+  if(/at (the )?(calibration )?lab|sent for|under calibration|with (the )?lab|at calibration/.test(s)) return 'lab';
+  return undefined;
+}
+/* "Pass / Adjusted / Fail" -> 'pass' | 'adjusted' | 'fail' | null (blank) | undefined (not understood) */
+function parseResult(v){
+  const s = String(v == null ? '' : v).trim().toLowerCase(); if(!s) return null;
+  if(/^(pass(ed)?|ok|satisfactory|within (tolerance|limits)|in tolerance|accepted)$/.test(s)) return 'pass';
+  if(/adjust/.test(s)) return 'adjusted';
+  if(/^(fail(ed)?|rejected?|not ok|unsatisfactory|out of (tolerance|limits))$/.test(s)) return 'fail';
+  return undefined;
+}
+/* "Yes / No / Y / N / required / not required / NA" -> true | false | null (blank) | undefined (not understood) */
+function parseYesNo(v){
+  const s = String(v == null ? '' : v).trim().toLowerCase(); if(!s) return null;
+  if(/^(y|yes|true|1|required|req|calibration required|applicable)$/.test(s)) return true;
+  if(/^(n|no|false|0|na|n\/a|not required|not applicable|nil|-|\u2013|reference only|verify only)$/.test(s)) return false;
+  return undefined;
+}
+const cellText = v => {
+  if(v == null) return '';
+  if(v instanceof Date) return isFinite(v.getTime()) ? isoFromDay(Math.floor(v.getTime() / 86400000)) : '';
+  if(typeof v === 'object'){
+    if(Array.isArray(v.richText)) return v.richText.map(t => t.text).join('').trim();
+    if(v.result !== undefined) return cellText(v.result);
+    if(v.text !== undefined) return cellText(v.text);
+    if(v.hyperlink !== undefined) return str(v.hyperlink);
+    return '';
+  }
+  return String(v).trim();
+};
+const FIELD_LABEL = { name:'description', make:'make', model:'model', serial:'serial no.', cat:'category', range:'range', lc:'least count', loc:'location', owner:'custodian', interval:'interval', remarks:'remarks', state:'status', calReq:'needs calibration', assetId:'product / asset ID', qty:'quantity', cond:'condition', trace:'traceability', how:'internal / external', appr:'approval', ver:'verified by / date' };   // last result is compared separately, see diffItems
+/* table = {headers:[...], rows:[[...]]} of raw cell values. Nothing is changed here: the result is a plan the person confirms. */
+function planImport(table, existing, today, defIv){
+  const parts = table.parts || [{ headers:table.headers, rows:table.rows, sheet:table.sheet || '', firstRow:2 }];
+  const maps = parts.map(p => mapHeaders(p.headers));
+  const plan = { map:{}, unmapped:[], calc:[], defIv:defIv || 0, entries:[], counts:{ add:0, update:0, same:0, skip:0 }, warnings:[], dayFirst:0 };
+  maps.forEach(m => {
+    for(const k of Object.keys(m.map)) if(plan.map[k] == null) plan.map[k] = m.map[k];
+    m.unmapped.forEach(u => { if(!plan.unmapped.includes(u)) plan.unmapped.push(u); });
+    m.calc.forEach(u => { if(!plan.calc.includes(u)) plan.calc.push(u); });
+  });
+  if(!maps.some(m => m.map.no != null)){ plan.fatal = 'No column for the MET number was found. Name it "MET Number" (or "Instrument no." or "ID no.").'; return plan; }
+  const byKey = new Map(existing.map(it => [squash(it.no), it])), seen = new Map();
+  let anon = 0, noMet = 0;
+  parts.forEach((part, pi) => {
+    const map = maps[pi].map; if(map.no == null) return;
+    part.rows.forEach((row, ri) => {
+      const get = k => map[k] == null ? undefined : row[map[k]];
+      if(!row.some(c => cellText(c) !== '')) return;
+      const rowNo = (part.firstRow || 2) + ri, warns = [];
+      let no = cellText(get('no')).slice(0, 60);
+      if(!no && (cellText(get('name')) || cellText(get('assetId')))){          // the "Other" sheet has no MET numbers: number them OTH-001 ... from the Sl. No.
+        const sl = Number(cellText(get('sl')));
+        no = 'OTH-' + String(Number.isInteger(sl) && sl > 0 ? sl : ++anon).padStart(3, '0'); noMet++;
+      }
+      const e = { rowNo, where:(part.sheet ? part.sheet + ', ' : '') + 'row ' + rowNo, no, warns };
+      if(!no){ e.status = 'skip'; e.reason = 'No MET number or description'; plan.entries.push(e); plan.counts.skip++; return; }
+      const key = squash(no);
+      if(seen.has(key)){ const prev = seen.get(key); prev.status = 'skip'; prev.reason = `Duplicate of ${e.where}: the later row is used`; plan.counts[prev.counted]--; plan.counts.skip++; prev.counted = 'skip'; }
+      const f = { no };
+      for(const k of ['name', 'make', 'model', 'serial', 'cat', 'range', 'lc', 'loc', 'owner', 'remarks', 'assetId', 'qty', 'trace', 'how', 'appr', 'ver', 'cond']){ const v = cellText(get(k)); if(v) f[k] = v; }
+      for(const k of ['last', 'due']){ if(map[k] == null) continue; const r = toISODate(get(k)); if(!r) continue; if(r.bad) warns.push(`${COLS.find(c => c.key === k).label} "${cellText(get(k)).slice(0, 20)}" is not a date and was ignored`); else { f[k] = r.iso; if(r.amb) plan.dayFirst++; } }
+      if(map.interval != null && cellText(get('interval')) !== ''){ const iv = parseInterval(get('interval')); if(iv) f.interval = iv; else warns.push(`Interval "${cellText(get('interval')).slice(0, 20)}" was not understood and was ignored`); }
+      if(map.res != null){ const r = parseResult(cellText(get('res'))); if(r) f.res = r; else if(r === undefined) warns.push(`Last result "${cellText(get('res')).slice(0, 20)}" was not understood and was ignored`); }
+      if(map.req != null){ const yn = parseYesNo(cellText(get('req'))); if(yn === true || yn === false) f.calReq = yn; else if(yn === undefined) warns.push(`Needs calibration "${cellText(get('req')).slice(0, 20)}" was not understood: left as it was`); }
+      if(map.state != null){ const st = parseState(cellText(get('state'))); if(st) f.state = st; else if(st === undefined) warns.push(`Status "${cellText(get('state')).slice(0, 20)}" was not understood: left as it was`); }
+      if(f.cond && !f.state){ const st = parseState(f.cond); if(st) f.state = st; }          // "Condition of Instrument": Good = in use, Out of service, Retired, At calibration lab
+      if(f.ver){ const pd = parseDateText(f.ver); if(pd) f.ver = pd.iso; }               // a typed date in "Verified By / Date" is kept as a date
+      f.lab = cellText(get('lab')).slice(0, 120); f.cert = cellText(get('cert')).slice(0, 80);
+      e.fields = f;
+      const cur = byKey.get(key);
+      if(cur){ const after = applyEntry(cur, f, defIv); e.changes = diffItems(cur, after); e.status = e.changes.length ? 'update' : 'same'; }
+      else { e.status = 'add'; e.changes = []; }
+      if(e.status === 'add' && !f.last && !f.due && f.calReq !== false) warns.push('No calibration date: it will show as "No due date" until a calibration is logged');
+      e.counted = e.status; plan.counts[e.status]++; seen.set(key, e); plan.entries.push(e);
+    });
+  });
+  if(noMet) plan.warnings.push(`${noMet} row${noMet > 1 ? 's have' : ' has'} no MET number (the Other sheet): ${noMet > 1 ? 'they are' : 'it is'} listed as OTH-001, OTH-002 … from the Sl. No. column. Export writes the MET column blank again for these.`);
+  if(plan.dayFirst) plan.warnings.push(`${plan.dayFirst} date${plan.dayFirst > 1 ? 's' : ''} such as 05-06-2026 could be read either way. They were read day first (5 June).`);
+  return plan;
+}
+/* the item that results from one import row (never mutates its input) */
+function applyEntry(base, f, defIv){
+  const it = base ? JSON.parse(JSON.stringify(base)) : cleanItem({ no:f.no, interval:f.calReq === false ? 0 : (defIv || 0) });
+  for(const k of ['name', 'make', 'model', 'serial', 'cat', 'range', 'lc', 'loc', 'owner', 'remarks', 'assetId', 'qty', 'cond', 'trace', 'how', 'appr', 'ver']) if(f[k] != null && f[k] !== '') it[k] = f[k];
+  if(f.interval) it.interval = f.interval;
+  if(f.state) it.state = f.state;
+  if(f.calReq === true || f.calReq === false) it.calReq = f.calReq;
+  if(f.last){
+    const same = it.cals.find(c => c.date === f.last);
+    const next = f.due || (it.interval ? addMonths(f.last, it.interval) : '');
+    if(same){ if(f.due && same.next !== f.due) same.next = f.due; if(f.lab && !same.lab) same.lab = f.lab; if(f.cert && !same.cert) same.cert = f.cert; if(f.res && same.result !== f.res) same.result = f.res; }
+    else it.cals.push({ id:uid(), date:f.last, next, lab:f.lab || '', cert:f.cert || '', result:f.res || 'pass', notes:'Imported from master list' });
+  } else if(f.due){
+    const lc = latestCal(it);
+    if(lc){ if(lc.next !== f.due) lc.next = f.due; } else it.due = f.due;
+  }
+  return it;
+}
+function diffItems(a, b){
+  const ch = [];
+  for(const k of Object.keys(FIELD_LABEL)) if(String(a[k] || '') !== String(b[k] || '')) ch.push(FIELD_LABEL[k]);
+  const la = latestCal(a), lb = latestCal(b);
+  if(b.cals.length !== a.cals.length) ch.push('new calibration record');
+  else if(la && lb && la.result !== lb.result) ch.push('last result');
+  else if(dueOf(a) !== dueOf(b)) ch.push('due date');
+  if(String(a.due || '') !== String(b.due || '') && !ch.includes('due date')) ch.push('due date');
+  return ch;
+}
+function applyImport(items, plan){
+  const byKey = new Map(items.map(it => [squash(it.no), it])), out = items.map(it => it);
+  for(const e of plan.entries){
+    if(e.status !== 'add' && e.status !== 'update') continue;
+    const key = squash(e.no), cur = byKey.get(key), next = applyEntry(cur || null, e.fields, plan.defIv);
+    if(cur) out[out.indexOf(cur)] = next; else out.push(next);
+    byKey.set(key, next);
+  }
+  return out;
+}
+</script>
+<script id="app">
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- state ---------- */
+function loadStore(){
+  try{ const raw = localStorage.getItem(CFG.storeKey); if(raw) return normalizeStore(JSON.parse(raw)); }catch(e){}
+  return normalizeStore({});
+}
+let S = loadStore();
+let TODAY = localTodayISO();
+const UI = { tab:'overview', q:'', status:'all', cat:'', loc:'', sort:'due', detailId:null, editFromDetail:false };
+let undoSnap = null;
+const lead = () => S.settings.leadDays;
+const stOf = it => calStatus(it, TODAY, lead());
+const byId = id => S.items.find(i => i.id === id);
+
+function save(){
+  try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); $('#storeWarn').hidden = true; return true; }
+  catch(e){ $('#storeWarn').hidden = false; return false; }
+}
+(function probe(){ try{ localStorage.setItem(CFG.storeKey + '-probe', '1'); localStorage.removeItem(CFG.storeKey + '-probe'); }catch(e){ $('#storeWarn').hidden = false; } })();
+
+function toast(msg, actLabel, act){
+  const t = $('#toast'), a = $('#toastAct');
+  $('#toastMsg').textContent = msg;
+  a.hidden = !actLabel;
+  if(actLabel){ a.textContent = actLabel; a.onclick = () => { t.hidden = true; act(); }; }
+  const host = Array.from(document.querySelectorAll('dialog[open]')).pop();      // a modal dialog covers the page, so the toast (and its Undo) must sit inside it
+  (host || document.body).appendChild(t);
+  t.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { t.hidden = true; }, actLabel ? 8000 : 3500);
+}
+document.addEventListener('close', e => { const t = $('#toast'); if(e.target.tagName === 'DIALOG' && e.target.contains(t)) document.body.appendChild(t); }, true);
+function pushUndo(label){ undoSnap = { label, items:JSON.stringify(S.items) }; }
+function doUndo(){
+  if(!undoSnap) return;
+  try{ S.items = normalizeStore({ settings:S.settings, items:JSON.parse(undoSnap.items) }).items; }catch(e){ return; }
+  undoSnap = null; save(); renderAll(); toast('Undone');
+}
+function ask(msg, okLabel){
+  return new Promise(res => {
+    const d = $('#askDlg'); $('#askMsg').textContent = msg; $('#askYes').textContent = okLabel || 'Confirm';
+    const done = v => { $('#askYes').onclick = $('#askNo').onclick = null; d.onclose = null; if(d.open) d.close(); res(v); };
+    $('#askYes').onclick = () => done(true); $('#askNo').onclick = () => done(false); d.onclose = () => done(false);
+    d.showModal();
+  });
+}
+function downloadBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const fileStamp = () => TODAY;
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function readDate(el){
+  const v = el.value.trim(); if(!v) return '';
+  if(isDay(v)) return v;
+  const p = parseDateText(v); return p ? p.iso : null;           // null = typed something that is not a date
+}
+/* the browser's date box may show mm/dd/yyyy: echo the chosen day as dd-mm-yyyy so nobody has to guess */
+function echo(id){ const e = $(`.echo[data-for="${id}"]`); if(!e) return; const d = readDate($('#' + id)); e.textContent = d ? '= ' + fmtDMY(d) : ''; }
+const echoAll = () => ['iDue', 'cDate', 'cNext'].forEach(echo);
+function setErr(id, msg){
+  const e = $('#' + id); if(!e) return;
+  e.textContent = msg || ''; e.hidden = !msg;
+  const inp = e.parentElement && e.parentElement.querySelector('input,select');
+  if(inp) inp.classList.toggle('bad', !!msg);
+}
+
+/* ---------- header, logo, module links ---------- */
+(function header(){
+  const img = new Image(); img.alt = 'ideaForge';
+  img.onerror = () => { const w = document.createElement('span'); w.className = 'wm'; w.textContent = 'ideaForge'; img.replaceWith(w); };
+  img.src = CFG.logoUrl; $('#topLogo').replaceWith(img);
+  const nav = $('#mods');
+  if(CFG.modules.length > 1) nav.innerHTML = CFG.modules.map(m => `<a href="${esc(m.href)}"${m.id === CFG.currentModule ? ' aria-current="page"' : ''}>${esc(m.label)}</a>`).join('');
+  else nav.hidden = true;
+  $('#iState').innerHTML = STATES.map(k => `<option value="${k}">${esc(STATE_LABEL[k])}</option>`).join('');
+  $('#cRes').innerHTML = RESULTS.map(k => `<option value="${k}">${esc(RESULT_LABEL[k])}</option>`).join('');
+  $('#dl-cat').innerHTML = CFG.categories.map(c => `<option value="${esc(c)}">`).join('');
+})();
+
+/* ---------- tabs ---------- */
+const TABS = ['overview', 'instruments', 'reminders', 'data'];
+function switchTab(name, focus){
+  if(!TABS.includes(name)) name = 'overview';
+  UI.tab = name;
+  for(const t of TABS){
+    const on = t === name;
+    $('#t-' + t).setAttribute('aria-selected', on ? 'true' : 'false'); $('#t-' + t).tabIndex = on ? 0 : -1;
+    $('#tab-' + t).hidden = !on;
+  }
+  if(focus) $('#t-' + name).focus();
+  try{ history.replaceState(null, '', '#' + name); }catch(e){}
+  renderAll();
+}
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b) switchTab(b.dataset.tab); });
+$('.tabs').addEventListener('keydown', e => {
+  const i = TABS.indexOf(UI.tab); let n = -1;
+  if(e.key === 'ArrowRight') n = (i + 1) % TABS.length; else if(e.key === 'ArrowLeft') n = (i + TABS.length - 1) % TABS.length;
+  else if(e.key === 'Home') n = 0; else if(e.key === 'End') n = TABS.length - 1;
+  if(n >= 0){ e.preventDefault(); switchTab(TABS[n], true); }
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if(TABS.includes(h) && h !== UI.tab) switchTab(h); });
+
+/* ---------- Overview ---------- */
+function renderOverview(){
+  const sum = summarise(S.items, TODAY, lead()), c = sum.counts, n = S.items.length, L = lead();
+  const ban = $('#banner');
+  let cls = 'banner', icon = 'i', head = '', body = '';
+  if(!n){ head = 'No instruments yet'; body = 'Add your instruments one by one, or import the master list from Excel. You will be told here when a calibration is overdue or falls due within ' + plural(L, 'day') + '.'; }
+  else if(c.overdue){ cls += ' bad'; icon = '✕'; head = `${c.overdue} overdue${c.soon ? ' and ' + c.soon + ' due within ' + plural(L, 'day') : ''}`; body = 'Overdue instruments should be kept out of use for acceptance measurements until they are calibrated again.'; }
+  else if(c.soon){ cls += ' soon'; icon = '!'; head = plural(c.soon, 'instrument') + ' due within ' + plural(L, 'day'); body = 'Book the calibration now, so the instrument is not out of service when it is needed.'; }
+  else{
+    cls += ' good'; icon = '✓';
+    let next = null; for(const it of S.items){ const st = stOf(it); if(st.key === 'ok' && (!next || dayNum(st.due) < dayNum(next.st.due))) next = { it, st }; }
+    head = 'Nothing is due in the next ' + plural(L, 'day');
+    body = next ? `Next due: ${next.it.no}${next.it.name ? ' · ' + next.it.name : ''} on ${fmtDMY(next.st.due)}.` : (c.nodate ? `${plural(c.nodate, 'instrument')} without a due date: see the Instruments tab.` : '');
+  }
+  ban.className = cls;
+  ban.innerHTML = `<span class="bi" aria-hidden="true">${icon}</span><div><b>${esc(head)}</b>${body ? esc(body) : ''}</div>`;
+
+  const T = [['overdue', 'overdue', 'Overdue', c.overdue], ['soon', 'soon', 'Due within ' + plural(L, 'day'), c.soon], ['ok', 'ok', 'In calibration', c.ok], ['nodate', 'nodate', 'No due date', c.nodate], ['away', 'away', 'Out of service / at lab', c.out + c.lab]];
+  $('#tiles').innerHTML = T.map(t => `<button class="tile ${t[0]}" type="button" data-status="${t[1]}"><span class="n">${t[3]}</span><span class="l">${esc(t[2])}</span></button>`).join('');
+
+  const list = $('#needList');
+  $('#needSub').textContent = sum.needs.length ? plural(sum.needs.length, 'instrument') : '';
+  if(!n){
+    list.innerHTML = `<li><div class="empty" style="grid-column:1/-1"><b>The register is empty</b>Start here.<div class="row"><button class="btn" data-act="add" type="button">+ Add instrument</button><button class="btn sec" data-act="gotoImport" type="button">Import master list</button><button class="btn sec" data-act="example" type="button">Add 6 example instruments</button></div></div></li>`;
+  }else if(!sum.needs.length){
+    list.innerHTML = `<li><div class="empty" style="grid-column:1/-1"><b>Nothing needs action</b>No instrument is overdue or due within ${esc(plural(L, 'day'))}.</div></li>`;
+  }else{
+    const shown = sum.needs.slice(0, 40);
+    list.innerHTML = shown.map(({ item, st }) => `<li><div class="a-main"><b>${esc(item.no)}</b> ${esc(item.name)}<div class="a-sub">Due ${fmtDMY(st.due)}${item.loc ? ' · ' + esc(item.loc) : ''}</div></div>
+      <div class="a-act">${chip(st)} <span class="left">${esc(describeLeft(st))}</span><button class="btn sec sm" type="button" data-act="logcal" data-id="${esc(item.id)}">Log calibration</button></div></li>`).join('')
+      + (sum.needs.length > shown.length ? `<li><div class="small muted">…and ${sum.needs.length - shown.length} more. <button class="link" data-act="gotoNeeds" type="button">Show all in Instruments</button></div></li>` : '');
+  }
+
+  const max = Math.max(1, ...sum.months.map(m => m.count));
+  $('#bars').innerHTML = sum.months.map(m => `<li class="${m.count ? '' : 'zero'}" aria-label="${esc(m.label)}: ${m.count}"><span class="n">${m.count || ''}</span><span class="col"><span class="b" style="height:${m.count ? Math.max(4, Math.round(m.count / max * 100)) : 2}%">${m.urgent ? `<i style="height:${Math.round(m.urgent / m.count * 100)}%"></i>` : ''}</span></span><span>${esc(m.label)}</span></li>`).join('');
+}
+function chip(st){
+  const meta = STATUS[st.key], urg = st.key === 'soon' && st.left <= S.settings.urgentDays;
+  return `<span class="chip ${st.key}${urg ? ' urg' : ''}"><b aria-hidden="true">${meta.sym}</b>${esc(meta.label)}${st.failed ? ' (failed)' : ''}</span>`;
+}
+
+$('#tiles').addEventListener('click', e => {
+  const b = e.target.closest('[data-status]'); if(!b) return;
+  UI.status = b.dataset.status; UI.q = ''; UI.cat = ''; UI.loc = ''; switchTab('instruments');
+});
+$('#tab-overview').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act;
+  if(a === 'logcal') openDetail(b.dataset.id, true);
+  else if(a === 'add') openItemDlg(null);
+  else if(a === 'gotoImport') switchTab('data');
+  else if(a === 'gotoNeeds'){ UI.status = 'action'; switchTab('instruments'); }
+  else if(a === 'example') addExamples();
+});
+
+/* ---------- Instruments list ---------- */
+function buildFilters(){
+  const cats = Array.from(new Set(S.items.map(i => i.cat).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  const locs = Array.from(new Set(S.items.map(i => i.loc).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  if(UI.cat && !cats.includes(UI.cat)) UI.cat = ''; if(UI.loc && !locs.includes(UI.loc)) UI.loc = '';
+  $('#fCat').innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('#fLoc').innerHTML = '<option value="">All locations</option>' + locs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('#fCat').value = UI.cat; $('#fLoc').value = UI.loc; $('#fStatus').value = UI.status; $('#fSort').value = UI.sort; $('#fQ').value = UI.q;
+  $('#dl-loc').innerHTML = locs.map(c => `<option value="${esc(c)}">`).join('');
+}
+const ROW_CAP = 300;
+function renderList(){
+  const all = S.items.length;
+  const vis = sortItems(filterItems(S.items, UI, TODAY, lead()), UI.sort, TODAY, lead());
+  $('#listCount').textContent = all ? `Showing ${vis.length} of ${all}${vis.length > ROW_CAP ? ' (first ' + ROW_CAP + ' listed: narrow the search)' : ''}` : '';
+  const box = $('#listBox');
+  if(!all){ box.innerHTML = `<div class="empty"><b>No instruments yet</b>Add one, or import the master list.<div class="row"><button class="btn" data-act="add" type="button">+ Add instrument</button><button class="btn sec" data-act="gotoImport" type="button">Import master list</button></div></div>`; return; }
+  if(!vis.length){ box.innerHTML = `<div class="empty"><b>No instruments match</b>Change or clear the filters.</div>`; return; }
+  box.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>MET no.</th><th>Description</th><th>Category</th><th>Location</th><th>Last calibrated</th><th>Next due</th><th>Status</th></tr></thead><tbody>`
+    + vis.slice(0, ROW_CAP).map(it => {
+      const st = stOf(it), lc = latestCal(it), due = st.due || dueOf(it);
+      return `<tr data-id="${esc(it.id)}"><td class="first" data-l="MET no."><button class="no" type="button" data-act="open" data-id="${esc(it.id)}">${esc(it.no)}</button></td>`
+        + `<td data-l="Description">${esc(it.name)}<span class="sub">${esc([it.make, it.model].filter(Boolean).join(' '))}${it.serial ? ' · S/N ' + esc(it.serial) : ''}</span></td>`
+        + `<td data-l="Category">${esc(it.cat)}</td><td data-l="Location">${esc(it.loc)}</td>`
+        + `<td class="num" data-l="Last calibrated">${lc ? fmtDMY(lc.date) : '–'}</td>`
+        + `<td class="num" data-l="Next due">${due ? fmtDMY(due) : '–'}${st.left != null && (st.key === 'overdue' || st.key === 'soon') ? `<span class="sub">${esc(describeLeft(st))}</span>` : ''}</td>`
+        + `<td data-l="Status">${chip(st)}</td></tr>`;
+    }).join('') + `</tbody></table></div>`;
+}
+$('#listBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if(b && b.dataset.act === 'add') return openItemDlg(null);
+  if(b && b.dataset.act === 'gotoImport') return switchTab('data');
+  const tr = e.target.closest('tr[data-id]'); if(tr) openDetail(tr.dataset.id);
+});
+$('#fQ').addEventListener('input', e => { UI.q = e.target.value; renderList(); });
+$('#fStatus').addEventListener('change', e => { UI.status = e.target.value; renderList(); });
+$('#fCat').addEventListener('change', e => { UI.cat = e.target.value; renderList(); });
+$('#fLoc').addEventListener('change', e => { UI.loc = e.target.value; renderList(); });
+$('#fSort').addEventListener('change', e => { UI.sort = e.target.value; renderList(); });
+$('#fClear').addEventListener('click', () => { UI.q = ''; UI.status = 'all'; UI.cat = ''; UI.loc = ''; buildFilters(); renderList(); });
+$('#btnAdd').addEventListener('click', () => openItemDlg(null));
+$('#btnAddTop').addEventListener('click', () => openItemDlg(null));
+
+/* ---------- add / edit instrument ---------- */
+function openItemDlg(id, fromDetail){
+  const it = id ? byId(id) : null; if(id && !it) return;
+  UI.editId = it ? it.id : null; UI.editFromDetail = !!fromDetail;
+  $('#itemTitle').textContent = it ? 'Edit instrument' : 'Add instrument';
+  const f = (k, v) => { $('#' + k).value = v == null ? '' : v; };
+  f('iNo', it ? it.no : ''); f('iName', it ? it.name : ''); f('iCat', it ? it.cat : ''); f('iMake', it ? it.make : ''); f('iModel', it ? it.model : '');
+  f('iSerial', it ? it.serial : ''); f('iRange', it ? it.range : ''); f('iLc', it ? it.lc : ''); f('iLoc', it ? it.loc : ''); f('iOwner', it ? it.owner : '');
+  f('iAid', it ? it.assetId : ''); f('iQty', it ? it.qty : '1'); f('iTrace', it ? it.trace : ''); f('iHow', it ? it.how : ''); f('iAppr', it ? it.appr : ''); f('iVer', it ? it.ver : '');
+  f('iIv', it ? (it.interval || '') : S.settings.defaultInterval); f('iState', it ? it.state : 'active'); f('iDue', it ? it.due : ''); f('iRem', it ? it.remarks : '');
+  $('#iReq').checked = it ? it.calReq !== false : true;
+  $('#iDueWrap').hidden = !!(it && it.cals.length);
+  ['iNoErr', 'iIvErr', 'iDueErr'].forEach(x => setErr(x, '')); echoAll();
+  if($('#detDlg').open) $('#detDlg').close();
+  $('#itemDlg').showModal(); $('#iNo').focus();
+}
+$('#itemForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const no = $('#iNo').value.trim(), cur = UI.editId ? byId(UI.editId) : null;
+  let ok = true;
+  const dupe = S.items.find(i => squash(i.no) === squash(no) && (!cur || i.id !== cur.id));
+  if(!no){ setErr('iNoErr', 'Enter the MET number.'); ok = false; }
+  else if(!squash(no)){ setErr('iNoErr', 'The MET number needs at least one letter or digit.'); ok = false; }
+  else if(dupe){ setErr('iNoErr', `“${dupe.no}” is already in the register${dupe.name ? ' (' + dupe.name + ')' : ''}.`); ok = false; }
+  else setErr('iNoErr', '');
+  const ivRaw = $('#iIv').value.trim(); let iv = 0;
+  if(ivRaw){ iv = Number(ivRaw); if(!Number.isInteger(iv) || iv < 1 || iv > 240){ setErr('iIvErr', 'Whole months from 1 to 240, or leave blank.'); ok = false; } else setErr('iIvErr', ''); } else setErr('iIvErr', '');
+  const due = readDate($('#iDue'));
+  if(due === null){ setErr('iDueErr', 'That is not a valid date.'); ok = false; } else setErr('iDueErr', '');
+  if(!ok) return;
+  const next = cleanItem({
+    id:cur ? cur.id : '', no, name:$('#iName').value, make:$('#iMake').value, model:$('#iModel').value, serial:$('#iSerial').value, cat:$('#iCat').value, range:$('#iRange').value, lc:$('#iLc').value,
+    loc:$('#iLoc').value, owner:$('#iOwner').value, remarks:$('#iRem').value, assetId:$('#iAid').value, qty:$('#iQty').value, trace:$('#iTrace').value, how:$('#iHow').value, appr:$('#iAppr').value, ver:$('#iVer').value, cond:cur ? cur.cond : '', interval:iv, state:$('#iState').value, calReq:$('#iReq').checked, due:cur && cur.cals.length ? cur.due : due, cals:cur ? cur.cals : []
+  });
+  if(!cur && S.items.length >= CFG.maxItems){ toast('The register is full (' + CFG.maxItems + ' instruments).'); return; }
+  if(cur) S.items[S.items.indexOf(cur)] = next; else S.items.push(next);
+  save(); $('#itemDlg').close(); renderAll();
+  toast(cur ? 'Saved' : 'Instrument added');
+  if(UI.editFromDetail && cur) openDetail(next.id);
+});
+
+/* ---------- instrument detail + calibration log ---------- */
+function openDetail(id, focusForm){
+  const it = byId(id); if(!it) return;
+  UI.detailId = id; renderDetail();
+  const d = $('#detDlg'); if(!d.open) d.showModal();
+  if(focusForm) $('#cDate').focus();
+}
+function renderDetail(){
+  const it = byId(UI.detailId); if(!it) return;
+  const st = stOf(it), lc = latestCal(it), due = st.due || dueOf(it);
+  $('#detTitle').textContent = it.no + (it.name ? ' · ' + it.name : '');
+  $('#detChip').innerHTML = chip(st) + (st.left != null ? ` <span class="left">${esc(describeLeft(st))}</span>` : '');
+  const rows = [
+    ['Make / model', [it.make, it.model].filter(Boolean).join(' ')], ['Serial no.', it.serial], ['Product ID / Asset ID', it.assetId], ['Quantity', it.qty], ['Category', it.cat], ['Range', it.range], ['Least count', it.lc], ['Location', it.loc], ['Department / owner', it.owner],
+    ['Interval', it.interval ? plural(it.interval, 'month') : 'not set'], ['State', STATE_LABEL[it.state] + (it.calReq === false ? ' · calibration not required' : '')],
+    ['Traceability', it.trace], ['Calibration type', it.how], ['Approval', it.appr], ['Verified by / date', isDay(it.ver) ? fmtDMY(it.ver) : it.ver],
+    ['Last calibration', lc ? fmtDMY(lc.date) + (lc.lab ? ' · ' + lc.lab : '') + (lc.cert ? ' · cert. ' + lc.cert : '') : 'none logged'], ['Next due', due ? fmtDMY(due) : 'not set'], ['Remarks', it.remarks]
+  ].filter(r => r[1]);
+  $('#detKv').innerHTML = rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+  $('#cDate').value = TODAY; $('#cNext').value = ''; $('#cRes').value = 'pass'; $('#cLab').value = lc ? lc.lab : ''; $('#cCert').value = ''; $('#cNotes').value = '';
+  ['cDateErr', 'cNextErr'].forEach(x => setErr(x, '')); updateNextHint(); echoAll();
+  const hist = it.cals.slice().sort((a, b) => dayNum(b.date) - dayNum(a.date));
+  $('#detHist').innerHTML = !hist.length ? '<p class="muted small" style="margin:0">No calibration logged yet.</p>' :
+    `<table class="hist"><thead><tr><th>Date</th><th>Result</th><th>Next due</th><th>Lab / certificate</th><th></th></tr></thead><tbody>` + hist.map(c => {
+      const iw = impactWindow(it, c.id);
+      return `<tr><td class="dt">${fmtDMY(c.date)}</td><td>${esc(RESULT_LABEL[c.result].split(' (')[0])}</td><td class="dt">${c.next ? fmtDMY(c.next) : '–'}</td><td>${esc([c.lab, c.cert].filter(Boolean).join(' · '))}${c.notes ? `<div class="small muted">${esc(c.notes)}</div>` : ''}`
+        + (iw ? `<div class="imp">Out of tolerance when received. Review measurements made with this instrument ${iw.from ? 'since ' + fmtDMY(iw.from) : 'before ' + fmtDMY(iw.to)} (ISO 9001:2015, 7.1.5.2).</div>` : '')
+        + `</td><td><button class="btn danger sm" type="button" data-delcal="${esc(c.id)}" aria-label="Delete calibration record of ${fmtDMY(c.date)}">Delete</button></td></tr>`;
+    }).join('') + '</tbody></table>';
+}
+function updateNextHint(){
+  const it = byId(UI.detailId); if(!it) return; const d = readDate($('#cDate'));
+  $('#cNextHint').textContent = d && it.interval ? `Leave blank to use ${fmtDMY(addMonths(d, it.interval))} (${plural(it.interval, 'month')} after the calibration)` : (it.interval ? '' : 'No interval is set for this instrument: enter the date.');
+}
+$('#cDate').addEventListener('input', updateNextHint);
+['iDue', 'cDate', 'cNext'].forEach(id => $('#' + id).addEventListener('input', () => echo(id)));
+$('#calForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const it = byId(UI.detailId); if(!it) return;
+  let ok = true;
+  const date = readDate($('#cDate')), nextIn = readDate($('#cNext')), res = $('#cRes').value;
+  if(!date){ setErr('cDateErr', date === null ? 'That is not a valid date.' : 'Enter the calibration date.'); ok = false; }
+  else if(dayNum(date) > dayNum(TODAY)){ setErr('cDateErr', 'The calibration date is in the future.'); ok = false; }
+  else setErr('cDateErr', '');
+  let next = nextIn;
+  if(nextIn === null){ setErr('cNextErr', 'That is not a valid date.'); ok = false; }
+  else if(date && nextIn && dayNum(nextIn) < dayNum(date)){ setErr('cNextErr', 'The next due date is before the calibration date.'); ok = false; }
+  else if(date && !nextIn){ if(it.interval) { next = addMonths(date, it.interval); setErr('cNextErr', ''); } else if(res !== 'fail'){ setErr('cNextErr', 'Enter the next due date (this instrument has no interval).'); ok = false; } else setErr('cNextErr', ''); }
+  else setErr('cNextErr', '');
+  if(!ok) return;
+  if(it.cals.length >= CFG.maxCals){ toast('Too many calibration records for one instrument.'); return; }
+  pushUndo('calibration');
+  it.cals.push(cleanCal({ id:uid(), date, next:next || '', lab:$('#cLab').value, cert:$('#cCert').value, result:res, notes:$('#cNotes').value }));
+  let msg = 'Calibration logged';
+  if(it.state === 'lab'){ it.state = 'active'; msg += '. Instrument marked In use again'; }
+  else if(it.state === 'out' && res !== 'fail') msg += '. It is still marked Out of service: change the state when it is back in use';
+  if(res === 'fail') msg += '. Marked as failed: the instrument shows as Out of service';
+  save(); renderAll(); renderDetail(); toast(msg, 'Undo', doUndo);
+});
+$('#detHist').addEventListener('click', async e => {
+  const b = e.target.closest('[data-delcal]'); if(!b) return;
+  const it = byId(UI.detailId); if(!it) return;
+  pushUndo('calibration record'); it.cals = it.cals.filter(c => c.id !== b.dataset.delcal);
+  save(); renderAll(); renderDetail(); toast('Calibration record deleted', 'Undo', doUndo);
+});
+$('#detEdit').addEventListener('click', () => openItemDlg(UI.detailId, true));
+$('#detDelete').addEventListener('click', () => {
+  const it = byId(UI.detailId); if(!it) return;
+  pushUndo('instrument'); S.items = S.items.filter(i => i !== it); UI.detailId = null;
+  save(); $('#detDlg').close(); renderAll(); toast(`Deleted ${it.no}`, 'Undo', doUndo);
+});
+document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if(c){ const d = c.closest('dialog'); if(d) d.close(); } });
+
+/* ---------- example data ---------- */
+function addExamples(){
+  const mk = (no, name, cat, make, model, interval, dueIn, extra) => {
+    const due = addDays(TODAY, dueIn), last = addMonths(due, -interval);
+    return cleanItem(Object.assign({ no, name, cat, make, model, interval, loc:'Quality lab', remarks:'Example: delete me', cals:[{ id:uid(), date:last, next:due, lab:'Example lab', cert:'EX/' + no.slice(-3), result:'pass', notes:'' }] }, extra || {}));
+  };
+  pushUndo('examples');
+  S.items.push(mk('EX-001', 'Digital vernier caliper 0–150 mm', 'Vernier caliper', 'Mitutoyo', 'CD-6', 12, -15), mk('EX-002', 'Outside micrometer 0–25 mm', 'Micrometer', 'Mitutoyo', '103-137', 12, 20),
+    mk('EX-003', 'Dial gauge 0–10 mm', 'Dial gauge', 'Baker', 'DI-60', 12, 45), mk('EX-004', 'Height gauge 0–300 mm', 'Height gauge', 'Insize', '1250-300', 12, 200),
+    mk('EX-005', 'Torque wrench 5–25 Nm', 'Torque wrench', 'Norbar', 'TTi 25', 6, 5, { loc:'Assembly' }), mk('EX-006', 'Pin gauge set', 'Go / No-Go gauge', '', '', 12, 90, { state:'retired' }));
+  S.items = normalizeStore({ settings:S.settings, items:S.items }).items;
+  save(); renderAll(); toast('Added 6 example instruments', 'Undo', doUndo);
+}
+
+/* ---------- Reminders ---------- */
+function renderReminders(){
+  const s = S.settings;
+  $('#leadLbl').textContent = s.leadDays;
+  if(document.activeElement !== $('#sLead')) $('#sLead').value = s.leadDays;
+  if(document.activeElement !== $('#sUrg')) $('#sUrg').value = s.urgentDays;
+  if(document.activeElement !== $('#sIv')) $('#sIv').value = s.defaultInterval;
+  const sum = summarise(S.items, TODAY, lead());
+  $('#sumText').value = alertText(sum, lead(), TODAY) + (sum.needs.length ? '' : '\nNothing needs action.');
+  $('#btnMail').href = 'mailto:?subject=' + encodeURIComponent(`Calibration due: ${plural(sum.needs.length, 'instrument')} need action (${fmtDMY(TODAY)})`) + '&body=' + encodeURIComponent($('#sumText').value.slice(0, 1800));
+  const cal = buildICS(S.items, icsOpts());
+  $('#icsInfo').textContent = cal.events ? `${plural(cal.events, 'event')} for ${plural(cal.instruments, 'instrument')}` : 'No events: nothing in use has a future due date in that range.';
+  $('#btnIcs').disabled = !cal.events;
+  renderNotif();
+}
+function icsOpts(){ const h = $('#icsHor').value; return { today:TODAY, lead:lead(), horizonDays:h ? Number(h) : null, urgent:$('#icsUrg').checked, now:new Date() }; }
+['icsHor', 'icsUrg'].forEach(id => $('#' + id).addEventListener('change', renderReminders));
+$('#btnIcs').addEventListener('click', () => {
+  const cal = buildICS(S.items, icsOpts()); if(!cal.events) return;
+  downloadBlob(new Blob([cal.text], { type:'text/calendar;charset=utf-8' }), `calibration-due-dates_${fileStamp()}.ics`);
+  toast(`Calendar file downloaded: ${plural(cal.events, 'event')}`);
+});
+function setting(id, key, min, max){
+  $('#' + id).addEventListener('change', e => {
+    const raw = e.target.value.trim(), v = Number(raw), err = $('#sErr');
+    let msg = '';
+    if(!raw || !Number.isInteger(v) || v < min || v > max) msg = `Enter a whole number from ${min} to ${max}.`;
+    else if(key === 'leadDays' && v < S.settings.urgentDays) msg = 'The reminder window cannot be shorter than the urgent window.';
+    else if(key === 'urgentDays' && v > S.settings.leadDays) msg = 'The urgent window cannot be longer than the reminder window.';
+    err.textContent = msg; err.hidden = !msg;
+    if(msg){ e.target.value = S.settings[key]; return; }
+    S.settings[key] = v; save(); renderAll();
+  });
+}
+setting('sLead', 'leadDays', 1, 365); setting('sUrg', 'urgentDays', 1, 365); setting('sIv', 'defaultInterval', 1, 240);
+
+const notifOK = () => typeof window.Notification === 'function';
+function renderNotif(){
+  const st = $('#notifState'), ask = $('#btnNotifAsk'), wrap = $('#notifToggleWrap'), test = $('#btnNotifTest');
+  ask.hidden = wrap.hidden = test.hidden = true;
+  if(!notifOK()){ st.textContent = 'This browser does not support notifications.'; return; }
+  const p = Notification.permission;
+  if(p === 'denied') st.textContent = 'Blocked. Allow notifications for this site in the browser (the lock icon beside the address), then reload.';
+  else if(p === 'default'){ st.textContent = 'Not allowed yet.'; ask.hidden = false; }
+  else{ st.textContent = S.settings.notifyOn ? 'On: a summary appears the first time you open this page each day, if something needs action.' : 'Allowed, but the daily summary is off.'; wrap.hidden = false; test.hidden = false; $('#notifOn').checked = S.settings.notifyOn; }
+}
+$('#btnNotifAsk').addEventListener('click', async () => {
+  try{ const p = await Notification.requestPermission(); if(p === 'granted'){ S.settings.notifyOn = true; save(); } }catch(e){}
+  renderNotif();
+});
+$('#notifOn').addEventListener('change', e => { S.settings.notifyOn = e.target.checked; save(); renderNotif(); });
+function notifPayload(){
+  const sum = summarise(S.items, TODAY, lead()), od = sum.counts.overdue, sn = sum.counts.soon;
+  const top = sum.needs.slice(0, 3).map(n => `${n.item.no} (${n.st.key === 'overdue' ? 'overdue' : 'due ' + fmtDMY(n.st.due)})`).join(', ');
+  return { title:`Calibration: ${plural(od + sn, 'instrument')} need action`, body:`${od} overdue, ${sn} due within ${plural(lead(), 'day')}.${top ? ' ' + top + (sum.needs.length > 3 ? ' …' : '') : ''}` };
+}
+function fireNotif(p){
+  try{ new Notification(p.title, { body:p.body, tag:'iqc-calibration' }); return true; }catch(e){ return false; }
+}
+$('#btnNotifTest').addEventListener('click', () => {
+  const p = notifPayload(); if(!fireNotif(Object.assign({}, p, { title:'Test: ' + p.title }))) toast('This browser could not show the notification.');
+});
+function maybeNotify(){
+  if(!notifOK() || Notification.permission !== 'granted' || !S.settings.notifyOn || S.settings.lastNotified === TODAY) return;
+  const sum = summarise(S.items, TODAY, lead());
+  if(sum.needs.length && !fireNotif(notifPayload())) return;
+  S.settings.lastNotified = TODAY; save();
+}
+$('#btnCopy').addEventListener('click', async () => {
+  const t = $('#sumText').value;
+  try{ await navigator.clipboard.writeText(t); toast('Summary copied'); }
+  catch(e){ const ta = $('#sumText'); ta.focus(); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(x){} toast(ok ? 'Summary copied' : 'Select the text and copy it with Ctrl+C'); }
+});
+
+/* ---------- Import / Export ---------- */
+const XL_URL = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js';
+let xlLoad = null;
+function loadExcelJS(){
+  if(window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  if(xlLoad) return xlLoad;
+  xlLoad = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = XL_URL;
+    s.onload = () => { if(window.ExcelJS) res(window.ExcelJS); else { xlLoad = null; rej(new Error('lib')); } };
+    s.onerror = () => { xlLoad = null; rej(new Error('offline')); };
+    document.head.appendChild(s);
+  });
+  return xlLoad;
+}
+const SKIP_SHEET = /^(calibration history|history|read ?me|dashboard|summary)$/i;      // sheets this tracker writes besides the list itself
+const XL_NEED = 'The Excel library could not be loaded (no internet?). Use CSV instead, or try again online.';
+const msgImp = (t, bad) => { const m = $('#impMsg'); m.textContent = t; m.className = 'small' + (bad ? ' err' : ''); };
+const msgBak = (t, bad) => { const m = $('#bakMsg'); m.textContent = t; m.className = 'small' + (bad ? ' err' : ''); };
+
+/* the header row is the first of the top rows that names the asset number column and the most other known columns */
+function pickTable(grid){
+  let best = null;
+  for(let r = 0; r < Math.min(grid.length, 12); r++){
+    const row = grid[r] || []; const { map } = mapHeaders(row.map(cellText));
+    if(map.no == null) continue;
+    const score = Object.keys(map).length;
+    if(!best || score > best.score) best = { r, score };
+  }
+  if(!best) return null;
+  return { headers:grid[best.r].map(cellText), rows:grid.slice(best.r + 1), score:best.score, firstRow:best.r + 2 };
+}
+async function readTable(file){
+  if(file.size > 15 * 1024 * 1024) throw new Error('That file is larger than 15 MB.');
+  const name = file.name.toLowerCase();
+  if(/\.xls$/.test(name)) throw new Error('Old .xls files are not supported. In Excel use Save As → .xlsx (or CSV).');
+  if(/\.xlsx$/.test(name)){
+    let X; try{ X = await loadExcelJS(); }catch(e){ throw new Error(XL_NEED); }
+    const wb = new X.Workbook();
+    try{ await wb.xlsx.load(await file.arrayBuffer()); }catch(e){ throw new Error('That file could not be read as an Excel workbook.'); }
+    const parts = [];
+    wb.eachSheet(ws => {
+      if(ws.state === 'veryHidden' || SKIP_SHEET.test(ws.name.trim())) return;
+      const grid = [], ncol = Math.min(ws.columnCount || 0, 40);
+      ws.eachRow({ includeEmpty:false }, (row, rn) => {
+        if(rn > 5001) return;
+        const arr = []; for(let c = 1; c <= ncol; c++) arr.push(row.getCell(c).value);
+        grid[rn - 1] = arr;
+      });
+      for(let i = 0; i < grid.length; i++) if(!grid[i]) grid[i] = [];
+      const t = pickTable(grid);
+      if(t) parts.push({ headers:t.headers, rows:t.rows, sheet:ws.name, firstRow:t.firstRow });
+    });
+    if(!parts.length) throw new Error('No sheet has a “MET Number” column. Name the column MET Number, Instrument no. or ID no.');
+    return { parts, sheets:parts.map(x => x.sheet), rowCount:parts.reduce((n, x) => n + x.rows.length, 0) };
+  }
+  const text = await file.text();
+  const grid = csvParse(text).slice(0, 5001);
+  const t = pickTable(grid);
+  if(!t) throw new Error('No “MET Number” column was found. Name the column MET Number, Instrument no. or ID no.');
+  return { parts:[{ headers:t.headers, rows:t.rows, sheet:'', firstRow:t.firstRow }], sheets:[], rowCount:t.rows.length };
+}
+let pendingPlan = null;
+$('#fImport').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  msgImp('Reading ' + f.name + '…');
+  try{
+    const table = await readTable(f);
+    const plan = planImport(table, S.items, TODAY, S.settings.defaultInterval);
+    if(plan.fatal) throw new Error(plan.fatal);
+    if(S.items.length + plan.counts.add > CFG.maxItems) throw new Error(`The register would have more than ${CFG.maxItems} instruments.`);
+    pendingPlan = plan; showPreview(plan, f.name, table); msgImp('');
+  }catch(err){ msgImp(err && err.message ? err.message : 'That file could not be read.', true); }
+});
+function showPreview(plan, fname, table){
+  const c = plan.counts;
+  $('#impSrc').textContent = fname + (table.sheets.length ? ' · ' + (table.sheets.length > 1 ? 'sheets ' : 'sheet ') + table.sheets.map(s => '“' + s + '”').join(', ') : '') + ' · ' + plural(table.rowCount, 'row');
+  $('#impCounts').innerHTML = `<span><b class="st-add">${c.add}</b> new</span><span><b class="st-update">${c.update}</b> updated</span><span><b class="st-same">${c.same}</b> unchanged</span><span><b class="st-skip">${c.skip}</b> skipped</span>`;
+  const colName = k => COLS.find(x => x.key === k).label;
+  const notes = [];
+  notes.push(`<p class="small" style="margin:6px 0"><b>Columns recognised:</b> ${Object.keys(plan.map).map(k => esc(colName(k))).join(', ')}.${plan.unmapped.length ? ' <b>Not imported:</b> ' + plan.unmapped.map(esc).join(', ') + '.' : ''}${plan.calc.length ? ' <b>Worked out by the tracker:</b> ' + plan.calc.map(esc).join(', ') + '.' : ''}</p>`);
+  if(c.add && plan.map.interval == null && plan.defIv) notes.push(`<p class="small" style="margin:6px 0">New instruments get the default interval of ${plural(plan.defIv, 'month')} because the file has no interval column. Change it per instrument afterwards.</p>`);
+  plan.warnings.forEach(w => notes.push(`<div class="warnbox" style="margin:6px 0">${esc(w)}</div>`));
+  $('#impNotes').innerHTML = notes.join('');
+  const label = e => e.status === 'add' ? '<span class="st-add">New</span>' : e.status === 'update' ? `<span class="st-update">Update</span> <span class="small muted">${esc(e.changes.join(', '))}</span>` : e.status === 'same' ? '<span class="st-same">No change</span>' : `<span class="st-skip">Skipped</span> <span class="small">${esc(e.reason)}</span>`;
+  const shown = plan.entries.slice(0, 200);
+  $('#impTbl').innerHTML = `<table class="hist"><thead><tr><th>Row</th><th>MET no.</th><th>Action</th><th>Notes</th></tr></thead><tbody>`
+    + shown.map(e => `<tr><td>${esc(e.where)}</td><td>${esc(e.no)}</td><td>${label(e)}</td><td class="small">${esc(e.warns.join('; '))}</td></tr>`).join('') + '</tbody></table>'
+    + (plan.entries.length > shown.length ? `<p class="small muted" style="padding:6px 8px;margin:0">…and ${plan.entries.length - shown.length} more rows, all included.</p>` : '');
+  $('#impApply').disabled = !(c.add + c.update);
+  $('#impDlg').showModal();
+}
+$('#impApply').addEventListener('click', () => {
+  if(!pendingPlan) return;
+  pushUndo('import'); const c = pendingPlan.counts;
+  S.items = normalizeStore({ settings:S.settings, items:applyImport(S.items, pendingPlan) }).items;
+  pendingPlan = null; save(); $('#impDlg').close(); renderAll();
+  msgImp(`Imported: ${c.add} new, ${c.update} updated.`);
+  toast(`Imported: ${c.add} new, ${c.update} updated`, 'Undo', doUndo);
+});
+$('#impDlg').addEventListener('close', () => { pendingPlan = null; });
+
+/* Excel / CSV export */
+const isoToDate = iso => isDay(iso) ? new Date(dayNum(iso) * 86400000) : '';
+const XL_HEAD = 'FF102F57', XL_RED = 'FFF6B4B4', XL_AMB = 'FFFCE3A8', XL_GRN = 'FFCDEBD7', XL_GRY = 'FFE3E8F0';
+function xlSheet(wb, name, head, rows, dateCols, widths){      // used for the calibration history sheet
+  const ws = wb.addWorksheet(name, { views:[{ state:'frozen', ySplit:1 }] });
+  ws.addRow(head);
+  const hr = ws.getRow(1); hr.height = 30;
+  hr.eachCell(c => { c.font = { name:'Arial', bold:true, color:{ argb:'FFFFFFFF' }, size:10 }; c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:XL_HEAD } }; c.alignment = { vertical:'middle', wrapText:true }; });
+  rows.forEach(r => { const row = ws.addRow(r); row.eachCell({ includeEmpty:true }, c => { c.font = { name:'Arial', size:10 }; c.alignment = { vertical:'top', wrapText:true }; }); });
+  dateCols.forEach(ci => { ws.getColumn(ci + 1).numFmt = 'dd-mm-yyyy'; });
+  head.forEach((h, i) => { ws.getColumn(i + 1).width = widths[i] || 16; });
+  ws.autoFilter = { from:{ row:1, column:1 }, to:{ row:1 + Math.max(rows.length, 0), column:head.length } };
+  return ws;
+}
+/* a sheet laid out like the Calibration Master List: plain Calibri, bold headings, d/m/yyyy dates, first row frozen, "Next Due Date (Auto)" as the same formula */
+function xlMaster(wb, name, head, items, rows, withLists){
+  const ws = wb.addWorksheet(name, { views:[{ state:'frozen', ySplit:1 }] });
+  ws.addRow(head).eachCell(c => { c.font = { name:'Calibri', bold:true, size:11 }; });
+  const num = v => /^(0|[1-9]\d{0,14})$/.test(String(v)) ? Number(v) : v;                 // plain numbers (quantity, numeric serials) stay numbers, as in the master list
+  rows.forEach(r => { const q = r.slice(); q[5] = num(q[5]); q[8] = num(q[8]); ws.addRow(q).eachCell({ includeEmpty:true }, c => { c.font = { name:'Calibri', size:11 }; }); });
+  EXPORT_DATE_COLS.forEach(ci => { ws.getColumn(ci + 1).numFmt = 'd/m/yyyy'; });
+  head.forEach((x, i) => { ws.getColumn(i + 1).width = SHEET_WIDTHS[i]; });
+  items.forEach((it, i) => {
+    const r = i + 2, lc = latestCal(it), res = lc && FREQ_TEXT[it.interval] ? isoToDate(addMonths(lc.date, it.interval)) : '';
+    ws.getCell('O' + r).value = { formula:`IF(S${r}="Monthly",EDATE(M${r},1),IF(S${r}="Quarterly",EDATE(M${r},3),IF(S${r}="Half-Yearly",EDATE(M${r},6),IF(S${r}="Yearly",EDATE(M${r},12),""))))`, result:res };
+    const k = stOf(it).key, fill = k === 'overdue' ? XL_RED : k === 'soon' ? XL_AMB : k === 'ok' ? XL_GRN : null;
+    if(fill) ws.getCell('P' + r).fill = { type:'pattern', pattern:'solid', fgColor:{ argb:fill } };
+  });
+  if(withLists) for(let r = 2; r <= items.length + 51; r++){
+    ws.getCell('L' + r).dataValidation = { type:'list', allowBlank:true, formulae:['"Yes,No"'] };
+    ws.getCell('P' + r).dataValidation = { type:'list', allowBlank:true, formulae:['"Pending,Completed,Overdue"'] };
+    ws.getCell('S' + r).dataValidation = { type:'list', allowBlank:true, formulae:['"Monthly,Quarterly,Half-Yearly,Yearly"'] };
+  }
+  ws.autoFilter = { from:{ row:1, column:1 }, to:{ row:1 + Math.max(rows.length, 1), column:head.length } };
+  return ws;
+}
+function xlDashboard(wb, nMaster, c){
+  const ws = wb.addWorksheet('Dashboard'), end = Math.max(nMaster, 1) + 1, S = "'Calibration Master List'!";
+  ws.addRow(['Calibration Summary']).font = { bold:true, size:14 };
+  ws.addRow([]);
+  const f = (label, formula, result) => { const r = ws.addRow([label]); r.getCell(2).value = { formula, result }; r.getCell(1).font = { bold:true }; };
+  f('Total Instruments', `COUNTA(${S}A2:A${end})`, nMaster);
+  f('Completed', `COUNTIF(${S}P2:P${end},"Completed")`, c.completed);
+  f('Pending', `COUNTIF(${S}P2:P${end},"Pending")`, c.pending);
+  f('Overdue', `COUNTIF(${S}P2:P${end},"Overdue")`, c.overdue);
+  ws.addRow([]); ws.addRow(['Exported on', isoToDate(TODAY)]).getCell(2).numFmt = 'd/m/yyyy';
+  ws.getColumn(1).width = 24; ws.getColumn(2).width = 14;
+}
+async function exportXlsx(){
+  let X; try{ X = await loadExcelJS(); }catch(e){ return toast(XL_NEED); }
+  const items = sortItems(S.items, 'no', TODAY, lead()), wb = new X.Workbook();
+  wb.creator = 'IQC Tools · Calibration tracker'; wb.created = new Date();
+  const master = items.filter(i => i.calReq !== false), other = items.filter(i => i.calReq === false);
+  xlMaster(wb, 'Calibration Master List', MASTER_HEAD, master, registerRows(master, TODAY, lead(), isoToDate), true);
+  xlDashboard(wb, master.length, { completed:master.filter(i => CAL_TEXT[stOf(i).key] === 'Completed').length, pending:master.filter(i => CAL_TEXT[stOf(i).key] === 'Pending').length, overdue:master.filter(i => stOf(i).key === 'overdue').length });
+  xlMaster(wb, 'Other', OTHER_HEAD, other, registerRows(other, TODAY, lead(), isoToDate), false);
+  xlSheet(wb, 'Calibration history', HISTORY_HEAD, historyRows(items, isoToDate), HISTORY_DATE_COLS, [16, 32, 14, 12, 24, 18, 14, 40]);
+  downloadBlob(new Blob([await wb.xlsx.writeBuffer()], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `calibration-register_${fileStamp()}.xlsx`);
+  toast('Excel file downloaded');
+}
+$('#btnXlsx').addEventListener('click', () => { exportXlsx().catch(() => toast('The Excel file could not be created.')); });
+$('#btnCsv').addEventListener('click', () => {
+  const items = sortItems(S.items, 'no', TODAY, lead());
+  downloadBlob(new Blob([csvStringify([MASTER_HEAD].concat(registerRows(items, TODAY, lead())))], { type:'text/csv;charset=utf-8' }), `calibration-register_${fileStamp()}.csv`);
+  toast('CSV downloaded');
+});
+$('#btnTemplate').addEventListener('click', async () => {
+  const ex = [
+    cleanItem({ no:'EXAMPLE-001', name:'Digital vernier caliper 0–150 mm', cat:'Mechanical', assetId:'FA00000', serial:'SN12345', make:'Mitutoyo', model:'CD-6', qty:'1', owner:'Department/Name', loc:'Hanger', interval:12, trace:'NABL', how:'External', appr:'Approved', remarks:'Delete this example row',
+      cals:[{ id:'x1', date:'2026-03-05', next:'2027-03-04', lab:'Example NABL lab', cert:'CERT/001', result:'pass' }] }),
+    cleanItem({ no:'EXAMPLE-002', name:'Torque wrench 5–25 Nm', cat:'Mechanical', serial:'', make:'Norbar', model:'TTi 25', qty:'1', owner:'Department/Name', loc:'Hanger', interval:6, cals:[{ id:'x2', date:'2026-06-30', next:'2026-12-29', lab:'', cert:'', result:'pass' }] })
+  ], oth = [cleanItem({ no:'OTH-001', name:'Measuring tape 0–5 m', cat:'Mechanical', assetId:'AA00000', serial:'NA', make:'Stanley', model:'', qty:'1', owner:'Department/Name', loc:'Hanger', calReq:false })];
+  try{
+    const X = await loadExcelJS(), wb = new X.Workbook();
+    xlMaster(wb, 'Calibration Master List', MASTER_HEAD, ex, registerRows(ex, TODAY, lead(), isoToDate), true);
+    xlMaster(wb, 'Other', OTHER_HEAD, oth, registerRows(oth, TODAY, lead(), isoToDate), false);
+    downloadBlob(new Blob([await wb.xlsx.writeBuffer()], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'calibration-register-template.xlsx');
+  }catch(e){
+    downloadBlob(new Blob([csvStringify([MASTER_HEAD].concat(registerRows(ex.concat(oth), TODAY, lead())))], { type:'text/csv;charset=utf-8' }), 'calibration-register-template.csv');
+  }
+});
+
+/* backup / restore / clear */
+$('#btnBackup').addEventListener('click', () => {
+  downloadBlob(new Blob([JSON.stringify({ v:1, app:'iqc-calibration-tracker', exported:TODAY, settings:S.settings, items:S.items }, null, 1)], { type:'application/json' }), `calibration-backup_${fileStamp()}.json`);
+  msgBak(`Backup saved with ${plural(S.items.length, 'instrument')}.`);
+});
+$('#fRestore').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    if(f.size > 20 * 1024 * 1024) throw new Error('That file is larger than 20 MB.');
+    let j; try{ j = JSON.parse(await f.text()); }catch(x){ throw new Error('That is not a backup file from this tracker.'); }
+    if(!j || typeof j !== 'object' || !Array.isArray(j.items)) throw new Error('That is not a backup file from this tracker.');
+    const n = normalizeStore(j);
+    if(!n.items.length && j.items.length) throw new Error('No usable instruments were found in that file.');
+    const dropped = j.items.length - n.items.length;
+    if(!await ask(`Replace the current register (${plural(S.items.length, 'instrument')}) with the backup (${plural(n.items.length, 'instrument')})? You can undo this.`, 'Replace')) return;
+    pushUndo('restore'); S.items = n.items; S.settings = Object.assign({}, n.settings, { notifyOn:S.settings.notifyOn, lastNotified:S.settings.lastNotified });
+    save(); renderAll(); msgBak(`Restored ${plural(n.items.length, 'instrument')}${dropped ? '; ' + dropped + ' unusable or duplicate rows were left out' : ''}.`);
+    toast('Backup restored', 'Undo', doUndo);
+  }catch(err){ msgBak(err.message, true); }
+});
+$('#btnClear').addEventListener('click', async () => {
+  if(!S.items.length) return toast('The register is already empty');
+  if(!await ask(`Delete all ${plural(S.items.length, 'instrument')} and their calibration history from this browser? Download a backup first if you may need them. You can undo this right after.`, 'Delete all')) return;
+  pushUndo('clear'); S.items = []; save(); renderAll(); toast('All instruments deleted', 'Undo', doUndo);
+});
+
+/* ---------- render, clock, sync ---------- */
+function renderAll(){
+  const c = summarise(S.items, TODAY, lead()).counts, n = c.overdue + c.soon;
+  $('#todayLbl').textContent = 'Today ' + fmtDMY(TODAY);
+  const b = $('#bdgOver'); b.hidden = !n; b.textContent = n; b.className = 'pill' + (c.overdue ? '' : ' amber'); b.setAttribute('aria-label', n + ' need action');
+  $('#cntAll').textContent = S.items.length ? '(' + S.items.length + ')' : '';
+  document.title = (n ? `(${n}) ` : '') + 'YETI QC · Calibration Tracker';
+  if(UI.tab === 'overview') renderOverview();
+  else if(UI.tab === 'instruments'){ buildFilters(); renderList(); }
+  else if(UI.tab === 'reminders') renderReminders();
+}
+function tick(){
+  const t = localTodayISO(); if(t === TODAY) return;
+  TODAY = t; renderAll(); if($('#detDlg').open) renderDetail(); maybeNotify();
+}
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) tick(); });
+window.addEventListener('storage', e => {
+  if(e.key !== CFG.storeKey || $('#itemDlg').open || $('#impDlg').open) return;
+  S = loadStore(); renderAll(); if($('#detDlg').open){ if(byId(UI.detailId)) renderDetail(); else $('#detDlg').close(); }
+});
+
+switchTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview');
+maybeNotify();
+})();
+</script>
+</body>
+</html>
