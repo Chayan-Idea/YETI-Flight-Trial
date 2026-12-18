@@ -31,6 +31,8 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
   assert.equal(result.previewButtonCount,0,'The manual Preview filled checklist button must be removed.');
   assert.equal(result.previewPanelVisible,true,'The PDF preview must remain visible without a manual open action.');
   assert.equal(result.closePreviewButtonCount,0,'The always-live PDF preview must not be manually closable.');
+  assert.equal(await page.locator('#loadingPdfPreviewZoomControls').count(),1,'Loading-Unloading preview must expose the full DAC-equivalent toolbar.');
+  assert.equal(await page.locator('#loadingPdfPreviewExpand').count(),1,'Loading-Unloading preview must expose full-screen expansion.');
   await page.waitForFunction(()=>Boolean(window.YETI_ACTIVE_LOADING_PDF_TEMPLATE&&window.YETI_PDF_OVERLAY_RENDERER),{timeout:20000});
   await page.waitForFunction(()=>Boolean(document.querySelector('#loadingPreviewContent .yeti-pdf-preview-stage')),{timeout:20000});
   await page.locator('#loadingPdfPreviewZoomControls [data-pdf-zoom="in"]').click();
