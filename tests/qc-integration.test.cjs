@@ -19,7 +19,7 @@ assert.match(css,/\.qc-tool-tabs\{display:grid;width:100%;min-width:0;box-sizing
 assert.match(css,/\.qc-tool-tab\.active\{background:linear-gradient\(115deg,#087e83,#176f74\)/);
 assert.match(css,/@media\(max-width:760px\)[\s\S]*?overflow-x:auto/);
 for(const p of ['\.\/qc\/index\.html','\.\/qc\/visual-inspection\.html','\.\/qc\/calibration-tracker\.html'])assert.match(sw,new RegExp(p));
-assert.match(sw,/yeti-flight-trial-shell-v298/);
+assert.match(sw,/yeti-flight-trial-shell-v299/);
 assert.match(build,/'qc'/);
 const dimensional=read('qc/index.html'),visual=read('qc/visual-inspection.html'),calibration=read('qc/calibration-tracker.html');
 assert.match(dimensional,/const KEY = 'yeti-qc-ir-draft-v1:' \+ QC_USER_SCOPE/);
@@ -37,15 +37,15 @@ assert.match(css,/\.qc-domain-workspace\{display:block;width:100%;max-width:1120
 assert.match(css,/\.qc-tool-frame-wrap\{display:block;width:100%;min-width:0/);
 assert.match(css,/\.qc-tool-frame\{display:block;width:100%;max-width:none;min-width:0/);
 
-const dim=read('qc/index.html'),visual=read('qc/visual-inspection.html'),calibration=read('qc/calibration-tracker.html');
-assert.doesNotMatch(dim,/href=["'](?:visual-inspection|calibration-tracker)\.html["']/,'Dimensional app must not show duplicate cross-app links.');
-for(const [name,source] of [['Visual inspection',visual],['Calibration tracker',calibration]]){
+const qcDimensionalPage=read('qc/index.html'),qcVisualPage=read('qc/visual-inspection.html'),qcCalibrationPage=read('qc/calibration-tracker.html');
+assert.doesNotMatch(qcDimensionalPage,/href=["'](?:visual-inspection|calibration-tracker)\.html["']/,'Dimensional app must not show duplicate cross-app links.');
+for(const [name,source] of [['Visual inspection',qcVisualPage],['Calibration tracker',qcCalibrationPage]]){
  assert.doesNotMatch(source,/<nav[^>]*class=["']mods["']/i,name+' must not render duplicate cross-app navigation.');
  assert.doesNotMatch(source,/CFG\.modules|currentModule:\s*['"](?:vis|cal)['"]/,name+' must not retain duplicate module navigation config.');
 }
-assert.doesNotMatch(calibration,/btnAddTop/,'Remove the redundant top-bar add button.');
-assert.match(calibration,/id="btnAdd"/,'Keep Add instrument in the Instrument register.');
-assert.match(calibration,/\$\('#btnAdd'\)\.addEventListener\('click', \(\) => openItemDlg\(null\)\)/,'Keep Add instrument behaviour.');
-assert.match(dim,/id="btnSave"/); assert.match(dim,/id="fileLoad"/); assert.match(dim,/id="btnNew"/);
-assert.match(visual,/id="btnSave"/); assert.match(visual,/id="fileLoad"/); assert.match(visual,/id="btnNew"/);
+assert.doesNotMatch(qcCalibrationPage,/btnAddTop/,'Remove the redundant top-bar add button.');
+assert.match(qcCalibrationPage,/id="btnAdd"/,'Keep Add instrument in the Instrument register.');
+assert.match(qcCalibrationPage,/\$\('#btnAdd'\)\.addEventListener\('click', \(\) => openItemDlg\(null\)\)/,'Keep Add instrument behaviour.');
+assert.match(qcDimensionalPage,/id="btnSave"/); assert.match(qcDimensionalPage,/id="fileLoad"/); assert.match(qcDimensionalPage,/id="btnNew"/);
+assert.match(qcVisualPage,/id="btnSave"/); assert.match(qcVisualPage,/id="fileLoad"/); assert.match(qcVisualPage,/id="btnNew"/);
 console.log('QC duplicate cross-application navigation removal checks passed.');
