@@ -19,6 +19,10 @@ try{
  const packagePath=pointer[1].replace(/^\.\//,'');
  const activePackage=JSON.parse(fs.readFileSync(path.join(output,packagePath),'utf8'));
  assert.ok(fs.existsSync(path.join(output,activePackage.sourcePdf.path)),'Production build must include the active source PDF');
+ if(activePackage.sourcePdf.sha256==='169557ba81bc4d05de3e33be527e340aef3afe511ab7054b64b5fc0ab00659d1'){
+  assert.ok(activePackage.template.specialFields?.checkerReviewer,'The current approved Daily Airworthiness PDF must map Checker/Reviewer signature into its source table cell');
+  assert.equal(activePackage.template.signatureMode,'mapped-source-cell','The current approved PDF must not append a separate signature page');
+ }
  assert.ok(activePackage.template.header?.trialPhase&&activePackage.template.header?.trialStage&&activePackage.template.header?.flightPlace&&activePackage.template.header?.flightDate,'Active package must map all Trial Information fields');
  if(activePackage.template.signatureMode==='mapped-source-cell'){
   assert.ok(activePackage.template.specialFields?.otherDetails&&activePackage.template.specialFields?.checkerReviewer,'Mapped signature mode requires explicit Other Details and Checker/Reviewer source cells');
