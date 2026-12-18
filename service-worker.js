@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v275';
+const CACHE='yeti-flight-trial-shell-v276';
 const SHELL=[
  './',
  './index.html',
