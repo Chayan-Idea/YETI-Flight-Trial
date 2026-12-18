@@ -165,6 +165,33 @@ def test_special_cells_are_mapped_from_vector_rules():
     assert fields["otherDetails"]=={"page":2,"x":105.82,"y":326.05,"width":483.11,"height":26.42}
     assert fields["checkerReviewer"]=={"page":2,"x":588.93,"y":326.05,"width":201.08,"height":26.42}
 
+    # Source PDFs also commonly print "Checker / Reviewer Signature".
+    # The same vector-cell geometry must be found without relying on '+'.
+    slash_candidate=json.loads(json.dumps(candidate))
+    slash_candidate["pages"][0]["words"]=[
+        word for word in slash_candidate["pages"][0]["words"]
+        if word["text"] not in {"Checker","+","Reviewer"}
+    ] + [
+        {"text":"Checker","bbox":[663,318,684,325]},
+        {"text":"/","bbox":[686,318,689,325]},
+        {"text":"Reviewer","bbox":[691,318,716,325]},
+        {"text":"Signature","bbox":[718,318,748,325]}
+    ]
+    slash_fields=mod._infer_special_fields(slash_candidate,842,595)
+    assert slash_fields["checkerReviewer"]==fields["checkerReviewer"]
+
+    and_candidate=json.loads(json.dumps(slash_candidate))
+    and_candidate["pages"][0]["words"]=[
+        word for word in and_candidate["pages"][0]["words"]
+        if word["text"] not in {"Checker","/","Reviewer","Signature"}
+    ] + [
+        {"text":"Checker","bbox":[663,318,684,325]},
+        {"text":"and","bbox":[686,318,700,325]},
+        {"text":"Reviewer","bbox":[702,318,727,325]}
+    ]
+    and_fields=mod._infer_special_fields(and_candidate,842,595)
+    assert and_fields["checkerReviewer"]==fields["checkerReviewer"]
+
 
 
 def test_dynamic_uav_specification_fields_map_to_individual_cells():
