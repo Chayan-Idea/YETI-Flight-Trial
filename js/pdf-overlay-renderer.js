@@ -215,8 +215,8 @@
    }
   }
   const otherDetails=m?.specialFields?.otherDetails;if(otherDetails?.page===pageIndex)drawSpecialTextPreview(ctx,otherDetails,answers?.['9.0']?.remarks,scaleX,scaleY);
-  const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
-  for(const [key,b] of Object.entries(h)){const value=meta[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&Number(b.page||pageIndex)===pageIndex&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
+  const h=[...Object.entries(m?.header||{}),...(m?.headerPages||[]).flatMap(group=>Object.entries(group.fields||{}))],meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
+  for(const [key,b] of h){const value=meta[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&Number(b.page)===pageIndex&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
  }
  function drawLiveExport(doc,m,answers,trial,PDFLib,bold,regular){
   const pages=doc.getPages(),c=m?.columns||{},baseW=m?.page?.width||pages[0]?.getWidth()||1,baseH=m?.page?.height||pages[0]?.getHeight()||1,mapper=root.YETI_PDF_COORDINATE_MAPPER;
@@ -243,8 +243,8 @@
    }
   }
   const otherDetails=m?.specialFields?.otherDetails;if(otherDetails&&pages[otherDetails.page-1]){const page=pages[otherDetails.page-1];drawSpecialTextExport(page,otherDetails,answers?.['9.0']?.remarks,page.getWidth()/baseW,page.getHeight()/baseH,PDFLib,regular)}
-  const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
-  for(const [key,b] of Object.entries(h)){const value=meta[key];if(b&&value){const page=pages[b.page-1];if(!page)continue;const sx=page.getWidth()/baseW,sy=page.getHeight()/baseH,placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:page.getHeight()-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}}
+  const h=[...Object.entries(m?.header||{}),...(m?.headerPages||[]).flatMap(group=>Object.entries(group.fields||{}))],meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
+  for(const [key,b] of h){const value=meta[key];if(b&&Number(b.page)>0&&value){const page=pages[b.page-1];if(!page)continue;const sx=page.getWidth()/baseW,sy=page.getHeight()/baseH,placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:page.getHeight()-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}}
  }
  function drawSignaturePreview(ctx,signature,manifest,pageIndex,scale){
   const box=signatureBox(manifest);if(!signature||!box||box.page!==pageIndex)return Promise.resolve();
