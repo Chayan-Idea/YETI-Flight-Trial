@@ -45,6 +45,8 @@ const sourcePdfPath=path.resolve(OUT,activePackage.sourcePdf?.path||'');
 if(!sourcePdfPath.startsWith(templateRoot+path.sep)||!fs.existsSync(sourcePdfPath))throw new Error('Active source PDF is missing or outside the template directory.');
 const activePdfPath=path.join(activeVersionDir,path.basename(sourcePdfPath));
 if(path.resolve(sourcePdfPath)!==path.resolve(activePdfPath))fs.copyFileSync(sourcePdfPath,activePdfPath);
+const actualPdfHash=crypto.createHash('sha256').update(fs.readFileSync(activePdfPath)).digest('hex');
+if(actualPdfHash.toLowerCase()!==(activePackage.sourcePdf.sha256||'').toLowerCase())throw new Error('Active source PDF checksum does not match the approved package.');
 const activePdfRelative=path.relative(OUT,activePdfPath).split(path.sep).join('/');
 activePackage.sourcePdf.path=activePdfRelative;
 fs.writeFileSync(activePackagePath,JSON.stringify(activePackage,null,2)+'\n','utf8');
