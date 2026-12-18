@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'qc/**'
+      - 'js/qc-workspace.js'
+      - 'tests/qc-integration.test.cjs'
+      - 'css/app.css'
+      - 'scripts/build-site.mjs'
+      - 'tests/production-build.test.cjs'
       - 'js/flight-trial-sop-editor.js'
       - 'css/flight-trial-sop-reader.css'
       - 'js/yeti-auth.js'
@@ -79,6 +85,12 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'qc/**'
+      - 'js/qc-workspace.js'
+      - 'tests/qc-integration.test.cjs'
+      - 'css/app.css'
+      - 'scripts/build-site.mjs'
+      - 'tests/production-build.test.cjs'
       - 'js/flight-trial-sop-editor.js'
       - 'css/flight-trial-sop-reader.css'
       - 'js/yeti-auth.js'
@@ -166,6 +178,7 @@ jobs:
           node --check js/page-zoom-lock.js
           node --check js/yeti-auth.js
           node --check js/yeti-work-domain.js
+          node --check js/qc-workspace.js
           node --check js/main-navigation.js
           node --check service-worker.js
           node --check tests/flight-trial-sop.test.cjs
@@ -225,6 +238,8 @@ jobs:
           node-version: 22
       - name: Run focused authentication and domain checks
         run: node tests/yeti-auth.test.js
+      - name: Run QC integration isolation and routing checks
+        run: node tests/qc-integration.test.cjs
       - name: Run focused SOP PDF workflow checks
         run: node tests/flight-trial-sop.test.cjs
       - name: Run Flight Data Review isolation and offline dependency checks
@@ -304,6 +319,12 @@ jobs:
           test "$ready" = true
           # Verify the isolated Flight Data Review iframe and every pinned local runtime
           # dependency on the live GitHub Pages origin (not only in the source tree).
+          curl --fail --silent --show-error --location "${SITE_URL}qc/index.html" -o /tmp/yeti-qc-dimensional.html
+          curl --fail --silent --show-error --location "${SITE_URL}qc/visual-inspection.html" -o /tmp/yeti-qc-visual.html
+          curl --fail --silent --show-error --location "${SITE_URL}qc/calibration-tracker.html" -o /tmp/yeti-qc-calibration.html
+          grep -q "Dimensional Inspection Report" /tmp/yeti-qc-dimensional.html
+          grep -q "Incoming Visual Inspection" /tmp/yeti-qc-visual.html
+          grep -q "Calibration Tracker" /tmp/yeti-qc-calibration.html
           curl --fail --silent --show-error --location "${SITE_URL}flight-data-review/index.html" -o /tmp/yeti-flight-data-review.html
           grep -q 'Upload Veronte CSV' /tmp/yeti-flight-data-review.html
           grep -q '../vendor/flight-data-review/plotly-basic-2.35.2.min.js' /tmp/yeti-flight-data-review.html
