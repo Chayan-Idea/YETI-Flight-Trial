@@ -70,5 +70,11 @@
   }catch(e){if(tab&&!tab.closed)tab.close();proceed.disabled=false;say('Could not prepare JSON: '+e.message,'error')}
  });
  try{const saved=JSON.parse(sessionStorage.getItem('yetiLoadingPdfPending')||'null');if(saved?.sha256&&saved?.startedAt){pendingSha=saved.sha256;startedAt=saved.startedAt;pending=true;proceed.disabled=true;mode(true);say('Tracking Loading-Unloading publication. Commit the JSON to GitHub if not already done.');poll()}}catch(_){}
+ readStatus().then(s=>{
+  if(s.state==='published'&&!pending){
+   say('Active approved PDF: '+(s.version||'version verified')+' · '+s.checkpointCount+' checkpoints · '+s.sectionCount+' major sections.','success');
+   const indicator=$('loadingPdfActiveIndicator');if(indicator){indicator.textContent='✓ APPROVED PDF ACTIVE';indicator.hidden=false;indicator.classList.add('is-verified')}
+  }
+ }).catch(()=>{});
  document.addEventListener('visibilitychange',()=>{if(pending&&document.visibilityState==='visible')poll()});
 })();
