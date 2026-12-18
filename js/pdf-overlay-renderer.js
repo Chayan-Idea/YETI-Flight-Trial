@@ -150,6 +150,48 @@
  function answerRemark(a,id,m){return [a?.remarks,rowValueText(a,id,m)].filter(Boolean).join(' | ')}
  function fitSingleLine(text,maxWidth,baseSize,measure,minSize){let value=String(text),size=baseSize;while(size>minSize&&measure(value,size)>maxWidth)size=Math.max(minSize,size-.25);if(measure(value,size)>maxWidth){const suffix='…';while(value.length&&measure(value+suffix,size)>maxWidth)value=value.slice(0,-1);value=value?value+suffix:suffix}return {text:value,size}}
  function leftTextPlacement(bounds,scaleX,scaleY){if(!bounds||![bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite)||bounds.width<=0||bounds.height<=0)return null;const padding=Math.min(3,Math.max(1.5,bounds.width*.035));return {x:(bounds.x+padding)*scaleX,y:(bounds.y+bounds.height/2)*scaleY,maxWidth:Math.max(1,(bounds.width-padding*2)*scaleX),padding};}
+
+ function wrapCellText(value,maxWidth,maxLines,measure,baseSize,minSize){
+  const paragraphs=String(value??'').replace(/\r/g,'').split('\n'),lines=[];
+  let size=baseSize;
+  const build=currentSize=>{
+   const output=[];
+   for(const paragraph of paragraphs){
+    const words=paragraph.split(/\s+/).filter(Boolean);let line='';
+    if(!words.length){output.push('');continue}
+    for(const word of words){
+     const next=line?line+' '+word:word;
+     if(line&&measure(next,currentSize)>maxWidth){output.push(line);line=word}else line=next;
+    }
+    if(line)output.push(line);
+   }
+   return output;
+  };
+  let result=build(size);
+  while(size>minSize&&(result.length>maxLines||result.some(line=>measure(line,size)>maxWidth))){
+   size=Math.max(minSize,size-.25);result=build(size);
+  }
+  if(result.length>maxLines){result=result.slice(0,maxLines);const last=result[maxLines-1]||'';let clipped=last;while(clipped&&measure(clipped+'…',size)>maxWidth)clipped=clipped.slice(0,-1);result[maxLines-1]=clipped+'…'}
+  return {lines:result,size};
+ }
+ function drawSpecialTextPreview(ctx,bounds,value,scaleX,scaleY){
+  if(!bounds||value===undefined||value===null||String(value)==='')return;
+  const pad=2, x=(bounds.x+pad)*scaleX, top=(bounds.y+pad)*scaleY;
+  const width=Math.max(1,(bounds.width-pad*2)*scaleX),height=Math.max(1,(bounds.height-pad*2)*scaleY);
+  const base=4.8*scaleY,lineHeight=5.5*scaleY,maxLines=Math.max(1,Math.floor(height/lineHeight));
+  const layout=wrapCellText(value,width,maxLines,(text,size)=>{ctx.font=size+'px Arial';return ctx.measureText(text).width},base,3.2*scaleY);
+  ctx.save();ctx.font=layout.size+'px Arial';ctx.fillStyle='#111';ctx.textAlign='left';ctx.textBaseline='top';
+  layout.lines.forEach((line,index)=>ctx.fillText(line,x,top+index*lineHeight,width));ctx.restore();
+ }
+ function drawSpecialTextExport(page,bounds,value,scaleX,scaleY,PDFLib,regular){
+  if(!bounds||value===undefined||value===null||String(value)==='')return;
+  const pad=2, x=(bounds.x+pad)*scaleX, top=(bounds.y+pad)*scaleY;
+  const width=Math.max(1,(bounds.width-pad*2)*scaleX),height=Math.max(1,(bounds.height-pad*2)*scaleY);
+  const base=4.8*scaleY,lineHeight=5.5*scaleY,maxLines=Math.max(1,Math.floor(height/lineHeight));
+  const layout=wrapCellText(value,width,maxLines,(text,size)=>regular.widthOfTextAtSize(text,size),base,3.2*scaleY);
+  const size=layout.size, text=layout.lines.join('\n'),textHeight=layout.lines.length*lineHeight;
+  page.drawText(text,{x,y:page.getHeight()-top-textHeight,size,font:regular,color:PDFLib.rgb(.05,.05,.05),lineHeight,maxWidth:width});
+ }
  function drawLivePreview(ctx,m,answers,trial,scaleX,scaleY,pageIndex){
   const c=m?.columns||{},mapper=root.YETI_PDF_COORDINATE_MAPPER;
   for(const [id,a] of Object.entries(answers||{})){
@@ -172,6 +214,7 @@
     if(b&&b.page===pageIndex&&value!==''&&value!==null&&value!==undefined){const placement=leftTextPlacement(b,scaleX,scaleY);if(!placement)continue;ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,s)=>{ctx.font=s+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}
    }
   }
+  const otherDetails=m?.specialFields?.otherDetails;if(otherDetails?.page===pageIndex)drawSpecialTextPreview(ctx,otherDetails,answers?.['9.0']?.remarks,scaleX,scaleY);
   const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date};
   for(const [key,value] of Object.entries(meta)){const b=h[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
  }
@@ -199,6 +242,7 @@
     if(b&&b.page===anchors.page&&value!==''&&value!==null&&value!==undefined){const placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:ph-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}
    }
   }
+  const otherDetails=m?.specialFields?.otherDetails;if(otherDetails&&pages[otherDetails.page-1]){const page=pages[otherDetails.page-1];drawSpecialTextExport(page,otherDetails,answers?.['9.0']?.remarks,page.getWidth()/baseW,page.getHeight()/baseH,PDFLib,regular)}
   const h=m?.header||{},meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date};
   for(const [key,value] of Object.entries(meta)){const b=h[key];if(b&&value){for(const page of pages){const sx=page.getWidth()/baseW,sy=page.getHeight()/baseH,placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:page.getHeight()-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}}}
  }

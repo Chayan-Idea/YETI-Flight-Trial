@@ -36,6 +36,20 @@ const templateRoot=path.join(OUT,'assets/templates/IF_YETI_TD0_FTR_CKT_005');
 const activePackagePath=path.resolve(OUT,activePackageRelative);
 const activeVersionDir=path.dirname(activePackagePath);
 if(!activePackagePath.startsWith(templateRoot+path.sep)||!fs.existsSync(activePackagePath))throw new Error('Active Daily Airworthiness package is missing or outside its template directory.');
+// The active package may reuse a checksum-verified source PDF from the immediately
+// preceding immutable revision while the corrected package is published. Copy that
+// exact binary into the active revision before pruning old versions, then rewrite the
+// production-only package path so Pages ships a self-contained version directory.
+const activePackage=JSON.parse(fs.readFileSync(activePackagePath,'utf8'));
+const sourcePdfPath=path.resolve(OUT,activePackage.sourcePdf?.path||'');
+if(!sourcePdfPath.startsWith(templateRoot+path.sep)||!fs.existsSync(sourcePdfPath))throw new Error('Active source PDF is missing or outside the template directory.');
+const activePdfPath=path.join(activeVersionDir,path.basename(sourcePdfPath));
+if(path.resolve(sourcePdfPath)!==path.resolve(activePdfPath))fs.copyFileSync(sourcePdfPath,activePdfPath);
+const actualPdfHash=crypto.createHash('sha256').update(fs.readFileSync(activePdfPath)).digest('hex');
+if(actualPdfHash.toLowerCase()!==(activePackage.sourcePdf.sha256||'').toLowerCase())throw new Error('Active source PDF checksum does not match the approved package.');
+const activePdfRelative=path.relative(OUT,activePdfPath).split(path.sep).join('/');
+activePackage.sourcePdf.path=activePdfRelative;
+fs.writeFileSync(activePackagePath,JSON.stringify(activePackage,null,2)+'\n','utf8');
 for(const entry of fs.readdirSync(templateRoot,{withFileTypes:true})){
  const candidate=path.join(templateRoot,entry.name);
  if(entry.isDirectory()&&path.resolve(candidate)!==path.resolve(activeVersionDir))fs.rmSync(candidate,{recursive:true,force:true});

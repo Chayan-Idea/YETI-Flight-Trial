@@ -22,6 +22,9 @@ assert(renderer.includes('PDF_PAGE_COUNT_MISMATCH')&&renderer.includes('PDF_PAGE
 assert(renderer.includes('PDF_PAGE_RENDER_TIMEOUT'),'Page rendering must have a bounded timeout');
 assert(sw.includes('./vendor/pdf-runtime/pdf.min.js')&&sw.includes('./vendor/pdf-runtime/pdf.worker.min.js')&&sw.includes('./vendor/pdf-runtime/pdf-lib.min.js'),'Service-worker shell must precache all PDF runtime assets');
 assert(sw.includes('pdfjs-dist@4.10.38'),'Existing Flight Trial SOP reader PDF.js cache support must remain intact');
-assert(sw.includes('yeti-flight-trial-shell-v257'),'Service-worker cache must be versioned for this runtime migration');
-assert(html.includes('pdf-overlay-renderer.js?v=33')&&html.includes('flight-preparation.js?v=26'),'Daily Airworthiness runtime consumers must receive fresh cache keys');
+assert(sw.includes('yeti-flight-trial-shell-v258'),'Service-worker cache must be versioned for this runtime migration');
+assert(html.includes('pdf-overlay-renderer.js?v=34')&&html.includes('flight-preparation.js?v=26'),'Daily Airworthiness runtime consumers must receive fresh cache keys');
+assert(renderer.includes('drawSpecialTextPreview')&&renderer.includes('drawSpecialTextExport'),'Other Details text must render in the mapped source cell in preview and export');
+assert(renderer.includes("answers?.['9.0']?.remarks")&&renderer.includes('specialFields?.otherDetails'),'9.0 Overall Remarks must map to the Other Details source cell');
+assert(renderer.includes('specialFields?.checkerReviewer'),'Checker/Reviewer signature must use the mapped source cell');
 console.log('Daily Airworthiness local PDF runtime reliability checks passed.');

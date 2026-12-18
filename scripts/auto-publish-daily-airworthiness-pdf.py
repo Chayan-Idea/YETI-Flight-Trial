@@ -90,63 +90,112 @@ def _infer_columns(candidate, page_width):
         raise ValueError("Detected PDF status/remarks columns are not in valid left-to-right order.")
     return columns
 
+def _page_lines(candidate, page_number):
+    page=next((item for index,item in enumerate(candidate.get("pages",[]))
+               if int(item.get("page",index+1))==page_number),{})
+    return page.get("drawingLines",[])
+
+def _label_groups(candidate):
+    groups=[]
+    for page_index,page in enumerate(candidate.get("pages",[])):
+        page_no=int(page.get("page",page_index+1))
+        buckets={}
+        for word in page.get("words",[]):
+            box=word.get("bbox") or []
+            if len(box)!=4: continue
+            x0,y0,x1,y1=map(float,box)
+            buckets.setdefault(round(((y0+y1)/2)/2)*2,[]).append((x0,y0,x1,y1,str(word.get("text","")).strip()))
+        for y_key,words in buckets.items():
+            words.sort(key=lambda item:item[0])
+            groups.append({"page":page_no,"words":words,"text":" ".join(w[4] for w in words),
+                           "centerY":sum((w[1]+w[3])/2 for w in words)/len(words)})
+    return groups
+
+def _horizontal_cell_band(candidate, page_number, center_y):
+    horizontals=sorted({round(float(line["y"]),2) for line in _page_lines(candidate,page_number)
+        if line.get("orientation")=="horizontal"})
+    above=[y for y in horizontals if y<=center_y+0.5]
+    below=[y for y in horizontals if y>center_y+0.5]
+    if not above or not below: return None
+    top=max(above);bottom=min(below)
+    next_rows=[y for y in horizontals if y>bottom+0.5]
+    return top,bottom,(min(next_rows) if next_rows else None)
+
+def _vertical_cell_edges(candidate,page_number,top,bottom,anchor_x):
+    verticals=sorted({round(float(line["x"]),2) for line in _page_lines(candidate,page_number)
+        if line.get("orientation")=="vertical"
+        and float(line.get("y0",0))<=bottom+0.5 and float(line.get("y1",0))>=top-0.5})
+    lefts=[x for x in verticals if x<=anchor_x+0.5]
+    rights=[x for x in verticals if x>anchor_x+0.5]
+    if not lefts or not rights: return None
+    left=max(lefts);right=min(rights)
+    return (left,right) if right-left>=12 else None
+
 def _infer_header_fields(candidate, page_width, page_height):
-    """Map optional Trial Information fields only when their labels are present in the PDF."""
+    """Map each Trial Information value cell using the two vertical cell rules after its label."""
     patterns={
       "trialPhase":r"\btrial\s*phase\b",
       "trialStage":r"\btrial\s*stage\b",
       "flightPlace":r"\bflight\s*(?:place|location)\b",
       "flightDate":r"\bflight\s*date\b"
     }
-    lines={}
-    for page_index,page in enumerate(candidate.get("pages",[])):
-        page_no=int(page.get("page",page_index+1))
-        for word in page.get("words",[]):
-            box=word.get("bbox") or []
-            if len(box)!=4: continue
-            x0,y0,x1,y1=map(float,box);cy=(y0+y1)/2
-            lines.setdefault((page_no,round(cy/3)*3),[]).append((x0,y0,x1,y1,str(word.get("text","")).strip()))
-    found=[]
-    for (page_no,_),words in lines.items():
-        words.sort(key=lambda item:item[0]);text=" ".join(item[4] for item in words)
+    boxes={}
+    for group in _label_groups(candidate):
         for key,pattern in patterns.items():
-            match=re.search(pattern,text,re.I)
+            match=re.search(pattern,group["text"],re.I)
             if not match: continue
             cursor=0;selected=[]
-            for word in words:
-                token=word[4]
-                span=(cursor,cursor+len(token))
+            for word in group["words"]:
+                token=word[4];span=(cursor,cursor+len(token))
                 if span[0]<match.end() and span[1]>match.start(): selected.append(word)
                 cursor=span[1]+1
-            if selected:
-                found.append({"key":key,"page":page_no,"x0":min(w[0] for w in selected),
-                  "y0":min(w[1] for w in selected),"x1":max(w[2] for w in selected),
-                  "y1":max(w[3] for w in selected),"lineY":sum((w[1]+w[3])/2 for w in selected)/len(selected)})
-    boxes={}
-    drawings={int(page.get("page",i+1)):page.get("drawingLines",[]) for i,page in enumerate(candidate.get("pages",[]))}
-    for item in found:
-        same_line=[other for other in found if other["page"]==item["page"] and abs(other["lineY"]-item["lineY"])<=8 and other["x0"]>item["x1"]]
-        next_label=min(same_line,key=lambda other:other["x0"]) if same_line else None
-        horizontal=[float(line["y"]) for line in drawings.get(item["page"],[])
-          if line.get("orientation")=="horizontal" and float(line.get("x0",0))<=item["x0"]+1
-          and float(line.get("x1",0))>=item["x1"]-1]
-        above=[value for value in horizontal if value<=item["lineY"]]
-        below=[value for value in horizontal if value>item["lineY"]]
-        top=max(above) if above else max(0,item["y0"]-2)
-        bottom=min(below) if below else min(page_height,item["y1"]+3)
-        if not 3<=bottom-top<=24:
-            top=max(0,item["y0"]-2);bottom=min(page_height,item["y1"]+3)
-        vertical=[float(line["x"]) for line in drawings.get(item["page"],[])
-          if line.get("orientation")=="vertical" and float(line.get("y0",0))<=bottom
-          and float(line.get("y1",0))>=top]
-        right_candidates=[x for x in vertical if x>item["x1"]+1]
-        right=min(right_candidates) if right_candidates else (next_label["x0"]-2 if next_label else min(page_width-8,item["x1"]+120))
-        left=item["x1"]+2
-        if right-left<24:
-            continue
-        boxes[item["key"]]={"page":item["page"],"x":round(left,2),"y":round(top,2),
-          "width":round(right-left,2),"height":round(bottom-top,2)}
+            if not selected: continue
+            label_right=max(word[2] for word in selected)
+            band=_horizontal_cell_band(candidate,group["page"],group["centerY"])
+            if not band: continue
+            top,bottom,_=band
+            verticals=sorted({round(float(line["x"]),2) for line in _page_lines(candidate,group["page"])
+                if line.get("orientation")=="vertical"
+                and float(line.get("y0",0))<=bottom+0.5 and float(line.get("y1",0))>=top-0.5})
+            # The first vertical rule after the printed label is the input cell's left edge;
+            # the following rule is its right edge. Do not use the label's text endpoint.
+            edges=[x for x in verticals if x>label_right+0.5]
+            if len(edges)<2: continue
+            left,right=edges[0],edges[1]
+            if right-left<24 or bottom-top<3: continue
+            boxes[key]={"page":group["page"],"x":round(left,2),"y":round(top,2),
+                        "width":round(right-left,2),"height":round(bottom-top,2)}
+    # Repeated page headers use the same physical cell geometry; one verified mapping
+    # is intentionally reused by the preview/export renderer on every source page.
     return boxes
+
+def _infer_special_fields(candidate,page_width,page_height):
+    """Map free-text Other Details and Checker/Reviewer signature cells below their printed labels."""
+    found={}
+    patterns={"otherDetails":r"\bother\s+details\b",
+              "checkerReviewer":r"\bchecker\s*\+\s*reviewer\b|\bchecker\s+reviewer\b"}
+    for group in _label_groups(candidate):
+        band=_horizontal_cell_band(candidate,group["page"],group["centerY"])
+        if not band: continue
+        header_top,header_bottom,cell_bottom=band
+        cell_top=header_bottom
+        if cell_bottom is None: continue
+        for key,pattern in patterns.items():
+            match=re.search(pattern,group["text"],re.I)
+            if not match: continue
+            cursor=0;selected=[]
+            for word in group["words"]:
+                token=word[4];span=(cursor,cursor+len(token))
+                if span[0]<match.end() and span[1]>match.start(): selected.append(word)
+                cursor=span[1]+1
+            if not selected: continue
+            center_x=(min(w[0] for w in selected)+max(w[2] for w in selected))/2
+            edges=_vertical_cell_edges(candidate,group["page"],cell_top,cell_bottom,center_x)
+            if not edges: continue
+            left,right=edges
+            found[key]={"page":group["page"],"x":round(left,2),"y":round(cell_top,2),
+                        "width":round(right-left,2),"height":round(cell_bottom-cell_top,2)}
+    return found
 
 
 def _sections(candidate):
@@ -228,10 +277,16 @@ def publish(pdf_path: Path, candidate_path: Path):
             gap=(next_center-center) if next_center is not None else None
             row_heights[ident]=min(gap,12) if gap and 0.5<gap<=12 else max(6,min(18,bbox_height*2))
     columns=_infer_columns(candidate,page_width)
+    header=_infer_header_fields(candidate,page_width,page_height)
+    special_fields=_infer_special_fields(candidate,page_width,page_height)
+    if "otherDetails" in special_fields:
+        box=special_fields["otherDetails"]
+        rows["9.0"]=[box["page"],box["y"]]
+        row_heights["9.0"]=box["height"]
     # A source with no explicit status/remarks headers still becomes a working
     # checklist. In that case the original PDF is shown unchanged and answers
     # remain available in the web checklist; no guessed overlay coordinates.
-    version="v-"+digest[:12]+"-g4"
+    version="v-"+digest[:12]+"-g5"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
@@ -261,8 +316,8 @@ def publish(pdf_path: Path, candidate_path: Path):
           "sourcePdf":{"path":f"assets/templates/{TEMPLATE_ID}/{version}/{filename}","sha256":digest},
           "template":{"templateId":TEMPLATE_ID,"version":version,"sourcePages":len(pages),"sourceFile":filename,
             "page":{"width":page_width,"height":page_height,"unit":"pt","orientation":"landscape" if page_width>=page_height else "portrait"},
-            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,"header":_infer_header_fields(candidate,page_width,page_height),
-            "signatureMode":"append-signature-page"},
+            "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,"header":header,"specialFields":special_fields,
+            "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"sectionCount":sections_count,
             "pageCount":len(pages),"source":"uploaded-pdf","previousTemplateDependency":False}
