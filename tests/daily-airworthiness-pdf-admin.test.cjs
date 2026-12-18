@@ -35,6 +35,6 @@ assert(js.includes("statusTime<startedAt-2000"),"Old publication status must not
 assert(js.includes("document.addEventListener('yeti:auth-role-changed',syncAdminVisibility)"));
 assert(!js.includes("Authorization:'Bearer '"));
 assert(!js.includes("api.github.com/repos/"));
-assert(js.includes('previous approved PDF and checklist remain active'));
+assert(js.includes('Previous PDF remains active'));
 assert(js.includes('panel.hidden=!allowed'));
 console.log('Daily Airworthiness SOP-style JSON upload and publication checks passed.');
