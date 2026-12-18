@@ -1,17 +1,6 @@
 {
-  "state": "published",
+  "state": "validating",
   "sourceSha256": "169557ba81bc4d05de3e33be527e340aef3afe511ab7054b64b5fc0ab00659d1",
-  "templateId": "IF_YETI_TD0_FTR_CKT_005",
-  "version": "v-169557ba81bc-g10",
-  "packageUrl": "./assets/templates/IF_YETI_TD0_FTR_CKT_005/v-169557ba81bc-g10/template-package.json",
-  "checkpointCount": 63,
-  "sectionCount": 16,
-  "pageCount": 2,
-  "duplicatePrintedIds": [
-    "5.1"
-  ],
-  "numberingGaps": [],
-  "mappingMode": "source-pdf-overlay",
-  "message": "New PDF published with 63 extracted checkpoints. Mapping mode: source-pdf-overlay. Missing serial numbers were retained as numbering gaps; no checkpoints were invented.",
-  "updatedAt": "2026-12-18T08:23:21.641718+00:00"
+  "message": "Upload received. Validating the PDF and its checksum.",
+  "updatedAt": "2026-12-18T08:30:53.725235+00:00"
 }
