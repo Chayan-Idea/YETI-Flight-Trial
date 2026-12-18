@@ -39,6 +39,19 @@ class LoadingUnloadingPublicationTests(unittest.TestCase):
   header=self.result["template"]["header"]
   for key in ["loadingUavNameId","loadingFrom","loadingDate","unloadingAt","unloadingDate"]:
    self.assertIn(key,header)
+ def test_second_pdf_page_contains_all_user_inputs_without_overlapping_signature(self):
+  template=self.result["template"];page_two=next((x for x in template.get("headerPages",[]) if x.get("page")==2),None)
+  required={"loadingUavNameId","loadingFrom","loadingDate","unloadingAt","unloadingDate"}
+  details=template.get("specialFields",{}).get("continuationDetails")
+  if page_two:
+   self.assertTrue(required.issubset(page_two.get("fields",{})))
+  else:
+   self.assertIsNotNone(details,"Page 2 must map every Loading-Unloading user input.")
+   self.assertEqual(details["page"],2)
+   self.assertGreater(details["width"],600)
+   signature=template.get("specialFields",{}).get("checkerReviewer")
+   self.assertIsNotNone(signature,"Page-2 signature destination must remain mapped.")
+   self.assertLess(details["y"]+details["height"],signature["y"],"Page-2 details must not overlap the signature cell.")
 
  def test_signature_continuation_page_is_mapped_without_checklist_grid(self):
   box=self.result["template"]["specialFields"].get("checkerReviewer")
