@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'template-inbox/**'
+      - 'template-inbox/daily-airworthiness-*'
+      - 'template-inbox/Daily-Airworthiness-*'
   workflow_dispatch:
     inputs:
       intake_path:
