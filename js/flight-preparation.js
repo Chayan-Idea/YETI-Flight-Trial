@@ -207,7 +207,7 @@ async function resetTrialSession(){if(!confirm('Refresh the checklist? This clea
 // Home-screen shortcut is added from the device browser menu; no in-page button is needed.
 
 /* Apply a newly approved PDF-driven checklist schema without carrying answers across unrelated templates. */
-window.addEventListener('yeti:pdf-template-activated',event=>{
+window.addEventListener('yeti:pdf-template-activated',async event=>{
  const template=event.detail?.template;
  if(!template?.checklistSections?.length)return;
  const nextId=template.templateId||template.document?.templateId;
@@ -243,8 +243,18 @@ window.addEventListener('yeti:pdf-template-activated',event=>{
  renderLoadingChecklist();
  refreshDailyChecklistCounters();
  refreshLoadingCounters();
- buildPreview(true);
+ await buildPreview(true);
  buildLoadingPreview(true);
+ const renderedItems=Array.from($('list').querySelectorAll('.item'));
+ const expectedItems=template.checklistSections.flatMap(section=>section.items||[]);
+ const checklistAccurate=expectedItems.length>0&&renderedItems.length===expectedItems.length&&expectedItems.every((item,index)=>{
+  const row=renderedItems[index],serial=row?.querySelector('.head .serial')?.textContent?.trim(),title=row?.querySelector('.head .title')?.textContent?.trim();
+  return serial===String(item.displayId||item.id)&&title===String(item.title||'');
+ });
+ const previewReady=Boolean(window.YETI_ACTIVE_PDF_TEMPLATE?.pdfBytes&&$('previewContent')?.querySelector('.yeti-pdf-source-page canvas')&&!$('previewContent')?.querySelector('[role="alert"]'));
+ const renderedState={templateId:nextId,version:nextVersion,sourceSha256:nextHash,checkpointCount:expectedItems.length,checklistAccurate,previewReady};
+ window.YETI_DAILY_CHECKLIST_RENDERED=renderedState;
+ window.dispatchEvent(new CustomEvent('yeti:daily-checklist-rendered',{detail:renderedState}));
 });
 
 /* Immediately purge the active Daily Airworthiness PDF/checklist when a valid replacement is selected. */

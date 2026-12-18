@@ -12,35 +12,21 @@
  let pending=false,pendingSha='',startedAt=0,timer=null,busy=false;
  const say=(message,type='')=>{status.textContent=message;status.classList.toggle('is-success',type==='success');status.classList.toggle('is-error',type==='error');};
  const indicator=$('dailyPdfActiveIndicator');
- async function refreshActiveIndicator(){
-  if(!indicator)return;
-  indicator.classList.remove('is-verified','is-error');
-  indicator.textContent='CHECKING ACTIVE PDF…';
-  try{
-   const manifestResponse=await fetch('./js/daily-airworthiness-pdf-manifest.js?v='+Date.now(),{cache:'no-store'});
-   if(!manifestResponse.ok)throw Error('Manifest unavailable');
-   const manifestText=await manifestResponse.text();
-   const match=manifestText.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL\s*=\s*["']([^"']+)["']/);
-   if(!match)throw Error('Active package pointer missing');
-   const packageResponse=await fetch(new URL(match[1],location.href).href+'?v='+Date.now(),{cache:'no-store'});
-   if(!packageResponse.ok)throw Error('Active package unavailable');
-   const pkg=await packageResponse.json();
-   if(pkg.activation?.status!=='approved'||!pkg.sourcePdf?.sha256||!pkg.sourcePdf?.path)throw Error('No approved source PDF');
-   const pdfResponse=await fetch(new URL(pkg.sourcePdf.path,location.href).href+'?v='+Date.now(),{cache:'no-store'});
-   if(!pdfResponse.ok)throw Error('Active PDF unavailable');
-   const bytes=await pdfResponse.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes);
-   const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-   if(actual.toLowerCase()!==pkg.sourcePdf.sha256.toLowerCase())throw Error('Active PDF checksum mismatch');
-   indicator.classList.add('is-verified');
-   const version=pkg.document?.version||pkg.template?.version||'Current revision';
-   indicator.textContent='✓ ACTIVE PDF VERIFIED · '+version;
-   indicator.title='The published checklist package and source PDF match by SHA-256 checksum.';
-  }catch(e){indicator.classList.add('is-error');indicator.textContent='PDF VERIFICATION UNAVAILABLE';indicator.title=e.message;}
+ function showPostRefreshVerification(detail){
+  if(!indicator||!admin()||!detail?.checklistAccurate||!detail?.previewReady)return;
+  let expected='';try{expected=sessionStorage.getItem('yetiDailyPdfPublishedSuccess')||'';}catch(_){}
+  if(!expected||String(detail.sourceSha256||'').toLowerCase()!==expected.toLowerCase())return;
+  indicator.textContent='✓ NEW PDF PUBLISHED & REFLECTED';
+  indicator.title='The newly uploaded PDF, active checklist content and source-PDF preview were verified after automatic page refresh.';
+  indicator.classList.add('is-verified');
+  indicator.hidden=false;
+  try{sessionStorage.removeItem('yetiDailyPdfPublishedSuccess');}catch(_){}
  }
- refreshActiveIndicator();
+ window.addEventListener('yeti:daily-checklist-rendered',event=>showPostRefreshVerification(event.detail));
  const admin=()=>document.body.dataset.yetiAuthRole==='admin';
+ if(window.YETI_DAILY_CHECKLIST_RENDERED)showPostRefreshVerification(window.YETI_DAILY_CHECKLIST_RENDERED);
  function showMode(isEdit){actions.hidden=!isEdit;read.classList.toggle('is-active',!isEdit);edit.classList.toggle('is-active',isEdit);read.setAttribute('aria-pressed',String(!isEdit));edit.setAttribute('aria-pressed',String(isEdit));}
- function syncAdminVisibility(){const allowed=admin();panel.hidden=!allowed;if(!allowed)showMode(false);}
+ function syncAdminVisibility(){const allowed=admin();panel.hidden=!allowed;if(!allowed){showMode(false);if(indicator)indicator.hidden=true;}else if(window.YETI_DAILY_CHECKLIST_RENDERED)showPostRefreshVerification(window.YETI_DAILY_CHECKLIST_RENDERED);}
  syncAdminVisibility();
  document.addEventListener('yeti:auth-role-changed',syncAdminVisibility);
  read.addEventListener('click',()=>showMode(false));
@@ -78,8 +64,7 @@
   say('Published and verified. Refreshing…','success');
   setTimeout(()=>location.reload(),1200);
  }
- function restorePublishedSuccess(){try{const sha=sessionStorage.getItem('yetiDailyPdfPublishedSuccess');if(sha){sessionStorage.removeItem('yetiDailyPdfPublishedSuccess');say('New PDF is active and verified ('+sha.slice(0,12)+').','success');}}catch(_){}}
- restorePublishedSuccess();
+
  async function poll(){
   if(!pending||busy||document.visibilityState==='hidden')return;
   if(Date.now()-startedAt>30*60*1000){pending=false;proceed.disabled=false;say('Timed out. Check that the JSON was uploaded and committed in GitHub. Previous PDF remains active.','error');return;}
