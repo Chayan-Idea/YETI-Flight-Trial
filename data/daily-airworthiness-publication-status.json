@@ -1,8 +1,6 @@
 {
-  "state": "mapping",
+  "state": "failed",
   "sourceSha256": "3a77853c117a9ea76f67294f1803ea06527b3f9a594ac5f248f89fc0037c162a",
-  "message": "Generating checklist sections, checkpoint IDs and PDF coordinates directly from the uploaded document.",
-  "updatedAt": "2026-12-18T06:55:43.067546+00:00",
-  "checkpointCandidates": 62,
-  "pageCount": 2
-}\n
+  "message": "Automatic PDF validation/publication failed. The previous active checklist is retained. See this GitHub Actions run for the exact validation error.",
+  "updatedAt": "2026-12-18T06:55:44.649456+00:00"
+}
