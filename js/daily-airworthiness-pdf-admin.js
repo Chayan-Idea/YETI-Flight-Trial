@@ -44,13 +44,13 @@
  syncAdminVisibility();
  document.addEventListener('yeti:auth-role-changed',syncAdminVisibility);
  read.addEventListener('click',()=>showMode(false));
- edit.addEventListener('click',()=>{if(!admin())return;showMode(true);say('Choose the replacement PDF. Clicking the update button downloads its JSON package and opens the GitHub upload folder, just like Flight Trial SOP. The existing approved checklist stays active until GitHub Actions validates and publishes the replacement.');});
+ edit.addEventListener('click',()=>{if(!admin())return;showMode(true);say('Select a PDF to continue.');});
  file.addEventListener('change',async()=>{
   const f=file.files?.[0];proceed.disabled=true;if(!f)return;
   if((f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf'))||f.size<100||f.size>18*1024*1024){file.value='';say('Select a valid PDF between 100 bytes and 18 MB.','error');return;}
   const sig=new Uint8Array(await f.slice(0,5).arrayBuffer());
   if(String.fromCharCode(...sig)!=='%PDF-'){file.value='';say('The selected file does not contain a valid PDF signature.','error');return;}
-  proceed.disabled=false;say('Selected: '+f.name+' · '+(f.size/1024/1024).toFixed(2)+' MB. Click Upload PDF and Update Webpage to download the JSON package and open GitHub.');
+  proceed.disabled=false;say('Selected: '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB).');
  });
  async function readStatus(){const response=await fetch(statusUrl+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);return response.json();}
  async function verifyPublished(s){
@@ -75,14 +75,14 @@
   try{sessionStorage.setItem('yetiDailyPdfPublishedSuccess',pendingSha);}catch(_){}
   pending=false;clearTimeout(timer);proceed.disabled=false;
   try{sessionStorage.removeItem('yetiDailyPdfPending');}catch(_){}
-  say('SUCCESS: The replacement PDF, checklist mappings and live preview are published and checksum-verified. Refreshing the checklist now.','success');
+  say('Published and verified. Refreshing…','success');
   setTimeout(()=>location.reload(),1200);
  }
- function restorePublishedSuccess(){try{const sha=sessionStorage.getItem('yetiDailyPdfPublishedSuccess');if(sha){sessionStorage.removeItem('yetiDailyPdfPublishedSuccess');say('SUCCESS: Daily Airworthiness PDF preview and checklist now use the newly approved revision ('+sha.slice(0,12)+').','success');}}catch(_){}}
+ function restorePublishedSuccess(){try{const sha=sessionStorage.getItem('yetiDailyPdfPublishedSuccess');if(sha){sessionStorage.removeItem('yetiDailyPdfPublishedSuccess');say('New PDF is active and verified ('+sha.slice(0,12)+').','success');}}catch(_){}}
  restorePublishedSuccess();
  async function poll(){
   if(!pending||busy||document.visibilityState==='hidden')return;
-  if(Date.now()-startedAt>30*60*1000){pending=false;proceed.disabled=false;say('No new GitHub publication was detected within 30 minutes. Confirm that the JSON file was uploaded and committed in GitHub. The previous approved PDF and checklist remain active.','error');return;}
+  if(Date.now()-startedAt>30*60*1000){pending=false;proceed.disabled=false;say('Timed out. Check that the JSON was uploaded and committed in GitHub. Previous PDF remains active.','error');return;}
   busy=true;
   try{
    const s=await readStatus(),statusTime=Date.parse(s.updatedAt||'');
@@ -91,18 +91,18 @@
    // forever and leaves the Admin UI saying "JSON package ready".
    if(s.state==='failed'&&Number.isFinite(statusTime)&&statusTime>=startedAt-2000&&(!s.sourceSha256||String(s.sourceSha256).toLowerCase()===pendingSha.toLowerCase())){
     pending=false;proceed.disabled=false;
-    say('PDF publication failed: '+(s.message||'GitHub Actions could not process the uploaded package')+'. The previously approved PDF and checklist remain active.','error');
+    say('Publication failed: '+(s.message||'GitHub Actions could not process the JSON')+'. Previous PDF remains active.','error');
     return;
    }
    if(!Number.isFinite(statusTime)||statusTime<startedAt-2000||String(s.sourceSha256||'').toLowerCase()!==pendingSha.toLowerCase()){
-    say('JSON package ready. Waiting for GitHub to detect the committed upload. The page will continue checking automatically.');return;
+    say('Waiting for GitHub upload commit…');return;
    }
    if(['validating','analysing','extracting','mapping','publishing','quality_check'].includes(s.state)){
-    say('GitHub Actions · '+String(s.state).toUpperCase()+': '+(s.message||'Automatic extraction, mapping and publication are in progress.')+' · Next check in 5 seconds.');return;
+    say('Publishing · '+String(s.state).toUpperCase()+'…');return;
    }
    if(s.state==='published'){if(await verifyPublished(s)){showPublishedSuccess();return;}}
-   say('Waiting for GitHub Actions to process the uploaded JSON package. Next check in 5 seconds.');
-  }catch(e){say('Could not read GitHub publication status: '+e.message+'. Retrying in 5 seconds.','error');}
+   say('Waiting for publication…');
+  }catch(e){say('Status check failed. Retrying…','error');}
   finally{busy=false;if(pending)timer=setTimeout(poll,5000);}
  }
  proceed.addEventListener('click',async()=>{
@@ -111,7 +111,7 @@
   // Open the GitHub target synchronously inside the click gesture so popup blockers do not suppress it.
   const githubTab=window.open('about:blank','_blank');
   try{
-   say('Preparing the Daily Airworthiness JSON package…');
+   say('Preparing JSON…');
    const bytes=new Uint8Array(await f.arrayBuffer()),digest=await crypto.subtle.digest('SHA-256',bytes);
    const sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
    let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
@@ -123,12 +123,12 @@
    link.href=objectUrl;link.download=jsonName;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
    pending=true;pendingSha=sha256;startedAt=Date.now();
    try{sessionStorage.setItem('yetiDailyPdfPending',JSON.stringify({sha256,startedAt}));}catch(_){}
-   if(githubTab&&!githubTab.closed)githubTab.location.href=githubUploadUrl;else say('JSON downloaded. Open the GitHub upload folder manually: '+githubUploadUrl);
-   say('JSON package downloaded as '+jsonName+'. GitHub upload folder opened. Upload this JSON file into template-inbox and click Commit changes. GitHub Actions will then extract, map, validate and publish the new checklist and PDF preview automatically.');
+   if(githubTab&&!githubTab.closed)githubTab.location.href=githubUploadUrl;else say('JSON downloaded. Open GitHub and upload it to template-inbox.');
+   say('JSON downloaded. Upload it to GitHub and click Commit changes.');
    candidateLink.hidden=false;candidateLink.textContent='GitHub upload folder: '+githubUploadUrl;
    poll();
-  }catch(e){if(githubTab&&!githubTab.closed)githubTab.close();proceed.disabled=false;say('Could not generate the Daily Airworthiness JSON package: '+e.message,'error');}
+  }catch(e){if(githubTab&&!githubTab.closed)githubTab.close();proceed.disabled=false;say('Could not prepare JSON: '+e.message,'error');}
  });
- try{const saved=JSON.parse(sessionStorage.getItem('yetiDailyPdfPending')||'null');if(saved?.sha256&&saved?.startedAt){pendingSha=saved.sha256;startedAt=saved.startedAt;pending=true;proceed.disabled=true;showMode(true);say('Resuming publication tracking for '+pendingSha.slice(0,12)+'. If not already done, upload the downloaded JSON package to GitHub and commit it.');poll();}}catch(_){}
+ try{const saved=JSON.parse(sessionStorage.getItem('yetiDailyPdfPending')||'null');if(saved?.sha256&&saved?.startedAt){pendingSha=saved.sha256;startedAt=saved.startedAt;pending=true;proceed.disabled=true;showMode(true);say('Tracking publication. Upload the JSON to GitHub and commit if not already done.');poll();}}catch(_){}
  document.addEventListener('visibilitychange',()=>{if(pending&&document.visibilityState==='visible')poll();});
 })();
