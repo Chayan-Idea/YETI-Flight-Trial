@@ -169,6 +169,27 @@ def _infer_header_fields(candidate, page_width, page_height):
     # is intentionally reused by the preview/export renderer on every source page.
     return boxes
 
+def _special_field_diagnostics(candidate):
+    """Retain auditable source text and rule geometry for signature-label mapping."""
+    diagnostics=[]
+    for group in _label_groups(candidate):
+        text=group["text"]
+        if not re.search(r"check|review|sign|approv",text,re.I):
+            continue
+        band=_horizontal_cell_band(candidate,group["page"],group["centerY"])
+        row_geometry=None
+        if band:
+            top,bottom,next_bottom=band
+            verticals=sorted({round(float(line["x"]),2) for line in _page_lines(candidate,group["page"])
+                if line.get("orientation")=="vertical"
+                and float(line.get("y0",0))<=bottom+0.5 and float(line.get("y1",0))>=top-0.5})
+            row_geometry={"top":top,"bottom":bottom,"nextBottom":next_bottom,"verticalEdges":verticals}
+        diagnostics.append({"page":group["page"],"text":text,"centerY":round(group["centerY"],2),
+            "wordBoxes":[[round(w[0],2),round(w[1],2),round(w[2],2),round(w[3],2),w[4]] for w in group["words"]],
+            "rowGeometry":row_geometry})
+    return diagnostics[:30]
+
+
 def _infer_special_fields(candidate,page_width,page_height):
     """Map special fields into their source-PDF table cells using the printed label and vector rules.
 
@@ -471,7 +492,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     # In fallback mode the original PDF remains the reference preview and all
     # checklist answers are collected in the web interface; no guessed overlay
     # coordinates are emitted for mixed-size, rotated or unfamiliar layouts.
-    version="v-"+digest[:12]+"-g11"
+    version="v-"+digest[:12]+"-g12"
     version_dir=ROOT/"assets"/"templates"/TEMPLATE_ID/version
     package_path=version_dir/"template-package.json"
     filename="Daily-Airworthiness-Checklist.pdf"
@@ -510,6 +531,7 @@ def publish(pdf_path: Path, candidate_path: Path):
             "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"dynamicFieldCount":len(field_boxes),"sectionCount":sections_count,
+            "specialFieldDiagnostics":_special_field_diagnostics(candidate),
             "checkpointIdentity":"unique-source-row-key-v1",
             "duplicatePrintedIds":candidate.get("duplicateCheckpointIds",[]),
             "numberingGaps":candidate.get("numberingGaps",[]),
