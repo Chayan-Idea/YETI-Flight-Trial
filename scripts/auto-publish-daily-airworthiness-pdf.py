@@ -164,8 +164,21 @@ def _infer_header_fields(candidate, page_width, page_height):
             by_page.setdefault(int(group["page"]),{}).setdefault(key,{
                 "page":int(group["page"]),"x":round(left,2),"y":round(top,2),
                 "width":round(right-left,2),"height":round(bottom-top,2)})
-    # Preserve the established page-one header shape; later pages are represented
-    # explicitly and consumed by the renderer's headerPages support.
+    # Ensure every physical page receives all four Trial Information fields.
+    # Prefer page-specific detected geometry; for a page with missing labels or
+    # incomplete detection, reuse the verified page-one cell layout on that page.
+    canonical=by_page.get(1,{})
+    if len(canonical)!=len(patterns):
+        canonical=next((fields for _,fields in sorted(by_page.items()) if len(fields)==len(patterns)),canonical)
+    if len(canonical)!=len(patterns):
+        missing=sorted(set(patterns)-set(canonical))
+        raise ValueError("Trial Information cells could not be mapped safely: "+", ".join(missing))
+    page_count=len(candidate.get("pages",[]))
+    for page_no in range(1,page_count+1):
+        fields=by_page.setdefault(page_no,{})
+        for key in patterns:
+            if key not in fields:
+                fields[key]={**canonical[key],"page":page_no}
     header=by_page.get(1,{})
     header_pages=[{"page":page,"fields":fields} for page,fields in sorted(by_page.items()) if page!=1]
     return header,header_pages
