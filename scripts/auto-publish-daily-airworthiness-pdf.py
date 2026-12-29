@@ -134,10 +134,10 @@ def _vertical_cell_edges(candidate,page_number,top,bottom,anchor_x):
 def _infer_header_fields(candidate, page_width, page_height):
     """Map Trial Information value cells independently on every PDF page."""
     patterns={
-      "trialPhase":r"\\btrial\\s*phase\\b",
-      "trialStage":r"\\btrial\\s*stage\\b",
-      "flightPlace":r"\\bflight\\s*(?:place|location)\\b",
-      "flightDate":r"\\bflight\\s*date\\b"
+      "trialPhase":r"\btrial\s*phase\\b",
+      "trialStage":r"\btrial\s*stage\\b",
+      "flightPlace":r"\bflight\s*(?:place|location)\\b",
+      "flightDate":r"\bflight\s*date\\b"
     }
     by_page={}
     for group in _label_groups(candidate):
