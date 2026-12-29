@@ -446,6 +446,7 @@ def publish(pdf_path: Path, candidate_path: Path):
     row_heights={}
     columns={}
     header={}
+    header_pages=[]
     special_fields={}
     field_boxes={}
     dynamic_fields={}
