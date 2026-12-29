@@ -144,6 +144,8 @@ def _infer_header_fields(candidate, page_width, page_height):
         for key,pattern in patterns.items():
             match=re.search(pattern,group["text"],re.I)
             if not match: continue
+            # Keep the first physical page occurrence. Repeated Trial Information labels on later pages must not overwrite page-one input cells.
+            if key in boxes: continue
             cursor=0;selected=[]
             for word in group["words"]:
                 token=word[4];span=(cursor,cursor+len(token))
