@@ -33,4 +33,9 @@ assert(renderer.includes('drawContinuationDetailsPreview')&&renderer.includes('c
 assert(renderer.includes('grid-template-columns:repeat(3')&&renderer.includes('grid-template-rows:repeat(2'),'Photo evidence must use a shared 2-row by 3-column grid.');
 assert(renderer.includes('buildPhotoEvidenceLayout')&&renderer.includes('protectedBottom'),'Photo evidence placement must flow from the last checklist row and protect mapped fields.');
 assert(renderer.includes('const previewRevisions=new WeakMap()')&&renderer.includes('isCurrentPreview(container,revision)'),'Concurrent DAC and Loading-Unloading preview renders must have independent cancellation state.');
+assert(renderer.includes('function centeredTextPlacement')&&renderer.includes('bounds.x+bounds.width/2'),'Mapped text must use the exact horizontal centre of its PDF cell.');
+assert(renderer.includes("ctx.textAlign='center'")&&renderer.includes('p.x,p.y,p.maxWidth'),'Live PDF preview text must be centred horizontally and vertically inside each mapped cell.');
+assert(renderer.includes('x:p.x-width/2')&&renderer.includes('page.getHeight()-p.y-regular.heightAtSize'),'Exported PDF text must use the same mapped cell centre as the live preview.');
+assert(renderer.includes('startY=top+Math.max(0,(height-blockHeight)/2)')&&renderer.includes('ctx.textAlign=\'center\''),'Multi-line Other Details text must be centred within its mapped cell.');
+assert(!renderer.includes('leftTextPlacement'),'No mapped user text may fall back to left-edge placement.');
 console.log('Daily Airworthiness local PDF runtime reliability checks passed.');
