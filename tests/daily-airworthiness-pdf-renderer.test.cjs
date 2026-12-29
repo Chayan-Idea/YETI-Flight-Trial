@@ -38,4 +38,14 @@ assert(renderer.includes("ctx.textAlign='center'")&&renderer.includes('p.x,p.y,p
 assert(renderer.includes('x:p.x-width/2')&&renderer.includes('page.getHeight()-p.y-regular.heightAtSize'),'Exported PDF text must use the same mapped cell centre as the live preview.');
 assert(renderer.includes('startY=top+Math.max(0,(height-blockHeight)/2)')&&renderer.includes('ctx.textAlign=\'center\''),'Multi-line Other Details text must be centred within its mapped cell.');
 assert(!renderer.includes('leftTextPlacement'),'No mapped user text may fall back to left-edge placement.');
+const activeManifest=fs.readFileSync('js/daily-airworthiness-pdf-manifest.js','utf8');
+const activePackagePath=activeManifest.match(/YETI_DAILY_AIRWORTHINESS_PDF_PACKAGE_URL="\.\/(.+?)"/)?.[1];
+assert(activePackagePath,'Active Daily Airworthiness package pointer must resolve to a package file.');
+const activePackage=JSON.parse(fs.readFileSync(activePackagePath,'utf8'));
+const remarksRegion=activePackage.template.sourceColumns[0].regions.find(region=>region.header==='Remarks');
+assert(remarksRegion,'Approved source PDF must include a detected Remarks column.');
+assert(Math.abs(activePackage.template.columns.remarksLeft-remarksRegion.left)<=0.5,'Remarks left boundary must match the source PDF table cell.');
+assert(Math.abs(activePackage.template.columns.remarksRight-remarksRegion.right)<=0.5,'Remarks right boundary must match the source PDF table cell.');
+assert(activePackage.template.columns.remarksLeft===621.7&&activePackage.template.columns.remarksRight===790.02,'Active PDF Remarks cell must use its extracted source geometry, not the page edge.');
+assert(fs.readFileSync('js/pdf-template-package-loader.js','utf8').includes('Remarks right boundary does not match the detected source PDF cell.'),'Future packages must fail validation if Remarks geometry drifts from the source PDF.');
 console.log('Daily Airworthiness local PDF runtime reliability checks passed.');
