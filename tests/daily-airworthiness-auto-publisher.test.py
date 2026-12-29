@@ -38,6 +38,22 @@ def fixture(temp,count=64):
 def test_new_64_checkpoint_pdf_is_independent():
     with tempfile.TemporaryDirectory() as folder:
         temp=Path(folder);pdf,candidate,count=fixture(temp,64)
+        data=json.loads(candidate.read_text())
+        # Repeat the Trial Information labels on page 2 with a different cell layout.
+        # The active header mapping must remain anchored to page 1.
+        page2=data["pages"][1]
+        page2["words"] += [
+            {"text":"Trial","bbox":[40,40,58,48]},{"text":"Phase","bbox":[59,40,88,48]},
+            {"text":"Trial","bbox":[160,40,178,48]},{"text":"Stage","bbox":[179,40,208,48]},
+            {"text":"Flight","bbox":[260,40,282,48]},{"text":"Place","bbox":[283,40,310,48]},
+            {"text":"Flight","bbox":[370,40,392,48]},{"text":"Date","bbox":[393,40,415,48]}
+        ]
+        page2["drawingLines"] += [
+            {"orientation":"vertical","x":120,"y0":35,"y1":52},{"orientation":"vertical","x":220,"y0":35,"y1":52},
+            {"orientation":"vertical","x":330,"y0":35,"y1":52},{"orientation":"vertical","x":440,"y0":35,"y1":52},
+            {"orientation":"vertical","x":510,"y0":35,"y1":52}
+        ]
+        candidate.write_text(json.dumps(data))
         mod.publish(pdf,candidate)
         status=json.loads(mod.STATUS.read_text())
         assert status["state"]=="published" and status["checkpointCount"]==64
@@ -50,6 +66,7 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert package["template"]["columns"]["notAvailableCenterX"]==569
         assert set(package["template"]["header"])=={"trialPhase","trialStage","flightPlace","flightDate"}
         assert all(box["width"]>=24 and box["height"]>0 for box in package["template"]["header"].values())
+        assert all(box["page"]==1 for box in package["template"]["header"].values()), "Trial Information must map to the first PDF page, even when later pages repeat the labels."
         assert package["template"]["signatureMode"]=="append-signature-page"
         assert package["extraction"]["previousTemplateDependency"] is False
         assert "old/package" not in mod.MANIFEST.read_text()
