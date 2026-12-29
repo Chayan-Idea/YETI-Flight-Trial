@@ -11,19 +11,19 @@
     "templateId": "IF_YETI_TD0_FTR_CKT_005",
     "version": "v-76bd0ec023cd-g13",
     "pageCount": 2,
-    "pageWidth": 842.0,
-    "pageHeight": 595.0,
+    "pageWidth": 842,
+    "pageHeight": 595,
     "pageGeometries": [
       {
         "page": 1,
-        "width": 842.0,
-        "height": 595.0,
+        "width": 842,
+        "height": 595,
         "rotation": 0
       },
       {
         "page": 2,
-        "width": 842.0,
-        "height": 595.0,
+        "width": 842,
+        "height": 595,
         "rotation": 0
       }
     ],
@@ -43,20 +43,20 @@
     "pageGeometries": [
       {
         "page": 1,
-        "width": 842.0,
-        "height": 595.0,
+        "width": 842,
+        "height": 595,
         "rotation": 0
       },
       {
         "page": 2,
-        "width": 842.0,
-        "height": 595.0,
+        "width": 842,
+        "height": 595,
         "rotation": 0
       }
     ],
     "page": {
-      "width": 842.0,
-      "height": 595.0,
+      "width": 842,
+      "height": 595,
       "unit": "pt",
       "orientation": "landscape"
     },
@@ -203,7 +203,7 @@
       ],
       "p001-r0036": [
         1,
-        533.0
+        533
       ],
       "p001-r0037": [
         1,
@@ -385,8 +385,8 @@
       "passCenterX": 498.975,
       "failCenterX": 529.2750000000001,
       "notAvailableCenterX": 582.915,
-      "remarksLeft": 691.04,
-      "remarksRight": 842.0
+      "remarksLeft": 621.7,
+      "remarksRight": 790.02
     },
     "sourceColumns": [
       {
@@ -1577,7 +1577,7 @@
             "Battery"
           ],
           [
-            395.0,
+            395,
             278.14,
             399.69,
             284.8,
