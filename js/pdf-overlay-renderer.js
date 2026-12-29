@@ -153,7 +153,20 @@
  function rowValueText(a,id,m){return Object.entries(a?.values||{}).filter(([k,v])=>!m?.fieldBoxes?.[k]&&!m?.specialFields?.[k]&&!(k==='minCellVoltage'&&m?.specialFields?.minimumCellVoltage)&&v!==''&&v!==null&&v!==undefined).map(([k,v])=>(VALUE_LABELS[k]||k)+': '+String(v)).join(' | ')}
  function answerRemark(a,id,m){return [a?.remarks,rowValueText(a,id,m)].filter(Boolean).join(' | ')}
  function fitSingleLine(text,maxWidth,baseSize,measure,minSize){let value=String(text),size=baseSize;while(size>minSize&&measure(value,size)>maxWidth)size=Math.max(minSize,size-.25);if(measure(value,size)>maxWidth){const suffix='…';while(value.length&&measure(value+suffix,size)>maxWidth)value=value.slice(0,-1);value=value?value+suffix:suffix}return {text:value,size}}
- function leftTextPlacement(bounds,scaleX,scaleY){if(!bounds||![bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite)||bounds.width<=0||bounds.height<=0)return null;const padding=Math.min(3,Math.max(1.5,bounds.width*.035));return {x:(bounds.x+padding)*scaleX,y:(bounds.y+bounds.height/2)*scaleY,maxWidth:Math.max(1,(bounds.width-padding*2)*scaleX),padding};}
+ function centeredTextPlacement(bounds,scaleX,scaleY){if(!bounds||![bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite)||bounds.width<=0||bounds.height<=0)return null;const padding=Math.min(3,Math.max(1.5,bounds.width*.035));return {x:(bounds.x+bounds.width/2)*scaleX,y:(bounds.y+bounds.height/2)*scaleY,maxWidth:Math.max(1,(bounds.width-padding*2)*scaleX),padding};}
+ function drawCenteredCellPreview(ctx,bounds,value,scaleX,scaleY,baseSize=5.5,minSize=3.4){
+  if(value===undefined||value===null||String(value)==='')return;
+  const p=centeredTextPlacement(bounds,scaleX,scaleY);if(!p)return;
+  const fit=fitSingleLine(String(value),p.maxWidth,baseSize*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},minSize*scaleY);
+  ctx.save();ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(fit.text,p.x,p.y,p.maxWidth);ctx.restore();
+ }
+ function drawCenteredCellExport(page,bounds,value,scaleX,scaleY,PDFLib,regular,baseSize=5.5,minSize=3.4){
+  if(value===undefined||value===null||String(value)==='')return;
+  const p=centeredTextPlacement(bounds,scaleX,scaleY);if(!p)return;
+  const fit=fitSingleLine(String(value),p.maxWidth,baseSize*scaleY,(v,size)=>regular.widthOfTextAtSize(v,size),minSize*scaleY);
+  const width=regular.widthOfTextAtSize(fit.text,fit.size);
+  page.drawText(fit.text,{x:p.x-width/2,y:page.getHeight()-p.y-regular.heightAtSize(fit.size)/2,size:fit.size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:p.maxWidth});
+ }
 
  function wrapCellText(value,maxWidth,maxLines,measure,baseSize,minSize){
   const paragraphs=String(value??'').replace(/\r/g,'').split('\n'),lines=[];
@@ -180,21 +193,22 @@
  }
  function drawSpecialTextPreview(ctx,bounds,value,scaleX,scaleY){
   if(!bounds||value===undefined||value===null||String(value)==='')return;
-  const pad=2, x=(bounds.x+pad)*scaleX, top=(bounds.y+pad)*scaleY;
-  const width=Math.max(1,(bounds.width-pad*2)*scaleX),height=Math.max(1,(bounds.height-pad*2)*scaleY);
+  const pad=2,width=Math.max(1,(bounds.width-pad*2)*scaleX),height=Math.max(1,(bounds.height-pad*2)*scaleY);
+  const centerX=(bounds.x+bounds.width/2)*scaleX,top=(bounds.y+pad)*scaleY;
   const base=4.8*scaleY,lineHeight=5.5*scaleY,maxLines=Math.max(1,Math.floor(height/lineHeight));
   const layout=wrapCellText(value,width,maxLines,(text,size)=>{ctx.font=size+'px Arial';return ctx.measureText(text).width},base,3.2*scaleY);
-  ctx.save();ctx.font=layout.size+'px Arial';ctx.fillStyle='#111';ctx.textAlign='left';ctx.textBaseline='top';
-  layout.lines.forEach((line,index)=>ctx.fillText(line,x,top+index*lineHeight,width));ctx.restore();
+  const blockHeight=layout.lines.length*lineHeight,startY=top+Math.max(0,(height-blockHeight)/2);
+  ctx.save();ctx.font=layout.size+'px Arial';ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='top';
+  layout.lines.forEach((line,index)=>ctx.fillText(line,centerX,startY+index*lineHeight,width));ctx.restore();
  }
  function drawSpecialTextExport(page,bounds,value,scaleX,scaleY,PDFLib,regular){
   if(!bounds||value===undefined||value===null||String(value)==='')return;
-  const pad=2, x=(bounds.x+pad)*scaleX, top=(bounds.y+pad)*scaleY;
-  const width=Math.max(1,(bounds.width-pad*2)*scaleX),height=Math.max(1,(bounds.height-pad*2)*scaleY);
+  const pad=2,width=Math.max(1,(bounds.width-pad*2)*scaleX),height=Math.max(1,(bounds.height-pad*2)*scaleY);
+  const centerX=(bounds.x+bounds.width/2)*scaleX,top=(bounds.y+pad)*scaleY;
   const base=4.8*scaleY,lineHeight=5.5*scaleY,maxLines=Math.max(1,Math.floor(height/lineHeight));
   const layout=wrapCellText(value,width,maxLines,(text,size)=>regular.widthOfTextAtSize(text,size),base,3.2*scaleY);
-  const size=layout.size, text=layout.lines.join('\n'),textHeight=layout.lines.length*lineHeight;
-  page.drawText(text,{x,y:page.getHeight()-top-textHeight,size,font:regular,color:PDFLib.rgb(.05,.05,.05),lineHeight,maxWidth:width});
+  const blockHeight=layout.lines.length*lineHeight,startY=top+Math.max(0,(height-blockHeight)/2),size=layout.size;
+  layout.lines.forEach((line,index)=>{const textWidth=regular.widthOfTextAtSize(line,size);page.drawText(line,{x:centerX-textWidth/2,y:page.getHeight()-(startY+index*lineHeight)-regular.heightAtSize(size),size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:width});});
  }
  function drawLivePreview(ctx,m,answers,trial,scaleX,scaleY,pageIndex){
   const c=m?.columns||{},mapper=root.YETI_PDF_COORDINATE_MAPPER;
@@ -210,17 +224,16 @@
    }
    const remark=answerRemark(a,id,m);
    if(remark&&Number.isFinite(c.remarksLeft)&&Number.isFinite(c.remarksRight)){
-    const placement=leftTextPlacement(anchors.remarksBounds,scaleX,scaleY);if(placement){const fit=fitSingleLine(remark,placement.maxWidth,4.5*scaleY,(v,s)=>{ctx.font=s+'px Arial';return ctx.measureText(v).width},3.4*scaleY);
-    ctx.save();ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}
+    drawCenteredCellPreview(ctx,anchors.remarksBounds,remark,scaleX,scaleY,4.5,3.4);
    }
    for(const [key,value] of Object.entries(a.values||{})){
     const b=m?.fieldBoxes?.[key]||m?.specialFields?.[key]||(key==='minCellVoltage'?m?.specialFields?.minimumCellVoltage:null);
-    if(b&&b.page===pageIndex&&value!==''&&value!==null&&value!==undefined){const placement=leftTextPlacement(b,scaleX,scaleY);if(!placement)continue;ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,s)=>{ctx.font=s+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}
+    if(b&&b.page===pageIndex&&value!==''&&value!==null&&value!==undefined)drawCenteredCellPreview(ctx,b,value,scaleX,scaleY,5.5,3.4);
    }
   }
   const otherDetails=m?.specialFields?.otherDetails;if(otherDetails?.page===pageIndex)drawSpecialTextPreview(ctx,otherDetails,answers?.['9.0']?.remarks,scaleX,scaleY);
   const h=[...Object.entries(m?.header||{}),...(m?.headerPages||[]).flatMap(group=>Object.entries(group.fields||{}))],meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
-  for(const [key,b] of h){const value=meta[key],placement=b&&leftTextPlacement(b,scaleX,scaleY);if(b&&Number(b.page)===pageIndex&&placement&&value){ctx.save();const fit=fitSingleLine(String(value),placement.maxWidth,5.5*scaleY,(v,size)=>{ctx.font=size+'px Arial';return ctx.measureText(v).width},3.4*scaleY);ctx.font=fit.size+'px Arial';ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(fit.text,placement.x,placement.y,placement.maxWidth);ctx.restore();}}
+  for(const [key,b] of h){const value=meta[key];if(b&&Number(b.page)===pageIndex&&value)drawCenteredCellPreview(ctx,b,value,scaleX,scaleY,5.5,3.4);}
   const continuation=m?.specialFields?.continuationDetails;
   if(continuation&&Number(continuation.page)===pageIndex)drawContinuationDetailsPreview(ctx,continuation,trial,scaleX,scaleY);
  }
@@ -264,17 +277,16 @@
    }
    const remark=answerRemark(a,id,m);
    if(remark&&Number.isFinite(c.remarksLeft)&&Number.isFinite(c.remarksRight)){
-    const placement=leftTextPlacement(anchors.remarksBounds,sx,sy);if(placement){const fit=fitSingleLine(remark,placement.maxWidth,4.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;
-    page.drawText(fit.text,{x:placement.x,y:ph-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}
+    drawCenteredCellExport(page,anchors.remarksBounds,remark,sx,sy,PDFLib,regular,4.5,3.4);
    }
    for(const [key,value] of Object.entries(a.values||{})){
     const b=m?.fieldBoxes?.[key]||m?.specialFields?.[key]||(key==='minCellVoltage'?m?.specialFields?.minimumCellVoltage:null);
-    if(b&&b.page===anchors.page&&value!==''&&value!==null&&value!==undefined){const placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:ph-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}
+    if(b&&b.page===anchors.page&&value!==''&&value!==null&&value!==undefined)drawCenteredCellExport(page,b,value,sx,sy,PDFLib,regular,5.5,3.4);
    }
   }
   const otherDetails=m?.specialFields?.otherDetails;if(otherDetails&&pages[otherDetails.page-1]){const page=pages[otherDetails.page-1];drawSpecialTextExport(page,otherDetails,answers?.['9.0']?.remarks,page.getWidth()/baseW,page.getHeight()/baseH,PDFLib,regular)}
   const h=[...Object.entries(m?.header||{}),...(m?.headerPages||[]).flatMap(group=>Object.entries(group.fields||{}))],meta={trialPhase:trial?.phase,trialStage:trial?.stage,flightPlace:trial?.place,flightDate:trial?.date,...(trial||{})};
-  for(const [key,b] of h){const value=meta[key];if(b&&Number(b.page)>0&&value){const page=pages[b.page-1];if(!page)continue;const sx=page.getWidth()/baseW,sy=page.getHeight()/baseH,placement=leftTextPlacement(b,sx,sy);if(!placement)continue;const fit=fitSingleLine(String(value),placement.maxWidth,5.5*sy,(v,size)=>regular.widthOfTextAtSize(v,size),3.4*sy),size=fit.size;page.drawText(fit.text,{x:placement.x,y:page.getHeight()-placement.y-regular.heightAtSize(size)/2,size,font:regular,color:PDFLib.rgb(.05,.05,.05),maxWidth:placement.maxWidth});}}
+  for(const [key,b] of h){const value=meta[key];if(b&&Number(b.page)>0&&value){const page=pages[b.page-1];if(!page)continue;const sx=page.getWidth()/baseW,sy=page.getHeight()/baseH;drawCenteredCellExport(page,b,value,sx,sy,PDFLib,regular,5.5,3.4);}}
   const continuation=m?.specialFields?.continuationDetails;
   if(continuation&&pages[Number(continuation.page)-1]){
    const page=pages[Number(continuation.page)-1],sx=page.getWidth()/baseW,sy=page.getHeight()/baseH,x=continuation.x*sx,y=continuation.y*sy,w=continuation.width*sx;
