@@ -43,6 +43,17 @@
    if(Number.isFinite(columns.notAvailableCenterX)&&Number.isFinite(columns.remarksLeft)&&columns.notAvailableCenterX>=columns.remarksLeft)errors.push('Not Available centre must be left of the Remarks column.');
   }
   if(requiresChecklistMap&&Number.isFinite(columns.remarksLeft)&&Number.isFinite(columns.remarksRight)&&columns.remarksLeft>=columns.remarksRight)errors.push('Remarks column boundaries are invalid.');
+  if(requiresChecklistMap&&Array.isArray(pkg.template?.sourceColumns)&&pkg.template.sourceColumns.length){
+   const detected=pkg.template.sourceColumns.map(page=>({page:Number(page.page),region:(page.regions||[]).find(region=>String(region.header||'').trim().toLowerCase()==='remarks')}));
+   if(detected.some(item=>!item.region||!Number.isFinite(item.region.left)||!Number.isFinite(item.region.right)))errors.push('Detected source PDF Remarks cell boundaries are missing.');
+   else{
+    const first=detected[0].region;
+    if(detected.some(item=>Math.abs(item.region.left-first.left)>0.5||Math.abs(item.region.right-first.right)>0.5))errors.push('Remarks cell geometry differs between source PDF pages; a single shared column map is unsafe.');
+    if(Number.isFinite(columns.remarksLeft)&&Math.abs(columns.remarksLeft-first.left)>0.5)errors.push('Remarks left boundary does not match the detected source PDF cell.');
+    if(Number.isFinite(columns.remarksRight)&&Math.abs(columns.remarksRight-first.right)>0.5)errors.push('Remarks right boundary does not match the detected source PDF cell.');
+   }
+  }
+
   if(requiresChecklistMap&&['passCenterX','failCenterX','notAvailableCenterX'].every(key=>Number.isFinite(columns[key]))&&!(columns.passCenterX<columns.failCenterX&&columns.failCenterX<columns.notAvailableCenterX))errors.push('Status column centres are not in left-to-right order.');
   for(const groupName of ['header','fieldBoxes','specialFields']){
    for(const [key,box] of Object.entries(pkg.template?.[groupName]||{})){
