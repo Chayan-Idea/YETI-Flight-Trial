@@ -132,20 +132,18 @@ def _vertical_cell_edges(candidate,page_number,top,bottom,anchor_x):
     return (left,right) if right-left>=12 else None
 
 def _infer_header_fields(candidate, page_width, page_height):
-    """Map each Trial Information value cell using the two vertical cell rules after its label."""
+    """Map Trial Information value cells independently on every PDF page."""
     patterns={
-      "trialPhase":r"\btrial\s*phase\b",
-      "trialStage":r"\btrial\s*stage\b",
-      "flightPlace":r"\bflight\s*(?:place|location)\b",
-      "flightDate":r"\bflight\s*date\b"
+      "trialPhase":r"\\btrial\\s*phase\\b",
+      "trialStage":r"\\btrial\\s*stage\\b",
+      "flightPlace":r"\\bflight\\s*(?:place|location)\\b",
+      "flightDate":r"\\bflight\\s*date\\b"
     }
-    boxes={}
+    by_page={}
     for group in _label_groups(candidate):
         for key,pattern in patterns.items():
             match=re.search(pattern,group["text"],re.I)
             if not match: continue
-            # Keep the first physical page occurrence. Repeated Trial Information labels on later pages must not overwrite page-one input cells.
-            if key in boxes: continue
             cursor=0;selected=[]
             for word in group["words"]:
                 token=word[4];span=(cursor,cursor+len(token))
@@ -159,17 +157,18 @@ def _infer_header_fields(candidate, page_width, page_height):
             verticals=sorted({round(float(line["x"]),2) for line in _page_lines(candidate,group["page"])
                 if line.get("orientation")=="vertical"
                 and float(line.get("y0",0))<=bottom+0.5 and float(line.get("y1",0))>=top-0.5})
-            # The first vertical rule after the printed label is the input cell's left edge;
-            # the following rule is its right edge. Do not use the label's text endpoint.
             edges=[x for x in verticals if x>label_right+0.5]
             if len(edges)<2: continue
             left,right=edges[0],edges[1]
             if right-left<24 or bottom-top<3: continue
-            boxes[key]={"page":group["page"],"x":round(left,2),"y":round(top,2),
-                        "width":round(right-left,2),"height":round(bottom-top,2)}
-    # Repeated page headers use the same physical cell geometry; one verified mapping
-    # is intentionally reused by the preview/export renderer on every source page.
-    return boxes
+            by_page.setdefault(int(group["page"]),{}).setdefault(key,{
+                "page":int(group["page"]),"x":round(left,2),"y":round(top,2),
+                "width":round(right-left,2),"height":round(bottom-top,2)})
+    # Preserve the established page-one header shape; later pages are represented
+    # explicitly and consumed by the renderer's headerPages support.
+    header=by_page.get(1,{})
+    header_pages=[{"page":page,"fields":fields} for page,fields in sorted(by_page.items()) if page!=1]
+    return header,header_pages
 
 def _special_field_diagnostics(candidate):
     """Retain auditable source text and rule geometry for signature-label mapping."""
@@ -441,7 +440,7 @@ def publish(pdf_path: Path, candidate_path: Path):
         try:
             columns=_infer_columns(candidate,page_width)
             dynamic_fields,field_boxes=_infer_dynamic_value_fields(candidate,found,page_width)
-            header=_infer_header_fields(candidate,page_width,page_height)
+            header,header_pages=_infer_header_fields(candidate,page_width,page_height)
             special_fields=_infer_special_fields(candidate,page_width,page_height)
             by_page={}
             for item in found:
@@ -529,7 +528,7 @@ def publish(pdf_path: Path, candidate_path: Path):
             "rows":rows,"rowGeometry":{"heights":row_heights},"columns":columns,
             "sourceColumns":[{"page":int(p.get("page",i+1)),"gridEdges":p.get("tableColumns",{}).get("gridEdges",[]),
               "regions":p.get("tableColumns",{}).get("columnRegions",[])} for i,p in enumerate(candidate.get("pages",[]))],
-            "header":header,"fieldBoxes":field_boxes,"specialFields":special_fields,
+            "header":header,"headerPages":header_pages,"fieldBoxes":field_boxes,"specialFields":special_fields,
             "signatureMode":"mapped-source-cell" if "checkerReviewer" in special_fields else "append-signature-page"},
           "sections":sections,
           "extraction":{"checkpointCount":len(ids),"dynamicFieldCount":len(field_boxes),"sectionCount":sections_count,
