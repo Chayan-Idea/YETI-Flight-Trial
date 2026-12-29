@@ -81,7 +81,7 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert all(box["width"]>=24 and box["height"]>0 for box in package["template"]["header"].values())
         assert all(box["page"]==1 for box in package["template"]["header"].values()), "Trial Information must map to the first PDF page, even when later pages repeat the labels."
         header_pages={entry["page"]:entry["fields"] for entry in package["template"]["headerPages"]}
-        assert set(header_pages)=={2,3}, "Trial Information should be mapped on every page containing its labels."
+        assert set(header_pages)=={2,3}, f"Trial Information page maps missing: {header_pages!r}"
         assert set(header_pages[2])=={"trialPhase","trialStage","flightPlace","flightDate"}
         assert set(header_pages[3])=={"trialPhase","trialStage","flightPlace","flightDate"}
         assert all(box["page"]==page for page,fields in header_pages.items() for box in fields.values())
