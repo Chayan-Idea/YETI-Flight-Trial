@@ -53,6 +53,19 @@ def test_new_64_checkpoint_pdf_is_independent():
             {"orientation":"vertical","x":330,"y0":35,"y1":52},{"orientation":"vertical","x":440,"y0":35,"y1":52},
             {"orientation":"vertical","x":510,"y0":35,"y1":52}
         ]
+        # The same Trial Information must also map to page 3, with page-specific coordinates.
+        page3=data["pages"][2]
+        page3["words"] += [
+            {"text":"Trial","bbox":[30,40,48,48]},{"text":"Phase","bbox":[49,40,78,48]},
+            {"text":"Trial","bbox":[130,40,148,48]},{"text":"Stage","bbox":[149,40,178,48]},
+            {"text":"Flight","bbox":[230,40,252,48]},{"text":"Place","bbox":[253,40,280,48]},
+            {"text":"Flight","bbox":[340,40,362,48]},{"text":"Date","bbox":[363,40,385,48]}
+        ]
+        page3["drawingLines"] += [
+            {"orientation":"vertical","x":110,"y0":35,"y1":52},{"orientation":"vertical","x":210,"y0":35,"y1":52},
+            {"orientation":"vertical","x":320,"y0":35,"y1":52},{"orientation":"vertical","x":430,"y0":35,"y1":52},
+            {"orientation":"vertical","x":500,"y0":35,"y1":52}
+        ]
         candidate.write_text(json.dumps(data))
         mod.publish(pdf,candidate)
         status=json.loads(mod.STATUS.read_text())
@@ -67,6 +80,11 @@ def test_new_64_checkpoint_pdf_is_independent():
         assert set(package["template"]["header"])=={"trialPhase","trialStage","flightPlace","flightDate"}
         assert all(box["width"]>=24 and box["height"]>0 for box in package["template"]["header"].values())
         assert all(box["page"]==1 for box in package["template"]["header"].values()), "Trial Information must map to the first PDF page, even when later pages repeat the labels."
+        header_pages={entry["page"]:entry["fields"] for entry in package["template"]["headerPages"]}
+        assert set(header_pages)=={2,3}, f"Trial Information page maps missing: {header_pages!r}"
+        assert set(header_pages[2])=={"trialPhase","trialStage","flightPlace","flightDate"}
+        assert set(header_pages[3])=={"trialPhase","trialStage","flightPlace","flightDate"}
+        assert all(box["page"]==page for page,fields in header_pages.items() for box in fields.values())
         assert package["template"]["signatureMode"]=="append-signature-page"
         assert package["extraction"]["previousTemplateDependency"] is False
         assert "old/package" not in mod.MANIFEST.read_text()
