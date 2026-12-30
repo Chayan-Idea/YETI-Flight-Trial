@@ -72,6 +72,8 @@ on:
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
       - 'data/daily-airworthiness-checklist.json'
       - 'js/daily-airworthiness-checklist-store.js'
+      - 'js/daily-airworthiness-report-renderer.js'
+      - 'tests/daily-airworthiness-report-renderer.test.cjs'
       - 'js/daily-airworthiness-checklist-admin.js'
       - 'tests/daily-airworthiness-admin-manager.test.cjs'
       - 'scripts/publish-daily-airworthiness-checklist.py'
@@ -211,6 +213,7 @@ jobs:
           node --check tests/pdf-photo-evidence-layout.test.cjs
           node --check js/flight-preparation.js
           node --check js/daily-airworthiness-checklist-store.js
+          node --check js/daily-airworthiness-report-renderer.js
           node --check js/daily-airworthiness-checklist-admin.js
           node --check tests/daily-airworthiness-admin-manager.test.cjs
           node --check tests/daily-airworthiness-runtime.test.cjs
@@ -246,6 +249,7 @@ jobs:
           node tests/daily-airworthiness-pdf-renderer.test.cjs
           node tests/daily-airworthiness-master.test.cjs
           node tests/daily-airworthiness-runtime.test.cjs
+          node tests/daily-airworthiness-report-renderer.test.cjs
           node tests/daily-airworthiness-admin-manager.test.cjs
           python tests/test_dynamic_daily_airworthiness_publication.py
           node tests/pdf-photo-evidence-layout.test.cjs
