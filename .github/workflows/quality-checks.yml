@@ -74,6 +74,9 @@ on:
       - 'js/daily-airworthiness-checklist-store.js'
       - 'js/daily-airworthiness-checklist-admin.js'
       - 'tests/daily-airworthiness-admin-manager.test.cjs'
+      - 'scripts/publish-daily-airworthiness-checklist.py'
+      - 'tests/test_dynamic_daily-airworthiness-publication.py'
+      - '.github/workflows/publish-daily-airworthiness-checklist.yml'
       - 'css/app.css'
       - 'tests/daily-airworthiness-runtime.test.cjs'
       - 'tests/daily-airworthiness-master.test.cjs'
@@ -244,6 +247,7 @@ jobs:
           node tests/daily-airworthiness-master.test.cjs
           node tests/daily-airworthiness-runtime.test.cjs
           node tests/daily-airworthiness-admin-manager.test.cjs
+          python -m unittest tests/test_dynamic_daily_airworthiness_publication.py
           node tests/pdf-photo-evidence-layout.test.cjs
           node tests/loading-unloading-pdf-admin.test.cjs
           node tests/daily-airworthiness-pdf-renderer.test.cjs
