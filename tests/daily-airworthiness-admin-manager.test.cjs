@@ -13,3 +13,8 @@ assert(js.includes('function validateDraft()'));
 assert(js.includes("a.download='daily-airworthiness-checklist.json'"));
 assert(!js.includes('Authorization:')&&!js.includes('Bearer '));
 console.log('Daily Airworthiness Admin draft editor and safe GitHub publication handoff checks passed.');
+
+assert(html.includes('id="dailyChecklistModeControls" hidden'));
+assert(html.includes('id="dailyChecklistEditModeBtn">Edit Mode'));
+assert(js.includes("let published=null,draft=null,editing=false"));
+assert(js.includes("panel.hidden=!isAdmin||!editing"));
