@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v306';
+const CACHE='yeti-flight-trial-shell-v307';
 const SHELL=[
  './',
  './index.html',
@@ -16,6 +16,7 @@ const SHELL=[
  './css/flight-trial-sop-reader.css',
  './js/daily-airworthiness-template.js',
  './js/daily-airworthiness-checklist-store.js',
+ './js/daily-airworthiness-report-renderer.js',
  './data/daily-airworthiness-checklist.json',
  './js/daily-airworthiness-pdf-manifest.js',
  './js/loading-unloading-pdf-manifest.js',
