@@ -71,6 +71,8 @@ on:
       - 'js/daily-airworthiness-pdf-manifest.js'
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
       - 'data/daily-airworthiness-checklist.json'
+      - 'js/daily-airworthiness-checklist-store.js'
+      - 'tests/daily-airworthiness-runtime.test.cjs'
       - 'tests/daily-airworthiness-master.test.cjs'
       - 'docs/dynamic-daily-airworthiness-architecture.md'
       - 'tests/pdf-template-browser.e2e.cjs'
@@ -152,6 +154,8 @@ on:
       - 'js/daily-airworthiness-pdf-manifest.js'
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
       - 'data/daily-airworthiness-checklist.json'
+      - 'js/daily-airworthiness-checklist-store.js'
+      - 'tests/daily-airworthiness-runtime.test.cjs'
       - 'tests/daily-airworthiness-master.test.cjs'
       - 'docs/dynamic-daily-airworthiness-architecture.md'
       - 'tests/pdf-template-browser.e2e.cjs'
@@ -197,6 +201,8 @@ jobs:
           node --check js/pdf-overlay-renderer.js
           node --check tests/pdf-photo-evidence-layout.test.cjs
           node --check js/flight-preparation.js
+          node --check js/daily-airworthiness-checklist-store.js
+          node --check tests/daily-airworthiness-runtime.test.cjs
           node --check tests/daily-airworthiness-record-counter.test.cjs
           node --check tests/daily-airworthiness-pdf-intake-workflow.test.cjs
           node --check tests/daily-airworthiness-pdf-admin.test.cjs
@@ -228,6 +234,7 @@ jobs:
           grep -q 'id="yetiAuthDomain"' index.html
           node tests/daily-airworthiness-pdf-renderer.test.cjs
           node tests/daily-airworthiness-master.test.cjs
+          node tests/daily-airworthiness-runtime.test.cjs
           node tests/pdf-photo-evidence-layout.test.cjs
           node tests/loading-unloading-pdf-admin.test.cjs
           node tests/daily-airworthiness-pdf-renderer.test.cjs
