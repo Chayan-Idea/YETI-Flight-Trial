@@ -311,7 +311,7 @@
    .filter(box=>box&&Number.isFinite(Number(box.page))&&Number.isFinite(Number(box.y))&&Number.isFinite(Number(box.height))&&Number(box.height)>0);
  }
  function buildPhotoEvidenceLayout(manifest,photos){
-  const clean=safePhotos(photos);if(!clean.length)return [];
+  const clean=safePhotos(photos).filter(photo=>photo.category!=='post-flight');if(!clean.length)return [];
   const rows=Object.entries(manifest?.rows||{}).map(([id,row])=>{
    const page=Number(row?.[0]),top=Number(row?.[1]),height=Number(manifest?.rowGeometry?.heights?.[id]||manifest?.rowGeometry?.defaultHeight||9.58);
    return {page,top,height};
