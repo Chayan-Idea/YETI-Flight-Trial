@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('index.html','utf8');
+const js=fs.readFileSync('js/daily-airworthiness-checklist-admin.js','utf8');
+assert(html.includes('id="dailyChecklistManager" hidden'),'Admin manager must start hidden.');
+for(const id of ['dacManagerSection','dacManagerCheckpoint','dacManagerAddSection','dacManagerNewCheckpoint','dacManagerSaveCheckpoint','dacManagerDuplicateBtn','dacManagerArchiveBtn','dacManagerPreviewBtn','dacManagerPublishBtn','dacManagerDiscardBtn'])assert(html.includes('id="'+id+'"'),'Missing manager control '+id);
+assert(html.includes('daily-airworthiness-checklist-admin.js?v=1'));
+assert(js.includes("document.body.dataset.yetiAuthRole==='admin'"));
+assert(js.includes("draft.publication={status:'pending-review'"));
+assert(js.includes("window.open('https://github.com/'+owner+'/'+repo+'/upload/main/pending-checklist'"));
+assert(js.includes('localStorage.setItem(draftKey'));
+assert(js.includes('i.enabled=false;i.archived=true'));
+assert(js.includes('function validateDraft()'));
+assert(js.includes("a.download='daily-airworthiness-checklist.json'"));
+assert(!js.includes('Authorization:')&&!js.includes('Bearer '));
+console.log('Daily Airworthiness Admin draft editor and safe GitHub publication handoff checks passed.');
