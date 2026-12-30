@@ -72,6 +72,9 @@ on:
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
       - 'data/daily-airworthiness-checklist.json'
       - 'js/daily-airworthiness-checklist-store.js'
+      - 'js/daily-airworthiness-checklist-admin.js'
+      - 'tests/daily-airworthiness-admin-manager.test.cjs'
+      - 'css/app.css'
       - 'tests/daily-airworthiness-runtime.test.cjs'
       - 'tests/daily-airworthiness-master.test.cjs'
       - 'docs/dynamic-daily-airworthiness-architecture.md'
@@ -155,6 +158,9 @@ on:
       - 'assets/templates/IF_YETI_TD0_FTR_CKT_005/**'
       - 'data/daily-airworthiness-checklist.json'
       - 'js/daily-airworthiness-checklist-store.js'
+      - 'js/daily-airworthiness-checklist-admin.js'
+      - 'tests/daily-airworthiness-admin-manager.test.cjs'
+      - 'css/app.css'
       - 'tests/daily-airworthiness-runtime.test.cjs'
       - 'tests/daily-airworthiness-master.test.cjs'
       - 'docs/dynamic-daily-airworthiness-architecture.md'
@@ -202,6 +208,8 @@ jobs:
           node --check tests/pdf-photo-evidence-layout.test.cjs
           node --check js/flight-preparation.js
           node --check js/daily-airworthiness-checklist-store.js
+          node --check js/daily-airworthiness-checklist-admin.js
+          node --check tests/daily-airworthiness-admin-manager.test.cjs
           node --check tests/daily-airworthiness-runtime.test.cjs
           node --check tests/daily-airworthiness-record-counter.test.cjs
           node --check tests/daily-airworthiness-pdf-intake-workflow.test.cjs
@@ -235,6 +243,7 @@ jobs:
           node tests/daily-airworthiness-pdf-renderer.test.cjs
           node tests/daily-airworthiness-master.test.cjs
           node tests/daily-airworthiness-runtime.test.cjs
+          node tests/daily-airworthiness-admin-manager.test.cjs
           node tests/pdf-photo-evidence-layout.test.cjs
           node tests/loading-unloading-pdf-admin.test.cjs
           node tests/daily-airworthiness-pdf-renderer.test.cjs
