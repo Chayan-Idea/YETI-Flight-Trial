@@ -32,6 +32,7 @@ assert(renderer.includes('specialFields?.checkerReviewer'),'Checker/Reviewer sig
 assert(renderer.includes('drawContinuationDetailsPreview')&&renderer.includes('continuationDetailRows'),'Loading-Unloading user details must be drawn on the mapped continuation page in preview and export.');
 assert(renderer.includes('grid-template-columns:repeat(3')&&renderer.includes('grid-template-rows:repeat(2'),'Photo evidence must use a shared 2-row by 3-column grid.');
 assert(renderer.includes('buildPhotoEvidenceLayout')&&renderer.includes('protectedBottom'),'Photo evidence placement must flow from the last checklist row and protect mapped fields.');
+assert(renderer.includes("safePhotos(photos).filter(photo=>photo.category!=='post-flight')"),'Post Flight Observation photos must be excluded from the standard Photo Evidence layout.');
 assert(renderer.includes("postFlightObservations=[]"),'PDF preview and export must accept Post Flight Observation entries.');
 assert(renderer.includes("POST FLIGHT OBSERVATION"),'Post Flight Observation must be included in the PDF output.');
 assert(renderer.includes("p.category==='post-flight'&&p.observationId===item.id"),'Each observation must only render its own associated photo evidence.');
