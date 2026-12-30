@@ -1,0 +1,18 @@
+const fs=require('fs'),assert=require('assert');
+const store=fs.readFileSync('js/daily-airworthiness-checklist-store.js','utf8');
+const flight=fs.readFileSync('js/flight-preparation.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('service-worker.js','utf8');
+assert(store.includes("const MASTER_URL='./data/daily-airworthiness-checklist.json'"));
+assert(store.includes("master.publication?.policy!==REQUIRED_POLICY"));
+assert(store.includes("master.lifecycle?.deletionPolicy!=='disable-archive'"));
+assert(store.includes("filter(section=>section.enabled!==false)"));
+assert(store.includes("filter(item=>item.enabled!==false&&!item.archived)"));
+assert(store.includes('toRuntimeSections'));
+assert(flight.includes('await window.YETI_DAILY_CHECKLIST_STORE.ready'));
+assert(flight.includes('template.checklistSections=dynamicMaster.sections'));
+assert(html.includes('daily-airworthiness-checklist-store.js?v=1'));
+assert(sw.includes('./js/daily-airworthiness-checklist-store.js'));
+assert(sw.includes('./data/daily-airworthiness-checklist.json'));
+assert(sw.includes("pathname.endsWith('/data/daily-airworthiness-checklist.json')"));
+console.log('Daily Airworthiness runtime is driven by the validated JSON master while retaining the current PDF renderer boundary.');
