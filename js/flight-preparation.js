@@ -69,10 +69,10 @@ async function buildPreview(skipPhotoRefresh=false){
  if(buildRevision!==previewBuildRevision)return;
  try{evidencePhotos=await photoDB('getAll')}catch(e){evidencePhotos=[]}
  if(buildRevision!==previewBuildRevision)return;
- const activePdf=window.YETI_ACTIVE_PDF_TEMPLATE;
- if(activePdf?.pdfBytes&&window.YETI_PDF_OVERLAY_RENDERER){try{await window.YETI_PDF_OVERLAY_RENDERER.renderPreview($('previewContent'),activePdf,activePdf.package.template,answers['9.0']?.signature,evidencePhotos.filter(p=>(p.category||'daily')==='daily'||p.category==='post-flight'),answers,previewTrialInfo,postFlightObservations);return}catch(error){console.error('Source PDF preview unavailable.',error);showDailyPdfPreviewFailure(error);return}}
- $('previewContent').innerHTML='<div class="alert alert-danger" role="alert">The approved original PDF template is not available. A reconstructed substitute preview has been blocked to prevent misleading checklist output.</div>';
- return;
+ try{
+  if(!window.YETI_DAC_REPORT_RENDERER)throw new Error('Independent report renderer is not loaded.');
+  window.YETI_DAC_REPORT_RENDERER.render($('previewContent'),{sections,answers,trialInfo:previewTrialInfo,photos:evidencePhotos.filter(p=>(p.category||'daily')==='daily'||p.category==='post-flight'),observations:postFlightObservations});
+ }catch(error){console.error('Dynamic Daily Airworthiness report failed.',error);showDailyPdfPreviewFailure(error)}
 }
 // Shared full-screen PDF viewer controls for Daily Airworthiness and Loading-Unloading.
 function bindChecklistPdfViewer({hostId,panelId,controlsId,levelId,expandId,closeId,build}){
@@ -105,8 +105,7 @@ bindChecklistPdfViewer({hostId:'loadingPreviewContent',panelId:'loadingPreviewPa
 
 async function exportChecklistPdf(previewId,title){
  const activePdf=window.YETI_ACTIVE_PDF_TEMPLATE;
- if(previewId==='previewContent'&&(!activePdf?.pdfBytes||!window.YETI_PDF_OVERLAY_RENDERER)){alert('The approved original PDF template is unavailable. Export has been blocked; no reconstructed substitute will be generated.');return}
- if(previewId==='previewContent'&&activePdf?.pdfBytes&&window.YETI_PDF_OVERLAY_RENDERER){try{const bytes=await window.YETI_PDF_OVERLAY_RENDERER.exportPdf(activePdf,activePdf.package.template,answers['9.0']?.signature,evidencePhotos.filter(p=>(p.category||'daily')==='daily'||p.category==='post-flight'),answers,trialInfo,postFlightObservations);const blob=new Blob([bytes],{type:'application/pdf'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=String(title||'Daily-Airworthiness.pdf').replace(/[^a-z0-9._-]/gi,'_');link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return}catch(error){console.error('Original PDF overlay export failed.',error);alert('The approved source PDF could not be exported. No legacy substitute was generated. Please retry after the PDF renderer is available.');return}}
+ // Daily Airworthiness uses the independent HTML report renderer; browser print produces the PDF from the exact preview DOM.
  const printWindow=window.open('','_blank');
  if(!printWindow){alert('Please allow pop-ups for this site, then select Export as PDF again.');return}
  try{
