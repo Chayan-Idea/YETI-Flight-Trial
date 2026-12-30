@@ -333,3 +333,9 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 .qc-tool-frame{display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;height:min(78vh,1000px);min-height:680px;border:0;background:#edf4fa}
 @media(max-width:760px){.qc-domain-workspace{padding:0 14px 32px;margin:16px auto}.qc-tool-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin}.qc-tool-tab{flex:0 0 auto;width:auto;min-width:190px;max-width:260px;scroll-snap-align:start}}
 @media(max-width:520px){.qc-domain-workspace{padding:0 10px 26px}.qc-domain-workspace-card{padding:12px}.qc-workspace-heading{align-items:flex-start}.qc-workspace-heading h2{font-size:17px}.qc-tool-tabs{gap:6px;padding:5px}.qc-tool-tab{min-width:175px;min-height:52px;padding:8px 10px}.qc-tab-label{font-size:11px}.qc-tool-frame{height:78vh;min-height:620px}}
+
+/* Daily Airworthiness — isolated Post Flight Observation layout */
+#postFlightObservationCard .post-flight-observation{margin:12px 0;padding:14px;border:1px solid var(--border,#cbd5e1);border-radius:10px;background:var(--surface,#fff)}
+#postFlightObservationCard .post-flight-observation textarea{display:block;width:100%;min-height:84px;margin-top:6px;resize:vertical}
+#postFlightObservationCard .post-flight-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+#postFlightObservationCard .post-flight-photo-grid .photo-thumb{min-width:0}
