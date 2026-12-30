@@ -59,7 +59,7 @@ def main():
  PENDING.unlink()
  sw=ROOT/'service-worker.js';text=sw.read_text(encoding='utf-8')
  import re
- match=re.search(r"yeti-flight-trial-shell-v(\\d+)",text)
+ match=re.search(r"yeti-flight-trial-shell-v(\d+)",text)
  if not match:fail('Service worker cache version is missing.')
  text=text[:match.start(1)]+str(int(match.group(1))+1)+text[match.end(1):]
  sw.write_text(text,encoding='utf-8')
