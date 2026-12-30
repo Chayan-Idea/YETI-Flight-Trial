@@ -17,4 +17,10 @@ console.log('Daily Airworthiness Admin draft editor and safe GitHub publication 
 assert(html.includes('id="dailyChecklistModeControls" hidden'));
 assert(html.includes('id="dailyChecklistEditModeBtn">Edit Mode'));
 assert(js.includes("let published=null,draft=null,editing=false"));
-assert(js.includes("panel.hidden=!isAdmin||!editing"));
+assert(js.includes("panel.hidden=true"));
+assert(js.includes("function editSection(section)"));
+assert(js.includes("function addCheckpoint(section)"));
+assert(js.includes("function editCheckpoint(section,item)"));
+assert(js.includes("function archiveCheckpoint(section,item)"));
+assert(js.includes("window.YETI_DAC_ADMIN=Object.freeze"));
+assert(fs.readFileSync("js/flight-preparation.js","utf8").includes("data-dac-action=\"edit-checkpoint\""));
