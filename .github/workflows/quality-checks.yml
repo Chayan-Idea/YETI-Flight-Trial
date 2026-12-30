@@ -80,6 +80,7 @@ on:
       - 'css/app.css'
       - 'tests/daily-airworthiness-runtime.test.cjs'
       - 'tests/daily-airworthiness-master.test.cjs'
+      - 'tests/flight-trial-input-tab.test.cjs'
       - 'docs/dynamic-daily-airworthiness-architecture.md'
       - 'tests/pdf-template-browser.e2e.cjs'
       - 'vendor/pdf-runtime/**'
@@ -210,6 +211,7 @@ jobs:
           node --check js/pdf-overlay-renderer.js
           node --check tests/pdf-photo-evidence-layout.test.cjs
           node --check js/flight-preparation.js
+          node --check tests/flight-trial-input-tab.test.cjs
           node --check js/daily-airworthiness-checklist-store.js
           node --check js/daily-airworthiness-checklist-admin.js
           node --check tests/daily-airworthiness-admin-manager.test.cjs
@@ -245,6 +247,7 @@ jobs:
           grep -q 'id="yetiAuthDomain"' index.html
           node tests/daily-airworthiness-pdf-renderer.test.cjs
           node tests/daily-airworthiness-master.test.cjs
+          node tests/flight-trial-input-tab.test.cjs
           node tests/daily-airworthiness-runtime.test.cjs
           node tests/daily-airworthiness-admin-manager.test.cjs
           python tests/test_dynamic_daily_airworthiness_publication.py
