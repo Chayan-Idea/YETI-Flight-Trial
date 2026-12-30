@@ -397,3 +397,5 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
  .yeti-report-table tr,.yeti-report-signatures>div,.yeti-report-observations article,.yeti-report-evidence figure{break-inside:avoid;page-break-inside:avoid}
  .yeti-report-table thead{display:table-header-group}
 }
+
+.daily-checklist-mode-controls{display:flex;justify-content:flex-end;gap:8px;margin:12px 0}.daily-checklist-mode-controls[hidden]{display:none!important}
