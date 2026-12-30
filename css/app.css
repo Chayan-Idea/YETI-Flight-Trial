@@ -356,3 +356,46 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #dailyChecklistManagerStatus[data-state=error]{color:#a32323}
 #dailyChecklistManagerStatus[data-state=success]{color:#17603a}
 @media(max-width:640px){.daily-checklist-manager-grid{grid-template-columns:1fr}.daily-checklist-manager-grid label.wide{grid-column:auto}.daily-checklist-manager-actions .btn{flex:1 1 140px}}
+
+/* Premium Aerospace Daily Airworthiness report — preview and print share one DOM */
+.yeti-report-document{background:#e9eff5;padding:16px;overflow:auto;color:#152b43}
+.yeti-report-page{background:#fff;max-width:980px;margin:0 auto;padding:26px 30px;box-shadow:0 3px 18px #16395b20;font-family:Arial,Helvetica,sans-serif;color:#152b43}
+.yeti-report-header{display:grid;grid-template-columns:112px 1fr auto;gap:16px;align-items:center;border-bottom:3px solid #1769aa;padding-bottom:14px;margin-bottom:15px}
+.yeti-report-logo{font-size:17px;font-weight:900;color:#123b70;letter-spacing:-.04em}.yeti-report-logo span{display:block;font-size:24px;letter-spacing:.1em}
+.yeti-report-kicker{font-size:9px;letter-spacing:.14em;font-weight:800;color:#1769aa}
+.yeti-report-header h1{font-size:20px;margin:4px 0;color:#123b70}.yeti-report-header p{margin:0;font-size:11px;color:#526b83}
+.yeti-report-page{position:relative}.yeti-report-page .yeti-report-page{font-size:9px;color:#526b83}
+.yeti-report-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.yeti-report-meta>div{border:1px solid #cbd9e7;border-radius:5px;padding:8px;background:#f6f9fc;min-width:0}
+.yeti-report-meta span{display:block;font-size:9px;color:#526b83;margin-bottom:4px}.yeti-report-meta strong{font-size:11px;overflow-wrap:anywhere}
+.yeti-report-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+.yeti-report-summary>div{border:1px solid #cbd9e7;border-top:3px solid #1769aa;border-radius:5px;padding:8px;text-align:center}
+.yeti-report-summary b{display:block;font-size:19px;color:#123b70}.yeti-report-summary span{font-size:9px;color:#526b83}
+.yeti-report-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;margin-top:12px}
+.yeti-report-table th{background:#123b70;color:#fff;padding:7px 5px;text-align:left;font-size:8px;letter-spacing:.04em}
+.yeti-report-table td{border:1px solid #cbd9e7;padding:6px 5px;vertical-align:top;overflow-wrap:anywhere}
+.yeti-report-table .section-row th{background:#dceaf7;color:#123b70;font-size:10px;padding:7px}
+.yeti-report-table .serial{font-weight:800;color:#123b70}.yeti-report-table .criteria,.yeti-report-table .values{margin-top:4px;color:#526b83;font-size:8px}
+.yeti-report-table .status{font-weight:800}.yeti-report-table .status.pass{color:#17603a}.yeti-report-table .status.fail{color:#a32323}.yeti-report-table .status.na{color:#72520b}
+.yeti-report-table .check{text-align:center;font-weight:900}
+.yeti-report-signatures{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0}
+.yeti-report-signatures>div{border:1px solid #cbd9e7;padding:10px;min-height:95px}.yeti-report-signatures b,.yeti-report-signatures span{display:block;font-size:9px;color:#526b83}
+.yeti-report-signatures img{display:block;max-width:180px;max-height:48px;object-fit:contain}.yeti-report-signatures .signature-space{height:48px}
+.yeti-report-observations,.yeti-report-evidence{margin-top:18px}.yeti-report-observations h2,.yeti-report-evidence h2{font-size:12px;color:#123b70;border-bottom:2px solid #1769aa;padding-bottom:6px}
+.yeti-report-observations article{border:1px solid #cbd9e7;padding:9px;margin:8px 0}.yeti-report-observations figure,.yeti-report-evidence figure{margin:0;break-inside:avoid}
+.yeti-report-observations img,.yeti-report-evidence img{max-width:100%;max-height:180px;object-fit:contain}
+.yeti-report-evidence .evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.yeti-report-evidence figure{border:1px solid #cbd9e7;padding:7px}.yeti-report-evidence figcaption{font-size:8px;margin-top:5px}
+.yeti-report-document footer{margin-top:18px;border-top:1px solid #cbd9e7;padding-top:7px;font-size:8px;color:#526b83}
+@media(max-width:650px){.yeti-report-page{padding:14px}.yeti-report-header{grid-template-columns:70px 1fr}.yeti-report-page .yeti-report-page{grid-column:1/-1}.yeti-report-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.yeti-report-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.yeti-report-table{font-size:8px}.yeti-report-evidence .evidence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ body{background:#fff!important}
+ .yeti-report-document{padding:0!important;background:#fff!important;overflow:visible!important}
+ .yeti-report-page{max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+ .yeti-report-header,.yeti-report-meta,.yeti-report-summary,.yeti-report-table,.yeti-report-signatures,.yeti-report-observations,.yeti-report-evidence{break-inside:auto}
+ .yeti-report-table tr,.yeti-report-signatures>div,.yeti-report-observations article,.yeti-report-evidence figure{break-inside:avoid;page-break-inside:avoid}
+ .yeti-report-table thead{display:table-header-group}
+}
+
+.daily-checklist-mode-controls{display:flex;justify-content:flex-end;gap:8px;margin:12px 0}.daily-checklist-mode-controls[hidden]{display:none!important}

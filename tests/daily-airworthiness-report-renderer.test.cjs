@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync('js/daily-airworthiness-report-renderer.js','utf8');
+const flight=fs.readFileSync('js/flight-preparation.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+assert(js.includes('window.YETI_DAC_REPORT_RENDERER'));
+assert(js.includes('DAILY AIRWORTHINESS CHECKLIST'));
+assert(js.includes('PHOTO EVIDENCE')&&js.includes('POST-FLIGHT OBSERVATIONS'));
+assert(js.includes('answers[item.id]||{}'));
+assert(flight.includes('YETI_DAC_REPORT_RENDERER.render'));
+assert(!flight.includes('The approved original PDF template is not available. A reconstructed substitute preview has been blocked'));
+assert(html.includes('daily-airworthiness-report-renderer.js'));
+console.log('Live HTML report renderer integration checks passed.');
