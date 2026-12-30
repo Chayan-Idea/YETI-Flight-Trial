@@ -260,8 +260,10 @@ async function resetTrialSession(){if(!confirm('Refresh the checklist? This clea
 
 /* Apply a newly approved PDF-driven checklist schema without carrying answers across unrelated templates. */
 window.addEventListener('yeti:pdf-template-activated',async event=>{
- const template=event.detail?.template;
+ let template=event.detail?.template;
  if(!template?.checklistSections?.length)return;
+ const dynamicMaster=await window.YETI_DAILY_CHECKLIST_STORE?.ready;
+ if(dynamicMaster?.sections?.length)template={...template,checklistSections:dynamicMaster.sections};
  const nextId=template.templateId||template.document?.templateId;
  if(!nextId)return;
  const nextVersion=String(template.version||event.detail?.source?.package?.document?.version||'unknown');
