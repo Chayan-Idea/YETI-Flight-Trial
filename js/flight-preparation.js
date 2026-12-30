@@ -115,7 +115,7 @@ async function exportChecklistPdf(previewId,title){
   content.querySelectorAll('button').forEach(el=>el.remove());
   const base=document.createElement('base');base.href=location.href;
   const styles=`
-   @page{size:A4 landscape;margin:0}
+   ${previewId==='previewContent'?'@page{size:A4 portrait;margin:10mm}':'@page{size:A4 landscape;margin:0}'}
    *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
    html,body{margin:0;padding:0;width:100%;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif}
    body{padding:0;orphans:3;widows:3}
@@ -166,6 +166,16 @@ async function exportChecklistPdf(previewId,title){
    .loading-print-footer,.print-footer{font-size:9px;text-align:right;margin-top:8px}
    .preview-panel>div:first-child,.loading-preview-actions{display:none!important}
    img{max-width:100%}
+   .yeti-report-document{background:#fff!important;padding:0!important;overflow:visible!important}
+   .yeti-report-page{max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+   .yeti-report-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt}
+   .yeti-report-table th{background:#123b70!important;color:#fff!important}
+   .yeti-report-table th,.yeti-report-table td{border:1px solid #9aaabc;padding:4px;vertical-align:top}
+   .yeti-report-table .section-row th{background:#dceaf7!important;color:#123b70!important}
+   .yeti-report-meta,.yeti-report-summary,.yeti-report-signatures,.yeti-report-observations,.yeti-report-evidence{break-inside:avoid}
+   .yeti-report-table tr,.yeti-report-evidence figure{break-inside:avoid;page-break-inside:avoid}
+   .yeti-report-table thead{display:table-header-group}
+   .yeti-report-evidence .evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   `;
   printWindow.document.open();
   printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+String(title).replace(/[&<>"]/g,'')+'</title>');
