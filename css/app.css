@@ -339,3 +339,20 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #postFlightObservationCard .post-flight-observation textarea{display:block;width:100%;min-height:84px;margin-top:6px;resize:vertical}
 #postFlightObservationCard .post-flight-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
 #postFlightObservationCard .post-flight-photo-grid .photo-thumb{min-width:0}
+
+/* Dynamic Daily Airworthiness Admin checklist manager */
+.daily-checklist-manager{border:1px solid #b9cde2;background:#f8fbff;margin:14px 0}
+.daily-checklist-manager-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.daily-checklist-manager-heading h3{margin:0;color:#123b70}
+.daily-checklist-manager-tag{font-size:11px;font-weight:800;letter-spacing:.08em;color:#123b70;background:#dceaf7;border:1px solid #b9cde2;padding:6px 9px;border-radius:6px}
+.daily-checklist-manager-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.daily-checklist-manager-grid label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;color:#193b60}
+.daily-checklist-manager-grid label.wide{grid-column:1/-1}
+.daily-checklist-manager-grid input:not([type=checkbox]),.daily-checklist-manager-grid select,.daily-checklist-manager-grid textarea{width:100%;border:1px solid #b8c9db;border-radius:7px;padding:9px;background:#fff;color:#172b43;font:inherit}
+.daily-checklist-manager-flags{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.daily-checklist-manager-flags label{display:inline-flex;flex-direction:row;align-items:center}
+.daily-checklist-manager-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.daily-checklist-manager-preview{white-space:pre-wrap;max-height:360px;overflow:auto;background:#fff;border:1px solid #c7d7e7;border-radius:8px;padding:12px;color:#17395d;font-size:12px}
+#dailyChecklistManagerStatus[data-state=error]{color:#a32323}
+#dailyChecklistManagerStatus[data-state=success]{color:#17603a}
+@media(max-width:640px){.daily-checklist-manager-grid{grid-template-columns:1fr}.daily-checklist-manager-grid label.wide{grid-column:auto}.daily-checklist-manager-actions .btn{flex:1 1 140px}}
