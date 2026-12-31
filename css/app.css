@@ -163,14 +163,18 @@
 .submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab{justify-content:flex-start;align-items:flex-start;gap:10px;min-height:66px;padding:12px}
 .submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab .subtab-copy{display:grid}
 @media(max-width:760px){
- .submodule-layout,.submodule-layout.sidebar-expanded{grid-template-columns:54px minmax(0,1fr);gap:8px}
- .checklist-tabs,.submodule-layout.sidebar-expanded .checklist-tabs{position:sticky;top:8px;width:54px;flex-direction:column;overflow:hidden;padding:5px}
- .checklist-tabs .checklist-tab,.submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab{flex:0 0 auto;min-height:40px;width:100%;padding:4px;justify-content:center;align-items:center}
- .checklist-tabs .checklist-tab .subtab-copy,.submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab .subtab-copy{display:none}
- .submodule-layout.sidebar-expanded .checklist-tabs{width:54px}
- .submodule-layout.sidebar-expanded .checklist-tabs .sidebar-toggle{justify-content:center;padding:7px 3px}
- .submodule-layout.sidebar-expanded .checklist-tabs .sidebar-toggle-label{display:none}
- .submodule-layout.sidebar-expanded .checklist-tabs .sidebar-toggle span:first-child{transform:rotate(180deg)}
+ .submodule-layout{grid-template-columns:54px minmax(0,1fr);gap:8px}
+ .checklist-tabs{position:sticky;top:8px;width:54px;flex-direction:column;overflow:hidden;padding:5px}
+ .checklist-tabs .checklist-tab{flex:0 0 auto;min-height:40px;width:100%;padding:4px;justify-content:center;align-items:center}
+ .checklist-tabs .checklist-tab .subtab-copy{display:none}
+ .submodule-layout.sidebar-expanded{grid-template-columns:minmax(170px,42vw) minmax(0,1fr)}
+ .submodule-layout.sidebar-expanded .checklist-tabs{width:100%;align-items:stretch;padding:8px}
+ .submodule-layout.sidebar-expanded .checklist-tabs .sidebar-toggle{justify-content:flex-start;padding:8px 10px}
+ .submodule-layout.sidebar-expanded .checklist-tabs .sidebar-toggle-label{display:inline}
+ .submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab{justify-content:flex-start;align-items:flex-start;gap:8px;min-height:58px;padding:9px}
+ .submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab .subtab-copy{display:grid}
+ .submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab .subtab-copy strong{font-size:11px}
+ .submodule-layout.sidebar-expanded .checklist-tabs .checklist-tab .subtab-copy small{font-size:9px}
 }
 @media print{.checklist-sidebar-toggle,.sidebar-toggle{display:none!important}}
 
