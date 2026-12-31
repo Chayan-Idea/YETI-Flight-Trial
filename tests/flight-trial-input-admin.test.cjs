@@ -206,3 +206,9 @@ assert(html.includes('Flight Trial Inspection and Observation Record sections'))
 assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
 assert(data.title==='Flight Trial Inspection & Observation Record');
 assert(!html.includes('<strong>Flight Trial Input</strong>'));
+
+assert.match(css,/@page\s*\{\s*size:A4 portrait;\s*margin:12mm\s*\}/);
+assert.match(css,/\.fti-report-document\{box-sizing:border-box;width:794px;min-width:794px;min-height:1123px/);
+assert.match(css,/\.fti-live-pdf-stage\{width:794px;min-width:794px;min-height:1123px/);
+assert(!/\.fti-report-document\{[^}]*width:min\(100%,794px\)/.test(css));
+assert(!/@page\s*\{\s*size:297mm 210mm/.test(css));
