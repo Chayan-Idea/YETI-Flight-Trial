@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v346';
+const CACHE='yeti-flight-trial-shell-v347';
 const SHELL=[
  './',
  './index.html',
@@ -17,14 +17,12 @@ const SHELL=[
  './js/loading-unloading-pdf-manifest.js',
  './js/loading-unloading-pdf-bootstrap.js',
  './js/loading-unloading-pdf-admin.js',
- './js/pdf-template-manager.js',
  './js/pdf-coordinate-mapper.js',
  './js/pdf-template-package-loader.js',
  './js/pdf-overlay-renderer.js',
  './vendor/pdf-runtime/pdf.min.js',
  './vendor/pdf-runtime/pdf.worker.min.js',
  './vendor/pdf-runtime/pdf-lib.min.js',
- './js/pdf-template-bootstrap.js',
  './js/flight-preparation.js',
  './js/main-navigation.js',
  './js/page-zoom-lock.js',
@@ -76,7 +74,7 @@ self.addEventListener('fetch',event=>{
  if((requestUrl.origin==='https://cdn.jsdelivr.net'||requestUrl.origin==='https://unpkg.com')&&requestUrl.pathname.includes('/pdfjs-dist@4.10.38/build/')){
   event.respondWith(caches.open(CACHE).then(async cache=>{const cached=await cache.match(req);if(cached)return cached;const response=await fetch(req);if(response.ok)cache.put(req,response.clone()).catch(()=>{});return response;}));return;
  }
- // Daily Airworthiness PDF.js and pdf-lib are same-origin shell assets; no CDN runtime cache is used.
+ // PDF.js and pdf-lib are same-origin shell assets; no CDN runtime cache is used.
  if(requestUrl.origin!==self.location.origin)return;
  const pathname=requestUrl.pathname.toLowerCase();
  // Published SOP, checklist and publication data are always network-first.
