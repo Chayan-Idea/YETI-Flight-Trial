@@ -110,3 +110,13 @@ assert(js.includes('class="fti-report-remarks-text"'));
 assert(js.includes('<div class="fti-report-evidence">'));
 assert(js.includes('<div class="fti-remarks-field">'));
 assert(css.includes('#ftiSectionsHost .fti-remarks-field'));
+
+assert(js.includes('data-fti-basic="'+key+'"'));
+assert(js.includes('Flight Trial Basic Information'));
+assert(js.includes('basicInfo[key]||\'\''));
+assert(js.includes('localStorage.setItem(BASIC_KEY,JSON.stringify(basicInfo))'));
+assert(js.includes('class="fti-report-basic-info"'));
+assert(js.includes("['UAV Name','uavName']"));
+assert(js.includes("['Trial Date','trialDate']"));
+assert(css.includes('#ftiSectionsHost .fti-basic-info-grid'));
+assert(css.includes('#ftiPdfDocument .fti-report-basic-grid'));
