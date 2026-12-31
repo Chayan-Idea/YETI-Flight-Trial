@@ -140,8 +140,8 @@ assert(js.includes('signatureInfo.image'));
 assert(css.includes('#ftiSectionsHost .fti-signature-canvas'));
 assert(css.includes('#ftiPdfDocument .fti-report-signature-grid'));
 
-assert(data.sections.find(s=>s.id==='fti-ongoing-flight-check').title==='On-Flight Observations');
-assert(data.sections.find(s=>s.id==='fti-post-flight-check').title==='Post Flight Observations');
+assert(data.sections.find(s=>s.id==='fti-ongoing-flight-check').title==='Ongoing Flight Check');
+assert(data.sections.find(s=>s.id==='fti-post-flight-check').title==='Post Flight Check');
 
 assert(js.includes('data-fti-signature-pad'));
 assert(js.includes('data-fti-clear-signature'));
