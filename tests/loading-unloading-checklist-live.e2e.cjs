@@ -47,8 +47,8 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
   await page.waitForFunction(()=>!document.querySelector('#loadingPreviewPanel').classList.contains('pdf-preview-expanded'),{timeout:5000});
   await page.locator('#loadingUavNameId').fill('AUTO REFRESH TEST UAV');
   await page.waitForFunction(()=>window.YETI_LOADING_PREVIEW_LAST_INFO?.loadingUavNameId==='AUTO REFRESH TEST UAV',{timeout:10000});
-  await page.locator('#loadingList select[data-load-id="1.1"][data-load-k="status"]').selectOption('Pass');
-  await page.waitForFunction(()=>window.YETI_LOADING_PREVIEW_LAST_ANSWERS?.['1.1']?.status==='Pass',{timeout:10000});
+  await page.locator('#loadingList select[data-load-id="p001-r0001"][data-load-k="status"]').selectOption('Pass');
+  await page.waitForFunction(()=>window.YETI_LOADING_PREVIEW_LAST_ANSWERS?.['p001-r0001']?.status==='Pass',{timeout:10000});
   await page.locator('#loadingList input[data-load-id="1.1"][data-load-k="remark"]').fill('AUTOMATIC REMARK REFRESH TEST');
   await page.waitForFunction(()=>window.YETI_LOADING_PREVIEW_LAST_ANSWERS?.['1.1']?.remarks==='AUTOMATIC REMARK REFRESH TEST',{timeout:10000});
   const exportDiagnostics=await page.evaluate(async()=>{
