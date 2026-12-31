@@ -199,3 +199,10 @@ assert(js.includes('class="fti-main-toggle" aria-hidden="true"></span></summary>
 
 assert(js.includes("signatureWasOpen=host.querySelector('details.fti-signature-section')?.open??true"));
 assert(js.includes("signatureWasOpen?' open':''"));
+
+assert(html.includes('Flight Trial Inspection &amp; Observation Record'));
+assert(html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
+assert(html.includes('Flight Trial Inspection and Observation Record sections'));
+assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
+assert(data.title==='Flight Trial Inspection & Observation Record');
+assert(!html.includes('<strong>Flight Trial Input</strong>'));
