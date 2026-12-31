@@ -25,7 +25,7 @@ assert.match(css,/#dceaf7/);
 assert.doesNotMatch(css,/#087e83|#145b60|#176f74|#315e62/,'QC navigation should use the unified blue palette.');
 assert.match(css,/@media\(max-width:760px\)[\s\S]*?overflow-x:auto/);
 for(const p of ['\.\/qc\/index\.html','\.\/qc\/visual-inspection\.html','\.\/qc\/calibration-tracker\.html'])assert.match(sw,new RegExp(p));
-assert.match(sw,/yeti-flight-trial-shell-v332/);
+assert.match(sw,/yeti-flight-trial-shell-v333/);
 assert.match(build,/'qc'/);
 const dimensional=read('qc/index.html'),visual=read('qc/visual-inspection.html'),calibration=read('qc/calibration-tracker.html');
 assert.match(dimensional,/const KEY = 'yeti-qc-ir-draft-v1:' \+ QC_USER_SCOPE/);
