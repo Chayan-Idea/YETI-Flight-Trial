@@ -93,7 +93,7 @@
   pdfStage=document.createElement('div');pdfStage.className='yeti-sop-pdf-stage';
   pdfPagesHost=document.createElement('div');pdfPagesHost.className='yeti-sop-pdf-pages';pdfStage.appendChild(pdfPagesHost);scroller.appendChild(pdfStage);
   viewer.append(toolbar,scroller);host.appendChild(viewer);pdfViewer=viewer;pdfPageLabel=pageInfo;pdfZoomLabel=zoomInfo;
-  // Match the earlier Daily Airworthiness viewer: pointer-based pinch zoom,
+  // Match the shared checklist PDF viewer: pointer-based pinch zoom,
   // focus-point preservation, and one-finger pan. No PDF.js work occurs per move.
   const pointers=new Map();let gesture=null;
   const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2}),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
