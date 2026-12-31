@@ -45,20 +45,12 @@ const {loginToYeti}=require('./helpers/yeti-login.cjs');
   await page.waitForFunction(()=>document.querySelector('#loadingPreviewPanel').classList.contains('pdf-preview-expanded'),{timeout:5000});
   await page.locator('#loadingPdfPreviewClose').click();
   await page.waitForFunction(()=>!document.querySelector('#loadingPreviewPanel').classList.contains('pdf-preview-expanded'),{timeout:5000});
-  await page.evaluate(()=>{
-   const renderer=window.YETI_PDF_OVERLAY_RENDERER,original=renderer.renderPreview.bind(renderer);
-   window.__loadingPreviewLast=null;
-   renderer.renderPreview=async(...args)=>{window.__loadingPreviewLast={trialInfo:args[6],answers:args[5]};return original(...args)};
-  });
-  await page.evaluate(()=>{window.__loadingInputDebug={count:0};document.querySelector('#loadingChecklistSection').addEventListener('input',event=>{if(event.target.id==='loadingUavNameId')window.__loadingInputDebug.count++})});
   await page.locator('#loadingUavNameId').fill('AUTO REFRESH TEST UAV');
-  await page.waitForTimeout(500);
-  const metadataRefreshDebug=await page.evaluate(()=>({value:document.querySelector('#loadingUavNameId')?.value,inputEvents:window.__loadingInputDebug?.count,last:window.__loadingPreviewLast,active:Boolean(window.YETI_ACTIVE_LOADING_PDF_TEMPLATE),activeKeys:Object.keys(window.YETI_ACTIVE_LOADING_PDF_TEMPLATE||{}),pdfBytesType:Object.prototype.toString.call(window.YETI_ACTIVE_LOADING_PDF_TEMPLATE?.pdfBytes),pdfBytesLength:window.YETI_ACTIVE_LOADING_PDF_TEMPLATE?.pdfBytes?.byteLength,renderer:Boolean(window.YETI_PDF_OVERLAY_RENDERER),refreshCount:window.YETI_LOADING_METADATA_REFRESH_COUNT||0,preview:document.querySelector('#loadingPreviewContent')?.textContent?.slice(0,300)}));
-  assert.equal(metadataRefreshDebug.last?.trialInfo?.loadingUavNameId,'AUTO REFRESH TEST UAV','Metadata input must trigger the live PDF renderer: '+JSON.stringify({metadataRefreshDebug,pageErrors,browserErrors}));
+  await page.waitForFunction(()=>window.YETI_LOADING_PREVIEW_LAST_INFO?.loadingUavNameId==='AUTO REFRESH TEST UAV',{timeout:10000});
   await page.locator('#loadingList select[data-load-id="1.1"][data-load-k="status"]').selectOption('Pass');
-  await page.waitForFunction(()=>window.__loadingPreviewLast?.answers?.['1.1']?.status==='Pass',{timeout:10000});
+  await page.waitForFunction(()=>window.YETI_LOADING_PREVIEW_LAST_ANSWERS?.['1.1']?.status==='Pass',{timeout:10000});
   await page.locator('#loadingList input[data-load-id="1.1"][data-load-k="remark"]').fill('AUTOMATIC REMARK REFRESH TEST');
-  await page.waitForFunction(()=>window.__loadingPreviewLast?.answers?.['1.1']?.remarks==='AUTOMATIC REMARK REFRESH TEST',{timeout:10000});
+  await page.waitForFunction(()=>window.YETI_LOADING_PREVIEW_LAST_ANSWERS?.['1.1']?.remarks==='AUTOMATIC REMARK REFRESH TEST',{timeout:10000});
   const exportDiagnostics=await page.evaluate(async()=>{
    const active=window.YETI_ACTIVE_LOADING_PDF_TEMPLATE,renderer=window.YETI_PDF_OVERLAY_RENDERER;
    const trial={loadingUavNameId:'YETI TEST 900',loadingFrom:'ORIGIN TEST',unloadingAt:'DESTINATION TEST',loadingDate:'18-12-2026',unloadingDate:'19-12-2026'};
