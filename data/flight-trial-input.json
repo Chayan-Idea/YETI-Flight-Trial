@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
   "checklistId": "YETI_FLIGHT_TRIAL_INPUT",
-  "title": "Flight Trial Inspection & Observation Record",
-  "revision": 4,
+  "title": "Flight Trial Input",
+  "revision": 5,
   "publication": {
     "status": "published",
     "policy": "preview-and-publish",
-    "publishedAt": "2026-12-31T13:00:00+05:30",
-    "publishedBy": "YETI Admin · 01D restoration"
+    "publishedAt": "2026-12-31T10:24:17.727Z",
+    "publishedBy": "YETI Admin"
   },
   "lifecycle": {
     "deletionPolicy": "disable-archive",
@@ -38,8 +38,8 @@
           "remarksEnabled": true,
           "photoEvidenceEnabled": true,
           "mandatory": true,
-          "enabled": true,
-          "archived": false,
+          "enabled": false,
+          "archived": true,
           "order": 1,
           "sourceSectionId": "dac-section-01",
           "sourceSectionHeading": "UAV Specification",
@@ -587,7 +587,7 @@
           "order": 35,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "9.HV Floor (No-Battery Area)"
+          "groupTitle": "9. HV Floor (No-Battery Area)"
         },
         {
           "id": "p001-r0036",
@@ -603,7 +603,7 @@
           "order": 36,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "9.HV Floor (No-Battery Area)"
+          "groupTitle": "9. HV Floor (No-Battery Area)"
         },
         {
           "id": "p001-r0037",
@@ -619,7 +619,7 @@
           "order": 37,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "9.HV Floor (No-Battery Area)"
+          "groupTitle": "9. HV Floor (No-Battery Area)"
         },
         {
           "id": "p001-r0038",
@@ -635,7 +635,7 @@
           "order": 38,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "9.HV Floor (No-Battery Area)"
+          "groupTitle": "9. HV Floor (No-Battery Area)"
         },
         {
           "id": "p002-r0039",
@@ -651,7 +651,7 @@
           "order": 39,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "9.HV Floor (No-Battery Area)"
+          "groupTitle": "9. HV Floor (No-Battery Area)"
         },
         {
           "id": "p002-r0040",
@@ -1103,15 +1103,15 @@
           "remarksEnabled": true,
           "photoEvidenceEnabled": false,
           "mandatory": true,
-          "enabled": false,
-          "archived": true,
+          "enabled": true,
+          "archived": false,
           "order": 2
         }
       ]
     },
     {
       "id": "fti-ongoing-flight-check",
-      "title": "On-Flight Observations",
+      "title": "Ongoing Flight Check",
       "order": 3,
       "enabled": true,
       "subsections": [],
@@ -1119,7 +1119,7 @@
     },
     {
       "id": "fti-post-flight-check",
-      "title": "Post Flight Observations",
+      "title": "Post Flight Check",
       "order": 4,
       "enabled": true,
       "subsections": [],
