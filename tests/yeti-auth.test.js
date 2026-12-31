@@ -53,7 +53,7 @@ assert.match(navigationJs, /module-tabs/, 'V&V module navigation must be hidden 
 assert.match(sw, /'\.\/js\/yeti-work-domain\.js'/, 'domain routing script must be cached in the offline shell');
 assert.match(sw, /yeti-flight-trial-shell-v\d+/, 'offline shell cache must be versioned for domain routing');
 
-assert.match(html, /app\.css\?v=21/, 'main stylesheet must be cache-busted for current application styling');
+assert.match(html, /app\.css\?v=22/, 'main stylesheet must be cache-busted for current application styling');
 assert.doesNotMatch(html, /Daily Airworthiness|dailyTabBtn|dailyChecklistTabPanel/, 'removed 01C Daily Airworthiness module must not remain in the webpage');
 assert.match(appCss, /\.module-tabs\[hidden\][\s\S]*?display:\s*none\s*!important/, 'hidden V&V module tabs must remain hidden despite grid/flex display rules');
 assert.match(appCss, /\.module-nav-heading\[hidden\][\s\S]*?display:\s*none\s*!important/, 'hidden V&V heading must remain hidden');
