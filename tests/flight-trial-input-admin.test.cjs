@@ -276,10 +276,10 @@ const pdfObservations={
 const pdfSignature={image:'data:image/png;base64,SIGNATURE'};
 const pdfEsc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const rendererStart=js.indexOf('function renderLivePdf(){');
-const rendererEnd=js.indexOf('\\nlet ftiZoom=',rendererStart);
+const rendererEnd=js.indexOf('let ftiZoom=',rendererStart);
 assert(rendererStart>=0&&rendererEnd>rendererStart,'Live PDF renderer function must be available for runtime mapping verification.');
 const rendererSource=js.slice(rendererStart,rendererEnd);
-vm.runInNewContext(rendererSource+'\\nrenderLivePdf();',{
+vm.runInNewContext(rendererSource+';renderLivePdf();',{
   $:id=>id==='ftiPdfDocument'?pdfDoc:null,
   active:pdfActive,
   published:data,
