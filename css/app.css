@@ -669,3 +669,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 /* 01D record reset action — available in both admin and user views. */
 .fti-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.fti-refresh-record{flex:0 0 auto;white-space:nowrap}
 @media(max-width:620px){.fti-workspace-heading{align-items:stretch}.fti-refresh-record{width:100%}}
+
+/* 01D PDF touch zoom: keep gestures inside the preview and let CSS zoom update the real scrollable layout. */
+#ftiPdfViewport{touch-action:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;cursor:grab}#ftiPdfViewport:active{cursor:grabbing}#ftiPdfStage{transform:none!important;transform-origin:top left!important;transition:none!important;zoom:1}
