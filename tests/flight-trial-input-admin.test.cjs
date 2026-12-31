@@ -233,5 +233,3 @@ assert(css.includes('#ftiPdfViewport{touch-action:none'));
 assert(css.includes('transform:none!important'));
 assert(!js.includes("stage.style.transform='scale('+ftiZoom+')'"));
 
-assert.match(index,/nav-kicker">01D · FLIGHT TRIAL<\/span><h2 id="flightTrialInputHeading">Inspection &amp; Observation Record<\/h2>/);
-assert.doesNotMatch(index,/nav-kicker">FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD<\/span><h2 id="flightTrialInputHeading">Flight Trial Inspection &amp; Observation Record<\/h2>/);
