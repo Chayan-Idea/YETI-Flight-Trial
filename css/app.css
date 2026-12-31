@@ -665,3 +665,7 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
  #ftiPdfDocument .fti-report-cover-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:22px!important;min-height:62px!important}
  #ftiPdfDocument .fti-report-logo{display:block!important;flex:0 0 auto!important;width:112px!important;height:auto!important;max-height:62px!important;object-fit:contain!important;object-position:right center!important}
 }
+
+/* 01D record reset action — available in both admin and user views. */
+.fti-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.fti-refresh-record{flex:0 0 auto;white-space:nowrap}
+@media(max-width:620px){.fti-workspace-heading{align-items:stretch}.fti-refresh-record{width:100%}}
