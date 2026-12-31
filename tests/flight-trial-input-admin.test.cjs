@@ -235,7 +235,7 @@ assert(!js.includes("stage.style.transform='scale('+ftiZoom+')'"));
 
 
 assert(html.includes('id="ftiGithubPublishStatus"'));
-assert(html.includes('https://github.com/Chayan-Idea/YETI-Flight-Trial/edit/main/data/flight-trial-input.json'));
+assert(html.includes('https://github.com/Chayan-Idea/YETI-Flight-Trial/upload/main/data'));
 assert(js.includes("window.open(githubUrl,'_blank','noopener')"));
 assert(js.includes('setInterval(pollGithubPublication,5000)'));
 assert(js.includes("localStorage.setItem('yeti-flight-trial-input-pending-revision'"));
