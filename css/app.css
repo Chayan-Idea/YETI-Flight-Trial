@@ -408,3 +408,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 
 .fti-report-empty{margin:0;padding:16px 12px;border:1px dashed #b9cad9;border-top:0;background:#f8fafc;color:#68798b;font-style:italic;font-size:10px}
 .fti-report-preflight-detail>.fti-report-subsection:first-child{margin-top:0}
+
+.fti-checkpoint-group-heading{margin:18px 16px 8px;padding:9px 12px;border-left:4px solid #287bb7;background:#edf4fa;color:#173e67;font-size:14px;font-weight:750}
+.fti-report-section>h4{margin:16px 0 8px;padding:8px 10px;border-left:3px solid #287bb7;background:#edf4fa;color:#173e67;font-size:11px}
