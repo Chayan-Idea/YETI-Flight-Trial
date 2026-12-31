@@ -46,3 +46,11 @@ assert(hierarchyCss.includes('background:#e8f2fb'));
 assert(hierarchyCss.includes('padding:14px 16px 6px 20px'));
 assert(hierarchyCss.includes('.fti-report-section>h3'));
 assert(hierarchyCss.includes('.fti-report-section>.fti-report-subsection>h4'));
+
+assert(js.includes('data-fti="add-group"'));
+assert(js.includes('data-fti="edit-group"'));
+assert(js.includes('data-fti="add-group-checkpoint"'));
+assert(js.includes("if(act==='add-group')addGroup(sid)"));
+assert(js.includes("if(act==='edit-group')editGroup(sid,b.dataset.group)"));
+assert(js.includes("items.forEach(c=>c.groupTitle=title)"));
+assert(css.includes('.fti-group-admin-actions'));
