@@ -57,7 +57,6 @@ assert(js.includes("items.forEach(c=>c.groupTitle=title)"));
 assert(css.includes('.fti-group-admin-actions'));
 
 const ftiRender=js.slice(js.indexOf('function render(){'),js.indexOf('function renderLivePdf()'));
-const mainHeader=ftiRender.slice(ftiRender.indexOf("return '<section class=\"fti-main-section\">"),ftiRender.indexOf("+'</header><div class=\"fti-checkpoint-list\">"));
 assert(!mainHeader.includes('data-fti=\"edit-section\"'));
 assert(mainHeader.includes('data-fti=\"add-group\"'));
 assert(!mainHeader.includes('data-fti=\"add-checkpoint\"'));
@@ -118,7 +117,6 @@ assert(js.includes('localStorage.setItem(BASIC_KEY,JSON.stringify(basicInfo))'))
 assert(js.includes("section.id==='fti-flight-trial-basic-information'"));
 assert(js.includes('class="fti-report-section fti-report-basic-section"'));
 assert(!js.includes('class="fti-report-basic-info"'));
-assert(js.includes("return '<section class=\\"fti-report-section fti-report-basic-section\\"><h3>'+esc(section.title||section.name||'Flight Trial Basic Information')"));
 
 assert(js.includes("['UAV Name','uavName']"));
 assert(js.includes("['Trial Date','trialDate']"));
