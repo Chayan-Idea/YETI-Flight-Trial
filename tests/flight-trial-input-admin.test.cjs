@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert');
 const css=fs.readFileSync('css/app.css','utf8'),html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('js/flight-trial-input.js','utf8'),data=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
 assert.equal(data.sections.length,4);
-assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','On-Flight Observations','Post Flight Observations']);
+assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check']);
 assert(data.sections.every(s=>(s.subsections||[]).length===0));
 assert.equal(data.sections[1].checkpoints.length,63);
 assert.equal(data.sections[1].checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,63);
@@ -249,6 +249,7 @@ assert(js.includes("a.download='flight-trial-input.json'"));
 assert(js.includes("https://github.com/Chayan-Idea/YETI-Flight-Trial/upload/main/data"));
 assert(js.includes('GitHub Upload files tab'));
 assert(!js.includes('/edit/main/data/flight-trial-input.json'));
-assert(html.includes('Upload files page in the <code>data/</code> folder'));
+assert(!html.includes('Upload files page in the <code>data/</code> folder'));
+assert(!html.includes('Export the JSON, then upload'));
 assert(html.includes('/upload/main/data'));
 console.log('01D exact-name JSON download and GitHub Upload files handoff checks passed.');
