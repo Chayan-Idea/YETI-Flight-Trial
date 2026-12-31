@@ -37,3 +37,12 @@ assert(js.includes('class="fti-group-count"'));
 assert(js.includes('class="fti-report-subsection"><h4>'));
 assert(css.includes('.fti-checkpoint-group>summary'));
 assert(css.includes('.fti-checkpoint-group[open] .fti-group-toggle:before'));
+
+const hierarchyCss=fs.readFileSync('css/app.css','utf8');
+assert(hierarchyCss.includes('#ftiSectionsHost>.fti-main-section>.fti-main-heading{'));
+assert(hierarchyCss.includes('background:#17466d'));
+assert(hierarchyCss.includes('#ftiSectionsHost .fti-checkpoint-group>summary'));
+assert(hierarchyCss.includes('background:#e8f2fb'));
+assert(hierarchyCss.includes('padding:14px 16px 6px 20px'));
+assert(hierarchyCss.includes('.fti-report-section>h3'));
+assert(hierarchyCss.includes('.fti-report-section>.fti-report-subsection>h4'));
