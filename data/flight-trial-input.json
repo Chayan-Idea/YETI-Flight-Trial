@@ -2,11 +2,11 @@
   "schemaVersion": 2,
   "checklistId": "YETI_FLIGHT_TRIAL_INPUT",
   "title": "Flight Trial Input",
-  "revision": 7,
+  "revision": 8,
   "publication": {
     "status": "published",
     "policy": "preview-and-publish",
-    "publishedAt": "2026-12-31T10:47:37.766Z",
+    "publishedAt": "2026-12-31T12:10:32.001Z",
     "publishedBy": "YETI Admin"
   },
   "lifecycle": {
@@ -735,7 +735,7 @@
         },
         {
           "id": "p002-r0045",
-          "displayId": "11.1",
+          "displayId": "11.2",
           "description": "No loose cables.",
           "acceptanceCriteria": [],
           "inputType": "pass-fail-na",
@@ -744,14 +744,14 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 45,
+          "order": 46,
           "sourceSectionId": "dac-section-11",
           "sourceSectionHeading": "LV Floor",
           "groupTitle": "11. LV Floor"
         },
         {
           "id": "p002-r0046",
-          "displayId": "11.2",
+          "displayId": "11.3",
           "description": "GNSS antena are intact and in the correct direction.",
           "acceptanceCriteria": [],
           "inputType": "pass-fail-na",
@@ -760,7 +760,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 46,
+          "order": 69,
           "sourceSectionId": "dac-section-11",
           "sourceSectionHeading": "LV Floor",
           "groupTitle": "11. LV Floor"
@@ -800,7 +800,7 @@
         {
           "id": "p002-r0049",
           "displayId": "12.3",
-          "description": "Ensure reservoir is adequately filled with no leaks",
+          "description": "Ensure reservoir is adequately filled with no leaks and no visual impurities",
           "acceptanceCriteria": [],
           "inputType": "pass-fail-na",
           "remarksEnabled": true,
@@ -848,7 +848,7 @@
         {
           "id": "p002-r0052",
           "displayId": "13.2",
-          "description": "Verify after contactor HV voltage (U2) is Zero and before contactor voltage (U1) is 550 or above",
+          "description": "Verify after contactor HV voltage (U2) is 0V and before contactor voltage (U1) is 550 V or above",
           "acceptanceCriteria": [],
           "inputType": "pass-fail-na",
           "remarksEnabled": true,
@@ -864,7 +864,7 @@
         {
           "id": "p002-r0053",
           "displayId": "14.1",
-          "description": "Both U1 and U2 should read 550V, and U2 is 95 percent of U1",
+          "description": "Both U1 and U2 should read atleast 550V, and U2 is atleast 95% of U1",
           "acceptanceCriteria": [],
           "inputType": "pass-fail-na",
           "remarksEnabled": true,
@@ -895,24 +895,8 @@
         },
         {
           "id": "p002-r0055",
-          "displayId": "14.3",
-          "description": "Maximum battery temeprature should be between 28 to 35 degrees",
-          "acceptanceCriteria": [],
-          "inputType": "pass-fail-na",
-          "remarksEnabled": true,
-          "photoEvidenceEnabled": true,
-          "mandatory": true,
-          "enabled": true,
-          "archived": false,
-          "order": 55,
-          "sourceSectionId": "dac-section-14",
-          "sourceSectionHeading": "Battery & PDU Check (After Power On)",
-          "groupTitle": "14. Battery & PDU Check (After Power On)"
-        },
-        {
-          "id": "p002-r0056",
           "displayId": "14.4",
-          "description": "Ensure safety beacon is ON (Red Light)",
+          "description": "Maximum battery temeprature should be between 28 to 35 degree celcius",
           "acceptanceCriteria": [],
           "inputType": "pass-fail-na",
           "remarksEnabled": true,
@@ -921,6 +905,22 @@
           "enabled": true,
           "archived": false,
           "order": 56,
+          "sourceSectionId": "dac-section-14",
+          "sourceSectionHeading": "Battery & PDU Check (After Power On)",
+          "groupTitle": "14. Battery & PDU Check (After Power On)"
+        },
+        {
+          "id": "p002-r0056",
+          "displayId": "14.5",
+          "description": "Ensure safety beacon is ON (Red Light)",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": true,
+          "mandatory": true,
+          "enabled": true,
+          "archived": false,
+          "order": 70,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
           "groupTitle": "14. Battery & PDU Check (After Power On)"
@@ -1106,6 +1106,48 @@
           "enabled": true,
           "archived": false,
           "order": 2
+        },
+        {
+          "id": "fti-checkpoint-mybi793c-ntxv",
+          "displayId": "11.1",
+          "description": "Autopilot is safely mounted",
+          "groupTitle": "11. LV Floor",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": true,
+          "archived": false,
+          "order": 45
+        },
+        {
+          "id": "fti-checkpoint-mybijcrj-lgcn",
+          "displayId": "14.3",
+          "description": "DC Current should be <10 A.",
+          "groupTitle": "14. Battery & PDU Check (After Power On)",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": true,
+          "archived": false,
+          "order": 55
+        },
+        {
+          "id": "fti-checkpoint-mybip0i3-lvba",
+          "displayId": "16.4",
+          "description": "CAN Data Logger should have SD card inserted and light should be blinked continuously when power is on.",
+          "groupTitle": "16. Data recording and transmission",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": true,
+          "archived": false,
+          "order": 71
         }
       ]
     },
