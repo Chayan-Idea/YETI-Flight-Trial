@@ -63,6 +63,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'tests/flight-trial-input-admin.test.cjs'
       - 'tests/flight-trial-input-tab.test.cjs'
       - 'index.html'
       - 'qc/**'
