@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),root=$('flightTrialInputPanel');if(!root)return;
-const JSON_URL='./data/flight-trial-input.json',DRAFT_KEY='yeti-flight-trial-input-draft-v3',ANS_KEY='yeti-flight-trial-input-answers-v3';
+const JSON_URL='./data/flight-trial-input.json',DRAFT_KEY='yeti-flight-trial-input-draft-v4',ANS_KEY='yeti-flight-trial-input-answers-v3';
 let published=null,draft=null,editing=false,answers={};
 const isAdmin=()=>document.body.dataset.yetiAuthRole==='admin',active=()=>editing&&draft?draft:published;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
