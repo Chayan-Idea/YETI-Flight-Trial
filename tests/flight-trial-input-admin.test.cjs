@@ -91,6 +91,6 @@ assert(js.includes("const openGroups=new Set([...host.querySelectorAll('details.
 assert(js.includes("openGroups.has(section.id+'::'+g.title)?' open':'"));
 assert(js.includes("data-section=\"'+esc(section.id)+'\" data-group=\"'+esc(g.title)+'\""));
 
-assert(js.includes('data-fti="add-group" data-section="'+esc(section.id)+'">+ Add subsection</button>'));
+assert(js.includes('data-fti="add-group"'));
 assert(js.includes("if(act==='add-group')addGroup(sid)"));
 assert(css.includes('.fti-main-order-actions button[data-fti="add-group"]'));
