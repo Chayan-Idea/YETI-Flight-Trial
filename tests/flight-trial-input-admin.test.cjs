@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert');
 const css=fs.readFileSync('css/app.css','utf8'),html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('js/flight-trial-input.js','utf8'),data=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
 assert.equal(data.sections.length,4);
-assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check']);
+assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','On-Flight Observations','Post Flight Observations']);
 assert(data.sections.every(s=>(s.subsections||[]).length===0));
 assert.equal(data.sections[1].checkpoints.length,63);
 assert.equal(data.sections[1].checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,63);
@@ -139,3 +139,6 @@ assert(js.includes('fti-report-signature-grid'));
 assert(js.includes('signatureInfo.image'));
 assert(css.includes('#ftiSectionsHost .fti-signature-input-grid'));
 assert(css.includes('#ftiPdfDocument .fti-report-signature-grid'));
+
+assert(data.sections.find(s=>s.id==='fti-ongoing-flight-check').title==='On-Flight Observations');
+assert(data.sections.find(s=>s.id==='fti-post-flight-check').title==='Post Flight Observations');
