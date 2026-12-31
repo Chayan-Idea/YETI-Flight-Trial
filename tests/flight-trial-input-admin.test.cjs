@@ -211,4 +211,4 @@ assert.match(css,/@page\s*\{\s*size:A4 portrait;\s*margin:12mm\s*\}/);
 assert.match(css,/\.fti-report-document\{box-sizing:border-box;width:794px;min-width:794px;min-height:1123px/);
 assert.match(css,/\.fti-live-pdf-stage\{width:794px;min-width:794px;min-height:1123px/);
 assert(!/\.fti-report-document\{[^}]*width:min\(100%,794px\)/.test(css));
-assert(!/@page\s*\{\s*size:297mm 210mm/.test(css));
+assert.match(css,/\/\* A4 portrait preview sheet:[\s\S]*?@media print\{\s*@page\s*\{\s*size:A4 portrait;/);
