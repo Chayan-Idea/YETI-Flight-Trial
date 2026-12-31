@@ -18,7 +18,7 @@ assert(js.includes('group.title'));
 assert(js.includes('class=\"fti-checkpoint-group\"'));
 assert(js.includes('yeti-flight-trial-input-draft-v4'));
 assert(js.includes('renderLivePdf()'));
-console.log('01D unique four-section JSON layout and shared edit/read PDF renderer checks passed.');
+console.log('01C unique four-section JSON layout and shared edit/read PDF renderer checks passed.');
 assert(js.includes('class="fti-report-table"'));
 assert(js.includes('<col class="fti-col-no">'));
 assert(css.includes('.fti-report-table col.fti-col-no{width:12%}'));
@@ -201,7 +201,7 @@ assert(js.includes("signatureWasOpen=host.querySelector('details.fti-signature-s
 assert(js.includes("signatureWasOpen?' open':''"));
 
 assert(html.includes('Flight Trial Inspection &amp; Observation Record'));
-assert(html.includes('01D · FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
+assert(html.includes('01C · FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(html.includes('<h2 id="flightTrialInputHeading">Flight Trial Inspection &amp; Observation Record</h2>'));
 assert(html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(html.includes('Flight Trial Inspection and Observation Record sections'));
@@ -254,7 +254,7 @@ assert(js.includes("latest.publication?.status==='published'"));
 assert(js.includes("setPublishStatus('success','Published successfully'"));
 assert(js.includes('updatePublishedMeta(published)'));
 assert(css.includes('.fti-github-publish-status.is-success'));
-console.log('01D GitHub upload handoff, five-second publication polling and green revision status checks passed.');
+console.log('01C GitHub upload handoff, five-second publication polling and green revision status checks passed.');
 
 assert(js.includes("a.download='flight-trial-input.json'"));
 assert(js.includes("https://github.com/Chayan-Idea/YETI-Flight-Trial/upload/main/data"));
@@ -263,4 +263,4 @@ assert(!js.includes('/edit/main/data/flight-trial-input.json'));
 assert(!html.includes('Upload files page in the <code>data/</code> folder'));
 assert(!html.includes('Export the JSON, then upload'));
 assert(html.includes('/upload/main/data'));
-console.log('01D exact-name JSON download and GitHub Upload files handoff checks passed.');
+console.log('01C exact-name JSON download and GitHub Upload files handoff checks passed.');
