@@ -2,11 +2,11 @@
   "schemaVersion": 2,
   "checklistId": "YETI_FLIGHT_TRIAL_INPUT",
   "title": "Flight Trial Input",
-  "revision": 2,
+  "revision": 3,
   "publication": {
     "status": "published",
     "policy": "preview-and-publish",
-    "publishedAt": "2026-12-31T09:22:44.772Z",
+    "publishedAt": "2026-12-31T09:33:40.448Z",
     "publishedBy": "YETI Admin"
   },
   "lifecycle": {
@@ -107,7 +107,7 @@
           "order": 5,
           "sourceSectionId": "dac-section-02",
           "sourceSectionHeading": "Safety & Crew",
-          "groupTitle": "Safety & Crew"
+          "groupTitle": "2. Safety & Crew"
         },
         {
           "id": "p001-r0006",
@@ -123,7 +123,7 @@
           "order": 6,
           "sourceSectionId": "dac-section-02",
           "sourceSectionHeading": "Safety & Crew",
-          "groupTitle": "Safety & Crew"
+          "groupTitle": "2. Safety & Crew"
         },
         {
           "id": "p001-r0007",
@@ -139,7 +139,7 @@
           "order": 7,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
-          "groupTitle": "General Setup"
+          "groupTitle": "3. General Setup"
         },
         {
           "id": "p001-r0008",
@@ -155,7 +155,7 @@
           "order": 8,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
-          "groupTitle": "General Setup"
+          "groupTitle": "3. General Setup"
         },
         {
           "id": "p001-r0009",
@@ -171,7 +171,7 @@
           "order": 9,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
-          "groupTitle": "General Setup"
+          "groupTitle": "3. General Setup"
         },
         {
           "id": "p001-r0010",
@@ -187,7 +187,7 @@
           "order": 10,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
-          "groupTitle": "General Setup"
+          "groupTitle": "3. General Setup"
         },
         {
           "id": "p001-r0011",
@@ -203,7 +203,7 @@
           "order": 11,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Port-Side Wing Check"
+          "groupTitle": "4. Port-Side Wing Check"
         },
         {
           "id": "p001-r0012",
@@ -219,7 +219,7 @@
           "order": 12,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Port-Side Wing Check"
+          "groupTitle": "4. Port-Side Wing Check"
         },
         {
           "id": "p001-r0013",
@@ -235,7 +235,7 @@
           "order": 13,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Port-Side Wing Check"
+          "groupTitle": "4. Port-Side Wing Check"
         },
         {
           "id": "p001-r0014",
@@ -251,7 +251,7 @@
           "order": 14,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Port-Side Wing Check"
+          "groupTitle": "4. Port-Side Wing Check"
         },
         {
           "id": "p001-r0015",
@@ -267,7 +267,7 @@
           "order": 15,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
-          "groupTitle": "Airframe - Star-Board Side Wing Check"
+          "groupTitle": "5. Star-Board Side Wing Check"
         },
         {
           "id": "p001-r0016",
@@ -283,7 +283,7 @@
           "order": 16,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
-          "groupTitle": "Airframe - Star-Board Side Wing Check"
+          "groupTitle": "5. Star-Board Side Wing Check"
         },
         {
           "id": "p001-r0017",
@@ -299,7 +299,7 @@
           "order": 17,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
-          "groupTitle": "Airframe - Star-Board Side Wing Check"
+          "groupTitle": "5. Star-Board Side Wing Check"
         },
         {
           "id": "p001-r0018",
@@ -315,7 +315,7 @@
           "order": 18,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
-          "groupTitle": "Airframe - Star-Board Side Wing Check"
+          "groupTitle": "5. Star-Board Side Wing Check"
         },
         {
           "id": "p001-r0019",
@@ -331,7 +331,7 @@
           "order": 19,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
-          "groupTitle": "Airframe - VTOL Propulsion"
+          "groupTitle": "6. VTOL Propulsion"
         },
         {
           "id": "p001-r0020",
@@ -347,7 +347,7 @@
           "order": 20,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
-          "groupTitle": "Airframe - VTOL Propulsion"
+          "groupTitle": "6. VTOL Propulsion"
         },
         {
           "id": "p001-r0021",
@@ -363,7 +363,7 @@
           "order": 21,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
-          "groupTitle": "Airframe - VTOL Propulsion"
+          "groupTitle": "6. VTOL Propulsion"
         },
         {
           "id": "p001-r0022",
@@ -379,7 +379,7 @@
           "order": 22,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
-          "groupTitle": "Airframe - VTOL Propulsion"
+          "groupTitle": "6. VTOL Propulsion"
         },
         {
           "id": "p001-r0023",
@@ -395,7 +395,7 @@
           "order": 23,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
-          "groupTitle": "Airframe - VTOL Propulsion"
+          "groupTitle": "6. VTOL Propulsion"
         },
         {
           "id": "p001-r0024",
@@ -411,7 +411,7 @@
           "order": 24,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
-          "groupTitle": "Airframe - VTOL Propulsion"
+          "groupTitle": "6. VTOL Propulsion"
         },
         {
           "id": "p001-r0025",
@@ -427,7 +427,7 @@
           "order": 25,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
-          "groupTitle": "Airframe - VTOL Propulsion"
+          "groupTitle": "6. VTOL Propulsion"
         },
         {
           "id": "p001-r0026",
@@ -443,7 +443,7 @@
           "order": 26,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
-          "groupTitle": "Airframe - FW Propulsion"
+          "groupTitle": "7. FW Propulsion"
         },
         {
           "id": "p001-r0027",
@@ -459,7 +459,7 @@
           "order": 27,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
-          "groupTitle": "Airframe - FW Propulsion"
+          "groupTitle": "7. FW Propulsion"
         },
         {
           "id": "p001-r0028",
@@ -475,7 +475,7 @@
           "order": 28,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
-          "groupTitle": "Airframe - FW Propulsion"
+          "groupTitle": "7. FW Propulsion"
         },
         {
           "id": "p001-r0029",
@@ -491,7 +491,7 @@
           "order": 29,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
-          "groupTitle": "Airframe - FW Propulsion"
+          "groupTitle": "7. FW Propulsion"
         },
         {
           "id": "p001-r0030",
@@ -507,7 +507,7 @@
           "order": 30,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
-          "groupTitle": "Airframe - FW Propulsion"
+          "groupTitle": "7. FW Propulsion"
         },
         {
           "id": "p001-r0031",
@@ -523,7 +523,7 @@
           "order": 31,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
-          "groupTitle": "Airframe - Tail Assembly"
+          "groupTitle": "8. Tail Assembly"
         },
         {
           "id": "p001-r0032",
@@ -539,7 +539,7 @@
           "order": 32,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
-          "groupTitle": "Airframe - Tail Assembly"
+          "groupTitle": "8. Tail Assembly"
         },
         {
           "id": "p001-r0033",
@@ -555,7 +555,7 @@
           "order": 33,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
-          "groupTitle": "Airframe - Tail Assembly"
+          "groupTitle": "8. Tail Assembly"
         },
         {
           "id": "p001-r0034",
@@ -571,7 +571,7 @@
           "order": 34,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
-          "groupTitle": "Airframe - Tail Assembly"
+          "groupTitle": "8. Tail Assembly"
         },
         {
           "id": "p001-r0035",
@@ -587,7 +587,7 @@
           "order": 35,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "HV Floor (No-Battery Area)"
+          "groupTitle": "9.HV Floor (No-Battery Area)"
         },
         {
           "id": "p001-r0036",
@@ -603,7 +603,7 @@
           "order": 36,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "HV Floor (No-Battery Area)"
+          "groupTitle": "9.HV Floor (No-Battery Area)"
         },
         {
           "id": "p001-r0037",
@@ -619,7 +619,7 @@
           "order": 37,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "HV Floor (No-Battery Area)"
+          "groupTitle": "9.HV Floor (No-Battery Area)"
         },
         {
           "id": "p001-r0038",
@@ -635,7 +635,7 @@
           "order": 38,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "HV Floor (No-Battery Area)"
+          "groupTitle": "9.HV Floor (No-Battery Area)"
         },
         {
           "id": "p002-r0039",
@@ -651,7 +651,7 @@
           "order": 39,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
-          "groupTitle": "HV Floor (No-Battery Area)"
+          "groupTitle": "9.HV Floor (No-Battery Area)"
         },
         {
           "id": "p002-r0040",
@@ -667,7 +667,7 @@
           "order": 40,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
-          "groupTitle": "HV Floor (Battery Area)"
+          "groupTitle": "10. HV Floor (Battery Area)"
         },
         {
           "id": "p002-r0041",
@@ -683,7 +683,7 @@
           "order": 41,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
-          "groupTitle": "HV Floor (Battery Area)"
+          "groupTitle": "10. HV Floor (Battery Area)"
         },
         {
           "id": "p002-r0042",
@@ -699,7 +699,7 @@
           "order": 42,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
-          "groupTitle": "HV Floor (Battery Area)"
+          "groupTitle": "10. HV Floor (Battery Area)"
         },
         {
           "id": "p002-r0043",
@@ -715,7 +715,7 @@
           "order": 43,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
-          "groupTitle": "HV Floor (Battery Area)"
+          "groupTitle": "10. HV Floor (Battery Area)"
         },
         {
           "id": "p002-r0044",
@@ -731,7 +731,7 @@
           "order": 44,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
-          "groupTitle": "HV Floor (Battery Area)"
+          "groupTitle": "10. HV Floor (Battery Area)"
         },
         {
           "id": "p002-r0045",
@@ -747,7 +747,7 @@
           "order": 45,
           "sourceSectionId": "dac-section-11",
           "sourceSectionHeading": "LV Floor",
-          "groupTitle": "LV Floor"
+          "groupTitle": "11. LV Floor"
         },
         {
           "id": "p002-r0046",
@@ -763,7 +763,7 @@
           "order": 46,
           "sourceSectionId": "dac-section-11",
           "sourceSectionHeading": "LV Floor",
-          "groupTitle": "LV Floor"
+          "groupTitle": "11. LV Floor"
         },
         {
           "id": "p002-r0047",
@@ -779,7 +779,7 @@
           "order": 47,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
-          "groupTitle": "Propulsion Cooling System"
+          "groupTitle": "12. Propulsion Cooling System"
         },
         {
           "id": "p002-r0048",
@@ -795,7 +795,7 @@
           "order": 48,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
-          "groupTitle": "Propulsion Cooling System"
+          "groupTitle": "12. Propulsion Cooling System"
         },
         {
           "id": "p002-r0049",
@@ -811,7 +811,7 @@
           "order": 49,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
-          "groupTitle": "Propulsion Cooling System"
+          "groupTitle": "12. Propulsion Cooling System"
         },
         {
           "id": "p002-r0050",
@@ -827,7 +827,7 @@
           "order": 50,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
-          "groupTitle": "Propulsion Cooling System"
+          "groupTitle": "12. Propulsion Cooling System"
         },
         {
           "id": "p002-r0051",
@@ -843,7 +843,7 @@
           "order": 51,
           "sourceSectionId": "dac-section-13",
           "sourceSectionHeading": "Battery & PDU Check (Before Power On)",
-          "groupTitle": "Battery & PDU Check (Before Power On)"
+          "groupTitle": "13. Battery & PDU Check (Before Power On)"
         },
         {
           "id": "p002-r0052",
@@ -859,7 +859,7 @@
           "order": 52,
           "sourceSectionId": "dac-section-13",
           "sourceSectionHeading": "Battery & PDU Check (Before Power On)",
-          "groupTitle": "Battery & PDU Check (Before Power On)"
+          "groupTitle": "13. Battery & PDU Check (Before Power On)"
         },
         {
           "id": "p002-r0053",
@@ -875,7 +875,7 @@
           "order": 53,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
-          "groupTitle": "Battery & PDU Check (After Power On)"
+          "groupTitle": "14. Battery & PDU Check (After Power On)"
         },
         {
           "id": "p002-r0054",
@@ -891,7 +891,7 @@
           "order": 54,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
-          "groupTitle": "Battery & PDU Check (After Power On)"
+          "groupTitle": "14. Battery & PDU Check (After Power On)"
         },
         {
           "id": "p002-r0055",
@@ -907,7 +907,7 @@
           "order": 55,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
-          "groupTitle": "Battery & PDU Check (After Power On)"
+          "groupTitle": "14. Battery & PDU Check (After Power On)"
         },
         {
           "id": "p002-r0056",
@@ -923,7 +923,7 @@
           "order": 56,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
-          "groupTitle": "Battery & PDU Check (After Power On)"
+          "groupTitle": "14. Battery & PDU Check (After Power On)"
         },
         {
           "id": "p002-r0057",
@@ -939,7 +939,7 @@
           "order": 57,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
-          "groupTitle": "Avionics & Software"
+          "groupTitle": "15. Avionics & Software"
         },
         {
           "id": "p002-r0058",
@@ -955,7 +955,7 @@
           "order": 58,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
-          "groupTitle": "Avionics & Software"
+          "groupTitle": "15. Avionics & Software"
         },
         {
           "id": "p002-r0059",
@@ -971,7 +971,7 @@
           "order": 59,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
-          "groupTitle": "Avionics & Software"
+          "groupTitle": "15. Avionics & Software"
         },
         {
           "id": "p002-r0060",
@@ -987,7 +987,7 @@
           "order": 60,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
-          "groupTitle": "Avionics & Software"
+          "groupTitle": "15. Avionics & Software"
         },
         {
           "id": "p002-r0061",
@@ -1003,7 +1003,7 @@
           "order": 61,
           "sourceSectionId": "dac-section-16",
           "sourceSectionHeading": "Data recording and transmission",
-          "groupTitle": "Data recording and transmission"
+          "groupTitle": "16. Data recording and transmission"
         },
         {
           "id": "p002-r0062",
@@ -1019,7 +1019,7 @@
           "order": 62,
           "sourceSectionId": "dac-section-16",
           "sourceSectionHeading": "Data recording and transmission",
-          "groupTitle": "Data recording and transmission"
+          "groupTitle": "16. Data recording and transmission"
         },
         {
           "id": "p002-r0063",
@@ -1035,7 +1035,7 @@
           "order": 63,
           "sourceSectionId": "dac-section-16",
           "sourceSectionHeading": "Data recording and transmission",
-          "groupTitle": "Data recording and transmission"
+          "groupTitle": "16. Data recording and transmission"
         },
         {
           "id": "fti-checkpoint-myb451xq-kv1z",
