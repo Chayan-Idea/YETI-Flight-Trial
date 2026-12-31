@@ -423,3 +423,19 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 .fti-report-table td:nth-child(1),.fti-report-table td:nth-child(3){vertical-align:middle}
 .fti-report-table .fti-status-chip{margin-inline:auto}
 @media print{.fti-report-table{table-layout:fixed}.fti-report-table tr{break-inside:avoid}}
+
+/* 01D: restore the original expandable subsection-heading bars */
+.fti-checkpoint-group{margin:0 0 10px;border:1px solid #d6e0e8;border-radius:12px;overflow:hidden;background:#fff}
+.fti-checkpoint-group>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 22px;align-items:center;gap:14px;min-height:58px;padding:12px 20px;background:linear-gradient(100deg,#e8f2fb 0%,#f2f6fb 100%);border-left:4px solid #2b83b9;color:#17466d;cursor:pointer;font-weight:800}
+.fti-checkpoint-group>summary::-webkit-details-marker{display:none}
+.fti-group-title{min-width:0}
+.fti-group-count{font-size:12px;color:#536779;font-weight:800;white-space:nowrap}
+.fti-group-toggle{width:20px;height:20px;position:relative}
+.fti-group-toggle:before{content:"+";display:block;text-align:center;color:#287eb3;font-size:20px;line-height:20px;font-weight:600}
+.fti-checkpoint-group[open] .fti-group-toggle:before{content:"−"}
+.fti-group-content{padding:4px 0 8px;background:#fff}
+.fti-group-content .fti-checkpoint{border-top:1px solid #e7edf2;padding:16px 18px}
+.fti-checkpoint-group-ungrouped .fti-checkpoint{border-top:1px solid #e7edf2;padding:16px 18px}
+@media(max-width:640px){.fti-checkpoint-group>summary{grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;padding:12px}.fti-group-count{font-size:11px}}
+.fti-report-subsection{margin:14px 0 18px}
+.fti-report-subsection>h4{margin:0 0 7px;padding:8px 11px;border-left:4px solid #2b83b9;background:#e8f2fb;color:#17466d;font-size:10px;font-weight:800}
