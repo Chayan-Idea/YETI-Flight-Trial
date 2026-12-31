@@ -176,3 +176,12 @@ assert(css.includes('.fti-report-section>.fti-report-subsection>h4'));
 assert(css.includes('background:#dceaf7'));
 assert(css.includes('.fti-report-table th'));
 assert(css.includes('background:#e9edf1'));
+
+assert(!js.includes("signatureInfo.name||'—'"));
+assert(!js.includes("signatureInfo.designation||'—'"));
+assert(!js.includes("signatureInfo.date||'—'"));
+assert(js.includes('Checker / Reviewer Signature'));
+assert(js.includes('alt="Captured checker or reviewer signature"'));
+assert(js.includes('Not signed'));
+assert(css.includes('max-height:112px'));
+assert(css.includes('object-fit:contain'));
