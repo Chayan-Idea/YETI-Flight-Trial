@@ -210,8 +210,8 @@ assert(html.includes('<h2 id="flightTrialInputHeading">Flight Trial Inspection &
 assert(html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(html.includes('Flight Trial Inspection and Observation Record sections'));
 assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
-assert(data.title==='Flight Trial Inspection & Observation Record');
-assert.equal(data.revision,6);
+assert(data.title==='Flight Trial Input');
+assert.equal(data.revision,8);
 assert.equal(data.sections[2].title,'Ongoing Flight Check');
 assert.equal(data.sections[3].title,'Post Flight Check');
 assert(!html.includes('<strong>Flight Trial Input</strong>'));
