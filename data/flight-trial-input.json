@@ -19,7 +19,8 @@
       "title": "Flight Trial Basic Information",
       "order": 1,
       "enabled": true,
-      "subsections": []
+      "subsections": [],
+      "checkpoints": []
     },
     {
       "id": "fti-preflight-checks",
