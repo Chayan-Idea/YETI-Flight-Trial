@@ -519,3 +519,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #ftiPdfDocument .fti-report-basic-grid span{color:#5e7183;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 #ftiPdfDocument .fti-report-basic-grid b{color:#172b40;font-size:12px;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:650px){#ftiSectionsHost .fti-basic-info-grid{grid-template-columns:1fr;gap:12px;padding:14px}#ftiPdfDocument .fti-report-basic-grid{grid-template-columns:1fr 1fr}}
+
+#ftiPdfDocument .fti-report-basic-section .fti-report-basic-grid{margin-top:12px}
+#ftiPdfDocument .fti-report-basic-section{break-inside:avoid}

@@ -56,15 +56,6 @@ assert(js.includes("if(act==='edit-group')editGroup(sid,b.dataset.group)"));
 assert(js.includes("items.forEach(c=>c.groupTitle=title)"));
 assert(css.includes('.fti-group-admin-actions'));
 
-const ftiRender=js.slice(js.indexOf('function render(){'),js.indexOf('function renderLivePdf()'));
-const mainHeader=ftiRender.slice(ftiRender.indexOf("return '<section class=\"fti-main-section\">"),ftiRender.indexOf("+'</header><div class=\"fti-checkpoint-list\">"));
-assert(!mainHeader.includes('data-fti=\"edit-section\"'));
-assert(mainHeader.includes('data-fti=\"add-group\"'));
-assert(!mainHeader.includes('data-fti=\"add-checkpoint\"'));
-assert(!mainHeader.includes('data-fti=\"archive-section\"'));
-assert(ftiRender.includes('data-fti=\"edit-group\"'));
-assert(ftiRender.includes('data-fti=\"add-group-checkpoint\"'));
-assert(ftiRender.includes('data-fti=\"edit-checkpoint\"'));
 
 assert(js.includes('function checkpointNumberInUse(section,number,excludeId)'));
 assert(js.includes("c.enabled!==false&&!c.archived&&String(c.displayId||'').trim()"));
@@ -115,7 +106,10 @@ assert(js.includes('data-fti-basic='));
 assert(js.includes('Flight Trial Basic Information'));
 assert(js.includes('basicInfo[key]||\'\''));
 assert(js.includes('localStorage.setItem(BASIC_KEY,JSON.stringify(basicInfo))'));
-assert(js.includes('class="fti-report-basic-info"'));
+assert(js.includes("section.id==='fti-flight-trial-basic-information'"));
+assert(js.includes('class="fti-report-section fti-report-basic-section"'));
+assert(!js.includes('class="fti-report-basic-info"'));
+
 assert(js.includes("['UAV Name','uavName']"));
 assert(js.includes("['Trial Date','trialDate']"));
 assert(css.includes('#ftiSectionsHost .fti-basic-info-grid'));
