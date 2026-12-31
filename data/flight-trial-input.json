@@ -1041,7 +1041,7 @@
     },
     {
       "id": "fti-ongoing-flight-check",
-      "title": "Ongoing Flight Check",
+      "title": "On-Flight Observations",
       "order": 3,
       "enabled": true,
       "subsections": [],
@@ -1049,7 +1049,7 @@
     },
     {
       "id": "fti-post-flight-check",
-      "title": "Post Flight Check",
+      "title": "Post Flight Observations",
       "order": 4,
       "enabled": true,
       "subsections": [],
