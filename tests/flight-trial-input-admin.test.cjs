@@ -30,7 +30,7 @@ assert(css.includes('.fti-report-table th:nth-child(1),.fti-report-table th:nth-
 const ftiData=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
 const preFlight=ftiData.sections.find(s=>s.title==='Pre Flight Checks');
 const preFlightGroups=[...new Set(preFlight.checkpoints.map(c=>c.groupTitle).filter(Boolean))];
-assert.equal(preFlightGroups.length,16);
+assert.equal(preFlightGroups.length,18);
 assert(js.includes('class="fti-checkpoint-group"'));
 assert(js.includes('class="fti-group-title"'));
 assert(js.includes('class="fti-group-count"'));
