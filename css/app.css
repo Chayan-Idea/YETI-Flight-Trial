@@ -475,3 +475,10 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #ftiSectionsHost .fti-group-admin-actions button{min-height:32px;padding:5px 11px;border:1px solid #b8cddd;border-radius:7px;background:#fff;color:#17466d;font-size:12px;font-weight:700;cursor:pointer}
 #ftiSectionsHost .fti-group-admin-actions button:hover,#ftiSectionsHost .fti-admin-actions button:hover{background:#e8f2fb;border-color:#2b83b9}
 @media(max-width:650px){#ftiSectionsHost .fti-group-admin-actions{padding-left:12px}#ftiSectionsHost .fti-admin-actions{gap:6px}}
+
+/* 01D admin reorder controls */
+#ftiSectionsHost .fti-main-order-actions{display:flex;align-items:center;gap:8px}
+#ftiSectionsHost .fti-main-order-actions button,#ftiSectionsHost .fti-group-admin-actions button[data-fti^="move-"]{min-height:32px;padding:5px 11px;border:1px solid #b8cddd;border-radius:7px;background:#fff;color:#17466d;font-size:12px;font-weight:700;cursor:pointer}
+#ftiSectionsHost .fti-main-order-actions button:disabled,#ftiSectionsHost .fti-group-admin-actions button:disabled{opacity:.42;cursor:not-allowed}
+#ftiSectionsHost .fti-main-order-actions button:not(:disabled):hover,#ftiSectionsHost .fti-group-admin-actions button[data-fti^="move-"]:not(:disabled):hover{background:#dceaf7;border-color:#2b83b9}
+@media(max-width:650px){#ftiSectionsHost .fti-main-order-actions{gap:6px;flex-wrap:wrap}}
