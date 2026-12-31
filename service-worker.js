@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v343';
+const CACHE='yeti-flight-trial-shell-v344';
 const SHELL=[
  './',
  './index.html',
@@ -83,10 +83,10 @@ self.addEventListener('fetch',event=>{
  // Daily Airworthiness PDF.js and pdf-lib are same-origin shell assets; no CDN runtime cache is used.
  if(requestUrl.origin!==self.location.origin)return;
  const pathname=requestUrl.pathname.toLowerCase();
- // SOP data is always network-first so the Admin editor never mistakes an old
- // offline shell copy for the current central revision. Fall back to the last
- // cached copy only when the Pages origin is genuinely unreachable.
- if(pathname.endsWith('/data/flight-trial-sop.json')||pathname.endsWith('/data/sop-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-checklist.json')||pathname.endsWith('/data/loading-unloading-publication-status.json')){
+ // Published SOP, checklist and publication data are always network-first.
+ // This makes the GitHub Pages revision authoritative on every device after
+ // refresh; cached data is only a fallback when the Pages origin is unreachable.
+ if(pathname.endsWith('/data/flight-trial-sop.json')||pathname.endsWith('/data/sop-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-checklist.json')||pathname.endsWith('/data/loading-unloading-publication-status.json')||pathname.endsWith('/data/flight-trial-input.json')){
   event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{
    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(new URL(requestUrl.pathname,self.location.origin).href,copy));}
    return response;
