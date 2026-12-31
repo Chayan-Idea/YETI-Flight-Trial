@@ -108,5 +108,5 @@ assert(js.includes('data-fti-photo data-item='));
 assert(js.includes('a.photos||[]'));
 assert(js.includes('class="fti-report-remarks-text"'));
 assert(js.includes('<div class="fti-report-evidence">'));
-assert(!js.includes('<label><span class="sr-only">Inspection remarks</span><input data-fti-answer="remarks" data-item="'+esc(item.id)+'" value="'+esc(a.remarks||'')+'" placeholder="Inspection remarks / observations"><span class="fti-photo-evidence-control"><label'));
+assert(js.includes('<div class="fti-remarks-field">'));
 assert(css.includes('#ftiSectionsHost .fti-remarks-field'));
