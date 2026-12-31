@@ -208,8 +208,8 @@ assert(html.includes('Flight Trial Inspection and Observation Record sections'))
 assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
 assert(data.title==='Flight Trial Input');
 assert.equal(data.revision,5);
-assert.equal(data.sections[2].title,'On-Flight Observations');
-assert.equal(data.sections[3].title,'Post Flight Observations');
+assert.equal(data.sections[2].title,'Ongoing Flight Check');
+assert.equal(data.sections[3].title,'Post Flight Check');
 const preflight=data.sections.find(s=>s.id==='fti-preflight-checks');
 const originalWeight=preflight.checkpoints.find(c=>c.id==='p001-r0001');
 const replacementWeight=preflight.checkpoints.find(c=>c.id==='fti-checkpoint-myb5nyqt-vytb');
