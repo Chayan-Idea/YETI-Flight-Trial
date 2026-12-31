@@ -637,3 +637,14 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
     border-color:#cbd4dc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
 }
+
+/* 01D PDF signature: reflect only the actual signature-pad input */
+#ftiPdfDocument .fti-report-signature-grid{display:block;max-width:100%;padding:16px 18px;background:#fbfdff;border:1px solid #d3dfe8;border-radius:7px}
+#ftiPdfDocument .fti-report-signature-mark{display:grid;grid-template-columns:1fr;gap:10px;align-items:start;min-width:0}
+#ftiPdfDocument .fti-report-signature-mark img{display:block;width:auto;max-width:100%;height:auto;max-height:112px;object-fit:contain;object-position:left center;background:#fff}
+#ftiPdfDocument .fti-report-signature-empty{font-size:10px;font-weight:500;color:#718091!important}
+@media print{
+ #ftiPdfDocument .fti-report-signature-grid{display:block!important;max-width:100%;padding:16px 18px!important;background:#fbfdff!important;border:1px solid #d3dfe8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #ftiPdfDocument .fti-report-signature-mark{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;align-items:start!important}
+ #ftiPdfDocument .fti-report-signature-mark img{display:block!important;width:auto!important;max-width:100%!important;height:auto!important;max-height:112px!important;object-fit:contain!important;object-position:left center!important}
+}
