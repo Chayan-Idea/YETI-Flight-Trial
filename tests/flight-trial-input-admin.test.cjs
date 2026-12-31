@@ -192,3 +192,10 @@ assert(js.includes('src="assets/ideaforge-logo.png"'));
 assert(js.includes('alt="ideaForge logo"'));
 assert(css.includes('#ftiPdfDocument .fti-report-logo'));
 assert(css.includes('justify-content:space-between'));
+
+assert(js.includes('details class="fti-main-section fti-signature-section"'));
+assert(js.includes('summary class="fti-main-heading"'));
+assert(js.includes('class="fti-main-toggle" aria-hidden="true"></span></summary>'));
+
+assert(js.includes("signatureWasOpen=host.querySelector('details.fti-signature-section')?.open??true"));
+assert(js.includes("signatureWasOpen?' open':''"));
