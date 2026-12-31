@@ -126,3 +126,16 @@ assert(js.includes('fti-report-observation-section'));
 assert(js.includes('fti-report-observation-remarks'));
 assert(css.includes('#ftiSectionsHost .fti-observation-card'));
 assert(css.includes('#ftiPdfDocument .fti-report-observation'));
+
+assert(js.includes('class="fti-main-section fti-signature-section"'));
+assert(js.includes('data-fti-signature="name"'));
+assert(js.includes('data-fti-signature="designation"'));
+assert(js.includes('data-fti-signature="date"'));
+assert(js.includes('data-fti-signature-photo'));
+assert(js.includes('data-fti-remove-signature'));
+assert(js.includes("localStorage.setItem(SIGNATURE_KEY,JSON.stringify(signatureInfo))"));
+assert(js.includes('fti-report-signature-section'));
+assert(js.includes('fti-report-signature-grid'));
+assert(js.includes('signatureInfo.image'));
+assert(css.includes('#ftiSectionsHost .fti-signature-input-grid'));
+assert(css.includes('#ftiPdfDocument .fti-report-signature-grid'));
