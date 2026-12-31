@@ -212,3 +212,10 @@ assert.match(css,/\.fti-report-document\{box-sizing:border-box;width:794px;min-w
 assert.match(css,/\.fti-live-pdf-stage\{width:794px;min-width:794px;min-height:1123px/);
 assert(!/\.fti-report-document\{[^}]*width:min\(100%,794px\)/.test(css));
 assert.match(css,/\/\* A4 portrait preview sheet:[\s\S]*?@media print\{\s*@page\s*\{\s*size:A4 portrait;/);
+
+assert(html.includes('id="ftiRefreshRecordBtn"'));
+assert(html.includes('Refresh the Record'));
+assert(js.includes('function refreshFtiRecord()'));
+assert(js.includes("[ANS_KEY,BASIC_KEY,OBS_KEY,SIGNATURE_KEY].forEach(key=>localStorage.removeItem(key))"));
+assert(js.includes('The published checklist structure and other tabs will not be changed.'));
+assert(js.includes("$('ftiRefreshRecordBtn').addEventListener('click',refreshFtiRecord)"));
