@@ -229,7 +229,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 
 @media(max-width:480px){.app-refresh-status{top:46px;right:0;max-width:min(310px,calc(100vw - 32px));}}
 
-/* High-specificity override: the Daily Airworthiness panel has an ID-based blue heading rule. */
 
 
 /* Admin SOP controls and A4 PDF export launcher. */
@@ -250,7 +249,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 /* Visible source-PDF publication indicator for all checklist users. */
 .pdf-admin-active-indicator{display:inline-flex;align-items:center;vertical-align:middle;margin-left:10px;padding:5px 10px;border-radius:999px;border:1px solid #8bd2a4;background:#e7f7ed;color:#176b36;font-size:11px;font-weight:800;letter-spacing:.035em}.pdf-admin-active-indicator[hidden]{display:none!important}.pdf-admin-heading>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:640px){.pdf-admin-active-indicator{margin:4px 0 0 0}}
 
-/* Compact Daily Airworthiness PDF admin controls */
 
 /* Loading-Unloading PDF viewer: two-axis zoom, pan, pinch and full-screen controls. */
 #loadingPreviewContent{position:relative;min-width:0;min-height:320px;max-height:min(80vh,1000px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:none;cursor:grab;background:#dce3eb}
@@ -617,7 +615,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
   margin:12px 0 16px;
 }
 .flight-trial-input-admin-toolbar[hidden]{display:none!important}
-.flight-trial-input-admin-toolbar>.fti-publish-guidance{grid-column:1/-1;min-width:0;flex-basis:auto}
 .flight-trial-input-admin-toolbar>.fti-github-publish-status{
   grid-column:1;
   min-width:0;
@@ -651,7 +648,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 .flight-trial-input-admin-toolbar .fti-github-publish-status p{line-height:1.45}
 @media(max-width:760px){
   .flight-trial-input-admin-toolbar{grid-template-columns:minmax(0,1fr);gap:9px}
-  .flight-trial-input-admin-toolbar>.fti-publish-guidance,
   .flight-trial-input-admin-toolbar>.fti-github-publish-status,
   .flight-trial-input-admin-toolbar .fti-admin-controls{grid-column:1}
   .flight-trial-input-admin-toolbar .fti-admin-controls{justify-content:flex-start}
