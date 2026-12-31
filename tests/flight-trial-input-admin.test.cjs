@@ -69,3 +69,12 @@ assert(js.includes('function checkpointNumberInUse(section,number,excludeId)'));
 assert(js.includes("c.enabled!==false&&!c.archived&&String(c.displayId||'').trim()"));
 assert(js.includes("active checkpoint in this section"));
 assert(js.includes("if(c.enabled!==false&&!c.archived){const number=String(c.displayId).trim();"));
+
+assert(js.includes('function moveMainSection(sid,delta)'));
+assert(js.includes('function moveGroup(sid,title,delta)'));
+assert(js.includes('data-fti="move-section-up"'));
+assert(js.includes('data-fti="move-section-down"'));
+assert(js.includes('data-fti="move-group-up"'));
+assert(js.includes('data-fti="move-group-down"'));
+assert(js.includes("if(act==='move-group-up')moveGroup(sid,b.dataset.group,-1)"));
+assert(css.includes('.fti-main-order-actions'));
