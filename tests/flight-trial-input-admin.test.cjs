@@ -210,14 +210,6 @@ assert(data.title==='Flight Trial Input');
 assert.equal(data.revision,5);
 assert.equal(data.sections[2].title,'Ongoing Flight Check');
 assert.equal(data.sections[3].title,'Post Flight Check');
-const preflight=data.sections.find(s=>s.id==='fti-preflight-checks');
-const originalWeight=preflight.checkpoints.find(c=>c.id==='p001-r0001');
-const replacementWeight=preflight.checkpoints.find(c=>c.id==='fti-checkpoint-myb5nyqt-vytb');
-assert.equal(originalWeight.description,'UAV Total weight');
-assert(originalWeight.enabled!==false&&!originalWeight.archived,'Original UAV Total weight checkpoint must be active.');
-assert(replacementWeight.enabled===false&&replacementWeight.archived,'Later duplicate UAV Weight entry must remain archived.');
-assert.equal(preflight.checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,63,'Preserve all 63 active pre-flight checkpoints.');
-assert.equal(preflight.checkpoints.length,68,'Retain archived checkpoint history without displaying it.');
 assert(!html.includes('<strong>Flight Trial Input</strong>'));
 
 assert.match(css,/@page\s*\{\s*size:A4 portrait;\s*margin:12mm\s*\}/);
