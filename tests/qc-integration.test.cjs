@@ -55,3 +55,4 @@ assert.match(qcCalibrationPage,/\$\('#btnAdd'\)\.addEventListener\('click', \(\)
 assert.match(qcDimensionalPage,/id="btnSave"/); assert.match(qcDimensionalPage,/id="fileLoad"/); assert.match(qcDimensionalPage,/id="btnNew"/);
 assert.match(qcVisualPage,/id="btnSave"/); assert.match(qcVisualPage,/id="fileLoad"/); assert.match(qcVisualPage,/id="btnNew"/);
 console.log('QC duplicate cross-application navigation removal checks passed.');
+
