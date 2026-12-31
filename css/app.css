@@ -295,7 +295,7 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 .module-tabs[hidden] { display: none !important; }
 
 /* Visible source-PDF publication indicator for all checklist users. */
-.daily-pdf-active-indicator{display:inline-flex;align-items:center;vertical-align:middle;margin-left:10px;padding:5px 10px;border-radius:999px;border:1px solid #8bd2a4;background:#e7f7ed;color:#176b36;font-size:11px;font-weight:800;letter-spacing:.035em}.daily-pdf-active-indicator[hidden]{display:none!important}.daily-pdf-admin-heading>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:640px){.daily-pdf-active-indicator{margin:4px 0 0 0}}
+.pdf-admin-active-indicator{display:inline-flex;align-items:center;vertical-align:middle;margin-left:10px;padding:5px 10px;border-radius:999px;border:1px solid #8bd2a4;background:#e7f7ed;color:#176b36;font-size:11px;font-weight:800;letter-spacing:.035em}.pdf-admin-active-indicator[hidden]{display:none!important}.pdf-admin-heading>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:640px){.pdf-admin-active-indicator{margin:4px 0 0 0}}
 
 /* Compact Daily Airworthiness PDF admin controls */
 
