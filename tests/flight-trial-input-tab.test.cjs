@@ -5,15 +5,15 @@ const nav=html.slice(html.indexOf('id="checklistSidebar"'),html.indexOf('</nav>'
 const ids=['flightTrialPreparationSopTab','loadingTabBtn','flightTrialInputTabBtn'];
 const positions=ids.map(id=>nav.indexOf('id="'+id+'"'));
 assert(positions.every(x=>x>=0),'All three remaining checklist tabs must exist.');
-assert(positions.every((x,i)=>i===0||x>positions[i-1]),'Remaining checklist tabs must remain ordered 01A, 01B and 01D.');
-assert(!nav.includes('dailyTabBtn')&&!nav.includes('01C')&&!html.includes('dailyChecklistTabPanel'),'01C Daily Airworthiness must be completely absent from the webpage.');
-assert(nav.includes('01D')&&nav.includes('Flight Trial Inspection &amp; Observation Record'));
+assert(positions.every((x,i)=>i===0||x>positions[i-1]),'Remaining checklist tabs must remain ordered 01A, 01B and 01C.');
+assert(!nav.includes('dailyTabBtn')&&!html.includes('dailyChecklistTabPanel'),'01C Daily Airworthiness must be completely absent from the webpage.');
+assert(nav.includes('01C')&&nav.includes('Flight Trial Inspection &amp; Observation Record'));
 assert(html.includes('id="flightTrialInputPanel"')&&html.includes('aria-labelledby="flightTrialInputHeading"'));
 assert(js.includes("trialInput=which==='trialInput'"));
 assert(js.includes("$('flightTrialInputPanel').hidden=!trialInput"));
 assert(js.includes("$('flightTrialInputTabBtn').addEventListener('click',()=>setChecklistTab('trialInput'))"));
 assert(js.includes("['loading','sop','trialInput'].includes(savedTab)"));
-console.log('Flight Trial Input 01D tab and panel integration checks passed.');
+console.log('Flight Trial Input 01C tab and panel integration checks passed.');
 assert(js.includes("checklistSidebarToggle?.addEventListener('click'"),'Checklist sidebar toggle must have a working click handler.');
 assert(js.includes('setChecklistSidebarExpanded'),'Sidebar toggle must switch between expanded and collapsed states.');
 assert(js.includes('aria-expanded'),'Sidebar expansion state must be exposed accessibly.');
@@ -22,6 +22,6 @@ assert(css.includes('.submodule-layout.sidebar-expanded{grid-template-columns:mi
 
 assert(nav.includes('Flight Trial Inspection &amp; Observation Record'));
 const workspace=html.slice(html.indexOf('id="flightTrialInputPanel"'),html.indexOf('</section>',html.indexOf('id="flightTrialInputPanel"')));
-assert(workspace.includes('01D · FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
+assert(workspace.includes('01C · FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(workspace.includes('<h2 id="flightTrialInputHeading">Flight Trial Inspection &amp; Observation Record</h2>'));
 assert(workspace.includes('Dedicated workspace for flight trial inspections, observations and supporting evidence.'));
