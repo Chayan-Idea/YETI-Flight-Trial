@@ -506,3 +506,16 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 
 #ftiSectionsHost .fti-remarks-field{display:grid;gap:7px;min-width:0}
 #ftiSectionsHost .fti-remarks-field>label{display:grid;gap:5px}
+
+/* 01D Flight Trial Basic Information — two-column engineering form */
+#ftiSectionsHost .fti-basic-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;padding:18px 20px 22px;background:#fff}
+#ftiSectionsHost .fti-basic-info-field{display:grid;gap:7px;min-width:0;color:#173b5e;font-size:14px;font-weight:700}
+#ftiSectionsHost .fti-basic-info-field input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #bdcbd8;border-radius:7px;background:#f9fbfd;color:#172b40;font:500 15px inherit;outline:none}
+#ftiSectionsHost .fti-basic-info-field input:focus{border-color:#287db4;box-shadow:0 0 0 3px rgba(40,125,180,.13);background:#fff}
+#ftiPdfDocument .fti-report-basic-info{margin:18px 0 20px;padding:14px 16px;border:1px solid #cbd9e5;border-radius:7px;background:#f7fafd;break-inside:avoid}
+#ftiPdfDocument .fti-report-basic-info h3{margin:0 0 12px;color:#173f62;font-size:15px}
+#ftiPdfDocument .fti-report-basic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+#ftiPdfDocument .fti-report-basic-grid>div{display:grid;gap:3px;min-width:0;padding:7px 9px;border-bottom:1px solid #dce5ed}
+#ftiPdfDocument .fti-report-basic-grid span{color:#5e7183;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+#ftiPdfDocument .fti-report-basic-grid b{color:#172b40;font-size:12px;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:650px){#ftiSectionsHost .fti-basic-info-grid{grid-template-columns:1fr;gap:12px;padding:14px}#ftiPdfDocument .fti-report-basic-grid{grid-template-columns:1fr 1fr}}
