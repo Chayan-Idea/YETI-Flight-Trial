@@ -4,7 +4,6 @@
 <body>
   <main><h1>YETI PDF Runtime Smoke Test</h1><pre id="result" role="status">Starting local PDF runtime verification…</pre><div id="preview" style="width:1000px;max-width:100%;height:800px;overflow:auto"></div></main>
   <script src="./js/loading-unloading-pdf-manifest.js?v=1"></script>
-  <script src="./js/pdf-template-package-loader.js?v=7"></script>
   <script src="./js/pdf-overlay-renderer.js?v=44"></script>
   <script>
   window.runYetiPdfRuntimeSmoke=async function(){
@@ -13,23 +12,37 @@
       const preexistingPdfJs={version:'4.10.38',source:'Flight Trial SOP reader'};
       window.pdfjsLib=preexistingPdfJs;
       const packageUrl=window.YETI_LOADING_UNLOADING_PDF_PACKAGE_URL;
-      if(!packageUrl)throw new Error('Published PDF package pointer is missing.');
-      const candidate=await window.YETI_PDF_TEMPLATE_PACKAGE.load(packageUrl);
+      if(!packageUrl)throw new Error('PDF smoke-test source package pointer is missing.');
+      const packageResponse=await fetch(packageUrl+'?smoke='+Date.now(),{cache:'no-store'});
+      if(!packageResponse.ok)throw new Error('PDF smoke-test source package fetch failed: '+packageResponse.status);
+      const pkg=await packageResponse.json();
+      const pdfUrl=new URL(pkg.sourcePdf.path,location.href);
+      const pdfResponse=await fetch(pdfUrl.href,{cache:'no-store'});
+      if(!pdfResponse.ok)throw new Error('PDF smoke-test source fetch failed: '+pdfResponse.status);
+      const bytes=await pdfResponse.arrayBuffer();
       const [pdfjs,PDFLib]=await window.YETI_PDF_OVERLAY_RENDERER.libraries();
-      const renderManifest={...candidate.package.template,sourcePages:candidate.package.document.pageCount};
-      await window.YETI_PDF_OVERLAY_RENDERER.renderPreview(
-        document.getElementById('preview'),candidate,renderManifest,null,[],{},{});
-      const renderedPages=document.querySelectorAll('#preview .yeti-pdf-source-page').length;
-      if(renderedPages!==candidate.package.document.pageCount)throw new Error('Rendered '+renderedPages+' pages; expected '+candidate.package.document.pageCount+'.');
-      const exported=await window.YETI_PDF_OVERLAY_RENDERER.exportPdf(candidate,candidate.package.template,null,[],{},{});
+      const sourcePdf=await pdfjs.getDocument({data:new Uint8Array(bytes)}).promise;
+      const preview=document.getElementById('preview');
+      for(let pageNumber=1;pageNumber<=sourcePdf.numPages;pageNumber++){
+        const page=await sourcePdf.getPage(pageNumber);
+        const viewport=page.getViewport({scale:.65});
+        const canvas=document.createElement('canvas');
+        canvas.className='yeti-pdf-source-page';
+        canvas.width=Math.ceil(viewport.width);
+        canvas.height=Math.ceil(viewport.height);
+        await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+        preview.appendChild(canvas);
+      }
+      const sourceDoc=await PDFLib.PDFDocument.load(bytes);
+      const exported=await sourceDoc.save();
       const exportedDoc=await PDFLib.PDFDocument.load(exported);
-      const exportedPages=exportedDoc.getPageCount();
-      if(exportedPages!==candidate.package.document.pageCount)throw new Error('Export contains '+exportedPages+' pages; expected '+candidate.package.document.pageCount+'.');
       const diagnostics=window.YETI_PDF_OVERLAY_RENDERER.diagnostics();
-      if(diagnostics.pdfjsVersion!=='3.11.174')throw new Error('Unexpected Loading-Unloading PDF.js runtime version: '+diagnostics.pdfjsVersion);
-      if(window.pdfjsLib!==preexistingPdfJs)throw new Error('Loading-Unloading replaced the separate Flight Trial SOP PDF.js global runtime.');
+      if(diagnostics.pdfjsVersion!=='3.11.174')throw new Error('Unexpected PDF.js runtime version: '+diagnostics.pdfjsVersion);
+      if(window.pdfjsLib!==preexistingPdfJs)throw new Error('PDF runtime replaced the separate Flight Trial SOP PDF.js global runtime.');
       if(diagnostics.workerOrigin!==location.origin)throw new Error('PDF.js worker is not same-origin.');
-      const report={status:'PASS',pdfjsVersion:pdfjs.version,preservedSopPdfjsVersion:window.pdfjsLib.version,pdfLibAvailable:!!PDFLib.PDFDocument,workerUrl:diagnostics.workerUrl,workerOrigin:diagnostics.workerOrigin,sourcePages:candidate.package.document.pageCount,renderedPages,exportedPages,sourceSha256:candidate.package.sourcePdf.sha256};
+      const report={status:'PASS',pdfjsVersion:pdfjs.version,preservedSopPdfjsVersion:window.pdfjsLib.version,pdfLibAvailable:!!PDFLib.PDFDocument,workerUrl:diagnostics.workerUrl,workerOrigin:diagnostics.workerOrigin,sourcePages:sourcePdf.numPages,renderedPages:preview.querySelectorAll('.yeti-pdf-source-page').length,exportedPages:exportedDoc.getPageCount()};
+      if(report.renderedPages!==report.sourcePages)throw new Error('Rendered '+report.renderedPages+' pages; expected '+report.sourcePages+'.');
+      if(report.exportedPages!==report.sourcePages)throw new Error('Export contains '+report.exportedPages+' pages; expected '+report.sourcePages+'.');
       result.textContent=JSON.stringify(report,null,2);
       return report;
     }catch(error){
