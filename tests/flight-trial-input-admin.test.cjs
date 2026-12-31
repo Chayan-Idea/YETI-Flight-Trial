@@ -131,14 +131,23 @@ assert(js.includes('class="fti-main-section fti-signature-section"'));
 assert(js.includes('data-fti-signature="name"'));
 assert(js.includes('data-fti-signature="designation"'));
 assert(js.includes('data-fti-signature="date"'));
-assert(js.includes('data-fti-signature-photo'));
-assert(js.includes('data-fti-remove-signature'));
+assert(js.includes('data-fti-signature-pad'));
+assert(js.includes('data-fti-clear-signature'));
 assert(js.includes("localStorage.setItem(SIGNATURE_KEY,JSON.stringify(signatureInfo))"));
 assert(js.includes('fti-report-signature-section'));
 assert(js.includes('fti-report-signature-grid'));
 assert(js.includes('signatureInfo.image'));
-assert(css.includes('#ftiSectionsHost .fti-signature-input-grid'));
+assert(css.includes('#ftiSectionsHost .fti-signature-canvas'));
 assert(css.includes('#ftiPdfDocument .fti-report-signature-grid'));
 
 assert(data.sections.find(s=>s.id==='fti-ongoing-flight-check').title==='On-Flight Observations');
 assert(data.sections.find(s=>s.id==='fti-post-flight-check').title==='Post Flight Observations');
+
+assert(js.includes('data-fti-signature-pad'));
+assert(js.includes('data-fti-clear-signature'));
+assert(js.includes('function initSignaturePad()'));
+assert(js.includes("canvas.toDataURL('image/png')"));
+assert(js.includes("canvas.setPointerCapture(e.pointerId)"));
+assert(!js.includes('data-fti-signature-photo'));
+assert(css.includes('#ftiSectionsHost .fti-signature-canvas'));
+assert(css.includes('touch-action:none'));
