@@ -14,5 +14,10 @@ assert(js.includes("$('flightTrialInputPanel').hidden=!trialInput"));
 assert(js.includes("$('flightTrialInputTabBtn').addEventListener('click',()=>setChecklistTab('trialInput'))"));
 assert(js.includes("['loading','sop','trialInput'].includes(savedTab)"));
 console.log('Flight Trial Input 01D tab and panel integration checks passed.');
+assert(js.includes("checklistSidebarToggle?.addEventListener('click'"),'Checklist sidebar toggle must have a working click handler.');
+assert(js.includes('setChecklistSidebarExpanded'),'Sidebar toggle must switch between expanded and collapsed states.');
+assert(js.includes('aria-expanded'),'Sidebar expansion state must be exposed accessibly.');
+const css=fs.readFileSync('css/app.css','utf8');
+assert(css.includes('.submodule-layout.sidebar-expanded{grid-template-columns:minmax(170px,42vw) minmax(0,1fr)}'),'Expanded sidebar must remain usable on narrow screens.');
 
 assert(nav.includes('Flight Trial Inspection &amp; Observation Record'));
