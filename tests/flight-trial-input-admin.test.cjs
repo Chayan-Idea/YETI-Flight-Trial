@@ -169,3 +169,10 @@ assert(!js.includes('fti-report-meta'));
 assert(!js.includes('fti-report-summary'));
 assert(!js.includes('Live inspection record'));
 assert(!js.includes('Generated from the published checklist structure'));
+
+assert(css.includes('.fti-report-section>h3'));
+assert(css.includes('background:#173f63'));
+assert(css.includes('.fti-report-section>.fti-report-subsection>h4'));
+assert(css.includes('background:#dceaf7'));
+assert(css.includes('.fti-report-table th'));
+assert(css.includes('background:#e9edf1'));
