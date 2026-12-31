@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
   "checklistId": "YETI_FLIGHT_TRIAL_INPUT",
-  "title": "Flight Trial Inspection & Observation Record",
-  "revision": 1,
+  "title": "Flight Trial Input",
+  "revision": 2,
   "publication": {
     "status": "published",
     "policy": "preview-and-publish",
-    "publishedAt": "2026-12-30",
-    "publishedBy": "Initial 01D setup"
+    "publishedAt": "2026-12-31T09:22:44.772Z",
+    "publishedBy": "YETI Admin"
   },
   "lifecycle": {
     "deletionPolicy": "disable-archive",
@@ -38,12 +38,12 @@
           "remarksEnabled": true,
           "photoEvidenceEnabled": true,
           "mandatory": true,
-          "enabled": true,
-          "archived": false,
+          "enabled": false,
+          "archived": true,
           "order": 1,
           "sourceSectionId": "dac-section-01",
           "sourceSectionHeading": "UAV Specification",
-          "groupTitle": "UAV Specification"
+          "groupTitle": "1. UAV Specification"
         },
         {
           "id": "p001-r0002",
@@ -56,10 +56,10 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 3,
           "sourceSectionId": "dac-section-01",
           "sourceSectionHeading": "UAV Specification",
-          "groupTitle": "UAV Specification"
+          "groupTitle": "1. UAV Specification"
         },
         {
           "id": "p001-r0003",
@@ -72,10 +72,10 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 4,
           "sourceSectionId": "dac-section-01",
           "sourceSectionHeading": "UAV Specification",
-          "groupTitle": "UAV Specification"
+          "groupTitle": "1. UAV Specification"
         },
         {
           "id": "p001-r0004",
@@ -88,10 +88,10 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 68,
           "sourceSectionId": "dac-section-01",
           "sourceSectionHeading": "UAV Specification",
-          "groupTitle": "UAV Specification"
+          "groupTitle": "1. UAV Specification"
         },
         {
           "id": "p001-r0005",
@@ -104,7 +104,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 5,
           "sourceSectionId": "dac-section-02",
           "sourceSectionHeading": "Safety & Crew",
           "groupTitle": "Safety & Crew"
@@ -120,7 +120,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 6,
           "sourceSectionId": "dac-section-02",
           "sourceSectionHeading": "Safety & Crew",
           "groupTitle": "Safety & Crew"
@@ -136,7 +136,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 7,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
           "groupTitle": "General Setup"
@@ -152,7 +152,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 8,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
           "groupTitle": "General Setup"
@@ -168,7 +168,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 9,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
           "groupTitle": "General Setup"
@@ -184,7 +184,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 10,
           "sourceSectionId": "dac-section-03",
           "sourceSectionHeading": "General Setup",
           "groupTitle": "General Setup"
@@ -200,10 +200,10 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 11,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Airframe - Posrt-Side Wing Check"
+          "groupTitle": "Port-Side Wing Check"
         },
         {
           "id": "p001-r0012",
@@ -216,10 +216,10 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 12,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Airframe - Posrt-Side Wing Check"
+          "groupTitle": "Port-Side Wing Check"
         },
         {
           "id": "p001-r0013",
@@ -232,10 +232,10 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 13,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Airframe - Posrt-Side Wing Check"
+          "groupTitle": "Port-Side Wing Check"
         },
         {
           "id": "p001-r0014",
@@ -248,10 +248,10 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 14,
           "sourceSectionId": "dac-section-04",
           "sourceSectionHeading": "Airframe - Posrt-Side Wing Check",
-          "groupTitle": "Airframe - Posrt-Side Wing Check"
+          "groupTitle": "Port-Side Wing Check"
         },
         {
           "id": "p001-r0015",
@@ -264,7 +264,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 15,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
           "groupTitle": "Airframe - Star-Board Side Wing Check"
@@ -280,7 +280,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 16,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
           "groupTitle": "Airframe - Star-Board Side Wing Check"
@@ -296,7 +296,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 17,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
           "groupTitle": "Airframe - Star-Board Side Wing Check"
@@ -312,7 +312,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 18,
           "sourceSectionId": "dac-section-05",
           "sourceSectionHeading": "Airframe - Star-Board Side Wing Check",
           "groupTitle": "Airframe - Star-Board Side Wing Check"
@@ -328,7 +328,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 19,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
           "groupTitle": "Airframe - VTOL Propulsion"
@@ -344,7 +344,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 20,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
           "groupTitle": "Airframe - VTOL Propulsion"
@@ -360,7 +360,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 21,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
           "groupTitle": "Airframe - VTOL Propulsion"
@@ -376,7 +376,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 22,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
           "groupTitle": "Airframe - VTOL Propulsion"
@@ -392,7 +392,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 5,
+          "order": 23,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
           "groupTitle": "Airframe - VTOL Propulsion"
@@ -408,7 +408,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 6,
+          "order": 24,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
           "groupTitle": "Airframe - VTOL Propulsion"
@@ -424,7 +424,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 7,
+          "order": 25,
           "sourceSectionId": "dac-section-06",
           "sourceSectionHeading": "Airframe - VTOL Propulsion",
           "groupTitle": "Airframe - VTOL Propulsion"
@@ -440,7 +440,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 26,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
           "groupTitle": "Airframe - FW Propulsion"
@@ -456,7 +456,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 27,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
           "groupTitle": "Airframe - FW Propulsion"
@@ -472,7 +472,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 28,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
           "groupTitle": "Airframe - FW Propulsion"
@@ -488,7 +488,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 29,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
           "groupTitle": "Airframe - FW Propulsion"
@@ -504,7 +504,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 5,
+          "order": 30,
           "sourceSectionId": "dac-section-07",
           "sourceSectionHeading": "Airframe - FW Propulsion",
           "groupTitle": "Airframe - FW Propulsion"
@@ -520,7 +520,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 31,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
           "groupTitle": "Airframe - Tail Assembly"
@@ -536,7 +536,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 32,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
           "groupTitle": "Airframe - Tail Assembly"
@@ -552,7 +552,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 33,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
           "groupTitle": "Airframe - Tail Assembly"
@@ -568,7 +568,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 34,
           "sourceSectionId": "dac-section-08",
           "sourceSectionHeading": "Airframe - Tail Assembly",
           "groupTitle": "Airframe - Tail Assembly"
@@ -584,7 +584,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 35,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
           "groupTitle": "HV Floor (No-Battery Area)"
@@ -600,7 +600,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 36,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
           "groupTitle": "HV Floor (No-Battery Area)"
@@ -616,7 +616,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 37,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
           "groupTitle": "HV Floor (No-Battery Area)"
@@ -632,7 +632,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 38,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
           "groupTitle": "HV Floor (No-Battery Area)"
@@ -648,7 +648,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 5,
+          "order": 39,
           "sourceSectionId": "dac-section-09",
           "sourceSectionHeading": "HV Floor (No-Battery Area)",
           "groupTitle": "HV Floor (No-Battery Area)"
@@ -664,7 +664,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 40,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
           "groupTitle": "HV Floor (Battery Area)"
@@ -680,7 +680,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 41,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
           "groupTitle": "HV Floor (Battery Area)"
@@ -696,7 +696,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 42,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
           "groupTitle": "HV Floor (Battery Area)"
@@ -712,7 +712,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 43,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
           "groupTitle": "HV Floor (Battery Area)"
@@ -728,7 +728,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 5,
+          "order": 44,
           "sourceSectionId": "dac-section-10",
           "sourceSectionHeading": "HV Floor (Battery Area)",
           "groupTitle": "HV Floor (Battery Area)"
@@ -744,7 +744,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 45,
           "sourceSectionId": "dac-section-11",
           "sourceSectionHeading": "LV Floor",
           "groupTitle": "LV Floor"
@@ -760,7 +760,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 46,
           "sourceSectionId": "dac-section-11",
           "sourceSectionHeading": "LV Floor",
           "groupTitle": "LV Floor"
@@ -776,7 +776,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 47,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
           "groupTitle": "Propulsion Cooling System"
@@ -792,7 +792,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 48,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
           "groupTitle": "Propulsion Cooling System"
@@ -808,7 +808,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 49,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
           "groupTitle": "Propulsion Cooling System"
@@ -824,7 +824,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 50,
           "sourceSectionId": "dac-section-12",
           "sourceSectionHeading": "Propulsion Cooling System",
           "groupTitle": "Propulsion Cooling System"
@@ -840,7 +840,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 51,
           "sourceSectionId": "dac-section-13",
           "sourceSectionHeading": "Battery & PDU Check (Before Power On)",
           "groupTitle": "Battery & PDU Check (Before Power On)"
@@ -856,7 +856,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 52,
           "sourceSectionId": "dac-section-13",
           "sourceSectionHeading": "Battery & PDU Check (Before Power On)",
           "groupTitle": "Battery & PDU Check (Before Power On)"
@@ -872,7 +872,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 53,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
           "groupTitle": "Battery & PDU Check (After Power On)"
@@ -888,7 +888,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 54,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
           "groupTitle": "Battery & PDU Check (After Power On)"
@@ -904,7 +904,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 55,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
           "groupTitle": "Battery & PDU Check (After Power On)"
@@ -920,7 +920,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 56,
           "sourceSectionId": "dac-section-14",
           "sourceSectionHeading": "Battery & PDU Check (After Power On)",
           "groupTitle": "Battery & PDU Check (After Power On)"
@@ -936,7 +936,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 57,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
           "groupTitle": "Avionics & Software"
@@ -952,7 +952,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 58,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
           "groupTitle": "Avionics & Software"
@@ -968,7 +968,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 59,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
           "groupTitle": "Avionics & Software"
@@ -984,7 +984,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 4,
+          "order": 60,
           "sourceSectionId": "dac-section-15",
           "sourceSectionHeading": "Avionics & Software",
           "groupTitle": "Avionics & Software"
@@ -1000,7 +1000,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 1,
+          "order": 61,
           "sourceSectionId": "dac-section-16",
           "sourceSectionHeading": "Data recording and transmission",
           "groupTitle": "Data recording and transmission"
@@ -1016,7 +1016,7 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 2,
+          "order": 62,
           "sourceSectionId": "dac-section-16",
           "sourceSectionHeading": "Data recording and transmission",
           "groupTitle": "Data recording and transmission"
@@ -1032,16 +1032,86 @@
           "mandatory": true,
           "enabled": true,
           "archived": false,
-          "order": 3,
+          "order": 63,
           "sourceSectionId": "dac-section-16",
           "sourceSectionHeading": "Data recording and transmission",
           "groupTitle": "Data recording and transmission"
+        },
+        {
+          "id": "fti-checkpoint-myb451xq-kv1z",
+          "displayId": "1.6",
+          "description": "gfaghj",
+          "groupTitle": "thjkgfg",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": false,
+          "archived": true,
+          "order": 64
+        },
+        {
+          "id": "fti-checkpoint-myb45rs5-3ed0",
+          "displayId": "1.5",
+          "description": "UAV GHS",
+          "groupTitle": "Chcek ok or not",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": false,
+          "archived": true,
+          "order": 65
+        },
+        {
+          "id": "fti-checkpoint-myb4iftv-gspe",
+          "displayId": "1.12",
+          "description": "[poiuytrfg",
+          "groupTitle": "1. UAV Specification",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": false,
+          "archived": true,
+          "order": 66
+        },
+        {
+          "id": "fti-checkpoint-myb4r680-hq6j",
+          "displayId": "1.5",
+          "description": "kljhgfsdgjsk",
+          "groupTitle": "1. UAV Specification",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": false,
+          "archived": true,
+          "order": 67
+        },
+        {
+          "id": "fti-checkpoint-myb5nyqt-vytb",
+          "displayId": "1.1",
+          "description": "UAV Weight",
+          "groupTitle": "1. UAV Specification",
+          "acceptanceCriteria": [],
+          "inputType": "pass-fail-na",
+          "remarksEnabled": true,
+          "photoEvidenceEnabled": false,
+          "mandatory": true,
+          "enabled": true,
+          "archived": false,
+          "order": 2
         }
       ]
     },
     {
       "id": "fti-ongoing-flight-check",
-      "title": "On-Flight Observations",
+      "title": "Ongoing Flight Check",
       "order": 3,
       "enabled": true,
       "subsections": [],
@@ -1049,7 +1119,7 @@
     },
     {
       "id": "fti-post-flight-check",
-      "title": "Post Flight Observations",
+      "title": "Post Flight Check",
       "order": 4,
       "enabled": true,
       "subsections": [],
