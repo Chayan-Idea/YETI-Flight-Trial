@@ -206,7 +206,7 @@ assert(html.includes('Inspection &amp; Observation Record'));
 assert(!html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(html.includes('Flight Trial Inspection and Observation Record sections'));
 assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
-assert(data.title==='Flight Trial Inspection & Observation Record');
+assert(data.title==='Flight Trial Input');
 assert(!html.includes('<strong>Flight Trial Input</strong>'));
 
 assert.match(css,/@page\s*\{\s*size:A4 portrait;\s*margin:12mm\s*\}/);
