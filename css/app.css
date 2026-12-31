@@ -562,3 +562,15 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #ftiSectionsHost .fti-signature-pad-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #ftiSectionsHost .fti-signature-pad-actions button{border:1px solid #c5d3df;border-radius:8px;background:#fff;color:#29465e;padding:10px 17px;font-weight:700;cursor:pointer}
 #ftiSectionsHost .fti-signature-pad-actions button:hover{background:#edf4fa}
+
+#ftiSectionsHost details.fti-main-section{display:block;overflow:hidden}
+#ftiSectionsHost details.fti-main-section>.fti-main-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;user-select:none}
+#ftiSectionsHost details.fti-main-section>.fti-main-heading::-webkit-details-marker{display:none}
+#ftiSectionsHost details.fti-main-section>.fti-main-heading::marker{content:''}
+#ftiSectionsHost details.fti-main-section>.fti-main-heading>div{min-width:0}
+#ftiSectionsHost .fti-main-toggle{position:relative;flex:0 0 18px;width:18px;height:18px;margin-left:auto}
+#ftiSectionsHost .fti-main-toggle::before,#ftiSectionsHost .fti-main-toggle::after{content:'';position:absolute;left:3px;top:8px;width:12px;height:2px;border-radius:2px;background:#2b83b8}
+#ftiSectionsHost .fti-main-toggle::after{transform:rotate(90deg);transition:transform .16s ease}
+#ftiSectionsHost details.fti-main-section[open]>.fti-main-heading .fti-main-toggle::after{transform:rotate(0)}
+#ftiSectionsHost details.fti-main-section:not([open])>.fti-main-order-actions{display:none}
+#ftiSectionsHost details.fti-main-section>.fti-main-order-actions{padding:10px 18px;background:#f5f9fc;border-bottom:1px solid #d9e3eb}
