@@ -489,3 +489,20 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 
 #ftiSectionsHost .fti-main-order-actions button[data-fti="add-group"]{min-height:34px;padding:6px 12px;border:1px solid #9ebbd0;border-radius:7px;background:#fff;color:#17466d;font-size:13px;font-weight:700;cursor:pointer}
 #ftiSectionsHost .fti-main-order-actions button[data-fti="add-group"]:hover{background:#dceaf7;border-color:#2b83b9}
+
+#ftiSectionsHost .fti-photo-evidence-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+#ftiSectionsHost .fti-photo-add{display:inline-flex;align-items:center;gap:7px;width:max-content;padding:6px 10px;border:1px solid #a9c4d8;border-radius:7px;background:#edf4fa;color:#17466d;font-size:12px;font-weight:700;cursor:pointer}
+#ftiSectionsHost .fti-photo-add:hover{background:#dceaf7}
+#ftiSectionsHost .fti-photo-add input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#ftiSectionsHost .fti-photo-count{font-size:11px;color:#647789}
+#ftiSectionsHost .fti-photo-thumbnails{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+#ftiSectionsHost .fti-photo-thumb{position:relative;display:inline-flex}
+#ftiSectionsHost .fti-photo-thumb img{width:58px;height:48px;object-fit:cover;border:1px solid #b9cbd9;border-radius:5px}
+#ftiSectionsHost .fti-photo-thumb button{position:absolute;top:-6px;right:-6px;width:19px;height:19px;border:0;border-radius:50%;background:#173f62;color:#fff;font-weight:700;line-height:18px;cursor:pointer}
+#ftiPdfDocument .fti-report-remarks-text{white-space:pre-wrap;overflow-wrap:anywhere}
+#ftiPdfDocument .fti-report-evidence{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;break-inside:avoid}
+#ftiPdfDocument .fti-report-evidence img{width:78px;height:58px;object-fit:contain;border:1px solid #cbd6df;border-radius:3px;background:#fff;break-inside:avoid}
+@media print{#ftiPdfDocument .fti-report-evidence img{width:72px;height:54px}}
+
+#ftiSectionsHost .fti-remarks-field{display:grid;gap:7px;min-width:0}
+#ftiSectionsHost .fti-remarks-field>label{display:grid;gap:5px}

@@ -94,3 +94,19 @@ assert(js.includes("data-section=\"'+esc(section.id)+'\" data-group=\"'+esc(g.ti
 assert(js.includes('data-fti="add-group"'));
 assert(js.includes("if(act==='add-group')addGroup(sid)"));
 assert(css.includes('.fti-main-order-actions button[data-fti="add-group"]'));
+
+assert(js.includes('data-fti-photo'));
+assert(js.includes('+ Add photo evidence'));
+assert(js.includes('function compressFtiPhoto(file)'));
+assert(js.includes('a.photos||[]'));
+assert(js.includes('class="fti-report-evidence"'));
+assert(js.includes('data-fti-remove-photo'));
+assert(css.includes('#ftiPdfDocument .fti-report-evidence'));
+assert(css.includes('#ftiSectionsHost .fti-photo-add'));
+
+assert(js.includes('data-fti-photo data-item='));
+assert(js.includes('a.photos||[]'));
+assert(js.includes('class="fti-report-remarks-text"'));
+assert(js.includes('<div class="fti-report-evidence">'));
+assert(js.includes('<div class="fti-remarks-field">'));
+assert(css.includes('#ftiSectionsHost .fti-remarks-field'));
