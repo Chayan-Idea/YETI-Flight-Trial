@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('js/flight-trial-input.js','utf8'),data=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
+const css=fs.readFileSync('css/app.css','utf8'),html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('js/flight-trial-input.js','utf8'),data=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
 assert.equal(data.sections.length,4);
 assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check']);
 assert(data.sections.every(s=>(s.subsections||[]).length===0));
@@ -16,3 +16,10 @@ assert(!js.includes('fti-checkpoint-group-heading'));
 assert(js.includes('yeti-flight-trial-input-draft-v4'));
 assert(js.includes('renderLivePdf()'));
 console.log('01D unique four-section JSON layout and shared edit/read PDF renderer checks passed.');
+assert(js.includes('class="fti-report-table"'));
+assert(js.includes('<col class="fti-col-no">'));
+assert(css.includes('.fti-report-table col.fti-col-no{width:12%}'));
+assert(css.includes('.fti-report-table col.fti-col-checkpoint{width:30%}'));
+assert(css.includes('.fti-report-table col.fti-col-status{width:16%}'));
+assert(css.includes('.fti-report-table col.fti-col-remarks{width:42%}'));
+assert(css.includes('.fti-report-table th:nth-child(1),.fti-report-table th:nth-child(3),.fti-report-table td:nth-child(1),.fti-report-table td:nth-child(3){text-align:center}'));
