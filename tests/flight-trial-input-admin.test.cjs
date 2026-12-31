@@ -32,7 +32,7 @@ assert(js.includes("section.title||section.name||'Untitled section'"));
 assert(js.includes("sub.title||sub.name||'Untitled subsection'"));
 assert(js.includes("(section.subsections||[])"));
 assert(js.includes("section.checkpoints||[]"));
-assert(js.includes("section.enabled!==false&&!section.archived"));
+assert(js.includes("s.enabled!==false&&!s.archived"));
 assert(js.includes("x.enabled!==false&&!x.archived"));
 assert(js.includes("c.enabled!==false&&!c.archived"));
 assert(!js.includes("title:'Pre-Flight Checks'"));
