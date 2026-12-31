@@ -648,3 +648,16 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
  #ftiPdfDocument .fti-report-signature-mark{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;align-items:start!important}
  #ftiPdfDocument .fti-report-signature-mark img{display:block!important;width:auto!important;max-width:100%!important;height:auto!important;max-height:112px!important;object-fit:contain!important;object-position:left center!important}
 }
+
+/* 01D PDF cover: official ideaForge logo aligned to the right */
+#ftiPdfDocument .fti-report-cover-top{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:62px}
+#ftiPdfDocument .fti-report-brand{min-width:0}
+#ftiPdfDocument .fti-report-logo{display:block;flex:0 0 auto;width:112px;height:auto;max-height:62px;object-fit:contain;object-position:right center}
+@media(max-width:650px){
+ #ftiPdfDocument .fti-report-cover-top{gap:12px;min-height:54px}
+ #ftiPdfDocument .fti-report-logo{width:88px;max-height:50px}
+}
+@media print{
+ #ftiPdfDocument .fti-report-cover-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:22px!important;min-height:62px!important}
+ #ftiPdfDocument .fti-report-logo{display:block!important;flex:0 0 auto!important;width:112px!important;height:auto!important;max-height:62px!important;object-fit:contain!important;object-position:right center!important}
+}
