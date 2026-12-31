@@ -201,7 +201,9 @@ assert(js.includes("signatureWasOpen=host.querySelector('details.fti-signature-s
 assert(js.includes("signatureWasOpen?' open':''"));
 
 assert(html.includes('Flight Trial Inspection &amp; Observation Record'));
-assert(html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
+assert(html.includes('01D · FLIGHT TRIAL'));
+assert(html.includes('Inspection &amp; Observation Record'));
+assert(!html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(html.includes('Flight Trial Inspection and Observation Record sections'));
 assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
 assert(data.title==='Flight Trial Inspection & Observation Record');
