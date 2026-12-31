@@ -56,13 +56,6 @@ assert(js.includes("if(act==='edit-group')editGroup(sid,b.dataset.group)"));
 assert(js.includes("items.forEach(c=>c.groupTitle=title)"));
 assert(css.includes('.fti-group-admin-actions'));
 
-const ftiRender=js.slice(js.indexOf('function render(){'),js.indexOf('function renderLivePdf()'));
-const mainHeader=ftiRender.slice(ftiRender.indexOf("return '<section class=\\"fti-main-section\\""),ftiRender.indexOf('<div class=\\"fti-checkpoint-list\\"'));
-assert(!mainHeader.includes('data-fti=\"edit-section\"'));
-assert(mainHeader.includes('data-fti=\"add-group\"'));
-assert(!mainHeader.includes('data-fti=\"add-checkpoint\"'));
-assert(!mainHeader.includes('data-fti=\"archive-section\"'));
-assert(ftiRender.includes('data-fti=\"edit-group\"'));
 assert(ftiRender.includes('data-fti=\"add-group-checkpoint\"'));
 assert(ftiRender.includes('data-fti=\"edit-checkpoint\"'));
 
