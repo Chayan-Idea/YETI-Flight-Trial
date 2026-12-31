@@ -3,8 +3,8 @@ const css=fs.readFileSync('css/app.css','utf8'),html=fs.readFileSync('index.html
 assert.equal(data.sections.length,4);
 assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check']);
 assert(data.sections.every(s=>(s.subsections||[]).length===0));
-assert.equal(data.sections[1].checkpoints.length,68,'Archived checkpoints are retained for audit history.');
-assert.equal(data.sections[1].checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,63);
+assert.equal(data.sections[1].checkpoints.length,71,'All current checkpoints, including archived history, are retained.');
+assert.equal(data.sections[1].checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,66);
 assert(html.includes('id="ftiSectionsHost"'));
 assert.equal((html.match(/id="ftiSectionsHost"/g)||[]).length,1);
 assert(!html.includes('id="preFlightChecks"'));
@@ -112,6 +112,10 @@ assert(!js.includes('class="fti-report-basic-info"'));
 
 assert(js.includes("['UAV Name','uavName']"));
 assert(js.includes("['Trial Date','trialDate']"));
+assert(js.includes("['trialRunNumber','Trial Run Number','number']"));
+assert(js.includes("['trialRunTime','Trial Run Time','time']"));
+assert(js.includes("['Trial Run Number','trialRunNumber']"));
+assert(js.includes("['Trial Run Time','trialRunTime']"));
 assert(css.includes('#ftiSectionsHost .fti-basic-info-grid'));
 assert(css.includes('#ftiPdfDocument .fti-report-basic-grid'));
 
@@ -206,8 +210,8 @@ assert(html.includes('<h2 id="flightTrialInputHeading">Flight Trial Inspection &
 assert(html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(html.includes('Flight Trial Inspection and Observation Record sections'));
 assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
-assert(data.title==='Flight Trial Inspection & Observation Record');
-assert.equal(data.revision,6);
+assert(data.title==='Flight Trial Input');
+assert.equal(data.revision,8);
 assert.equal(data.sections[2].title,'Ongoing Flight Check');
 assert.equal(data.sections[3].title,'Post Flight Check');
 assert(!html.includes('<strong>Flight Trial Input</strong>'));
@@ -264,11 +268,11 @@ const pdfActive=()=>data;
 const pdfPreflight=data.sections.find(section=>section.id==='fti-preflight-checks');
 const pdfActiveCheckpoints=pdfPreflight.checkpoints.filter(item=>item.enabled!==false&&!item.archived);
 const pdfActiveGroups=[...new Set(pdfActiveCheckpoints.map(item=>item.groupTitle).filter(Boolean))];
-assert.equal(pdfActiveCheckpoints.length,63,'PDF should include all 63 active pre-flight checkpoints.');
+assert.equal(pdfActiveCheckpoints.length,66,'PDF should include all 66 active pre-flight checkpoints.');
 assert.equal(pdfActiveGroups.length,16,'PDF should include all 16 active pre-flight group headings.');
 const pdfFirstCheckpoint=pdfActiveCheckpoints[0];
 const pdfAnswers={[pdfFirstCheckpoint.id]:{status:'Pass',remarks:'PDF mapping verification remark',photos:[{dataUrl:'data:image/png;base64,TEST'}]},'p001-r0001':{status:'Fail',remarks:'Archived checkpoint must not appear'}};
-const pdfBasicInfo={uavName:'YETI Test UAV',uavId:'YETI-01',trialPhase:'Phase A',trialStage:'Stage B',trialPlace:'Bengaluru Test Site',trialDate:'2026-12-31'};
+const pdfBasicInfo={uavName:'YETI Test UAV',uavId:'YETI-01',trialPhase:'Phase A',trialStage:'Stage B',trialPlace:'Bengaluru Test Site',trialDate:'2026-12-31',trialRunNumber:'4',trialRunTime:'01:35'};
 const pdfObservations={
   'fti-ongoing-flight-check':[{id:'ongoing-1',remarks:'Ongoing observation mapped correctly',photos:[{dataUrl:'data:image/png;base64,ONGOING'}]}],
   'fti-post-flight-check':[{id:'post-1',remarks:'Post-flight observation mapped correctly',photos:[{dataUrl:'data:image/png;base64,POST'}]}]
@@ -294,13 +298,13 @@ assert.equal((pdfHtml.match(/class="fti-report-section/g)||[]).length,5,'PDF mus
 const pdfSectionHeadings=['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check','Signature'];
 let pdfPreviousHeading=-1;
 for(const heading of pdfSectionHeadings){const position=pdfHtml.indexOf('<h3>'+pdfEsc(heading)+'</h3>');assert(position>pdfPreviousHeading,'PDF section missing or out of order: '+heading);pdfPreviousHeading=position;}
-assert.equal((pdfHtml.match(/<tr><td>/g)||[]).length,63,'PDF must render every active pre-flight checkpoint exactly once.');
+assert.equal((pdfHtml.match(/<tr><td>/g)||[]).length,66,'PDF must render every active pre-flight checkpoint exactly once.');
 for(const group of pdfActiveGroups)assert(pdfHtml.includes('<h4>'+pdfEsc(group)+'</h4>'),'PDF is missing active pre-flight group: '+group);
-assert(pdfHtml.includes('YETI Test UAV')&&pdfHtml.includes('YETI-01')&&pdfHtml.includes('Phase A')&&pdfHtml.includes('Stage B')&&pdfHtml.includes('Bengaluru Test Site')&&pdfHtml.includes('2026-12-31'),'All six basic-information fields must map into the PDF.');
+assert(pdfHtml.includes('YETI Test UAV')&&pdfHtml.includes('YETI-01')&&pdfHtml.includes('Phase A')&&pdfHtml.includes('Stage B')&&pdfHtml.includes('Bengaluru Test Site')&&pdfHtml.includes('2026-12-31')&&pdfHtml.includes('Trial Run Number')&&pdfHtml.includes('4')&&pdfHtml.includes('Trial Run Time')&&pdfHtml.includes('01:35'),'All eight basic-information fields, including trial run details, must map into the PDF.');
 assert(pdfHtml.includes('PDF mapping verification remark')&&pdfHtml.includes('data:image/png;base64,TEST'),'Pre-flight status, remarks and photo evidence must map into the PDF.');
 assert(pdfHtml.includes('Ongoing observation mapped correctly')&&pdfHtml.includes('data:image/png;base64,ONGOING'),'Ongoing-flight remarks and photo evidence must map into the PDF.');
 assert(pdfHtml.includes('Post-flight observation mapped correctly')&&pdfHtml.includes('data:image/png;base64,POST'),'Post-flight remarks and photo evidence must map into the PDF.');
 assert(pdfHtml.includes('data:image/png;base64,SIGNATURE'),'Checker / Reviewer signature must map into the PDF.');
 assert(!pdfHtml.includes('Archived checkpoint must not appear')&&!pdfHtml.includes('UAV Total weight'),'Archived checkpoints must not leak into the PDF.');
 assert(pdfHtml.includes('<h1>'+pdfEsc(data.title)+'</h1>'),'PDF cover title must match the published 01C title.');
-console.log('01C live PDF renderer runtime check passed: all five sections, six basic fields, 16 active groups, 63 active checkpoints, observations, evidence and signature are mapped.');
+console.log('01C live PDF renderer runtime check passed: all five sections, eight basic fields, 16 active groups, 66 active checkpoints, observations, evidence and signature are mapped.');
