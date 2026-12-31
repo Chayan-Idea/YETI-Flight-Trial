@@ -53,6 +53,7 @@ on:
       - 'js/pdf-coordinate-mapper.js'
       - 'css/app.css'
       - 'tests/flight-trial-input-tab.test.cjs'
+      - 'tests/loading-unloading-checklist-render.test.cjs'
       - 'tests/flight-trial-input-admin.test.cjs'
       - 'js/flight-trial-input.js'
       - 'vendor/pdf-runtime/**'
