@@ -1,4 +1,4 @@
-const fs=require('fs'),assert=require('assert');
+const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const css=fs.readFileSync('css/app.css','utf8'),html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('js/flight-trial-input.js','utf8'),data=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
 assert.equal(data.sections.length,4);
 assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check']);
@@ -256,3 +256,51 @@ assert(!html.includes('Upload files page in the <code>data/</code> folder'));
 assert(!html.includes('Export the JSON, then upload'));
 assert(html.includes('/upload/main/data'));
 console.log('01C exact-name JSON download and GitHub Upload files handoff checks passed.');
+
+
+/* Execute the real PDF renderer with isolated fixture inputs to verify all five report sections. */
+const pdfDoc={innerHTML:''};
+const pdfActive=()=>data;
+const pdfPreflight=data.sections.find(section=>section.id==='fti-preflight-checks');
+const pdfActiveCheckpoints=pdfPreflight.checkpoints.filter(item=>item.enabled!==false&&!item.archived);
+const pdfActiveGroups=[...new Set(pdfActiveCheckpoints.map(item=>item.groupTitle).filter(Boolean))];
+assert.equal(pdfActiveCheckpoints.length,63,'PDF should include all 63 active pre-flight checkpoints.');
+assert.equal(pdfActiveGroups.length,16,'PDF should include all 16 active pre-flight group headings.');
+const pdfFirstCheckpoint=pdfActiveCheckpoints[0];
+const pdfAnswers={[pdfFirstCheckpoint.id]:{status:'Pass',remarks:'PDF mapping verification remark',photos:[{dataUrl:'data:image/png;base64,TEST'}]},'p001-r0001':{status:'Fail',remarks:'Archived checkpoint must not appear'}};
+const pdfBasicInfo={uavName:'YETI Test UAV',uavId:'YETI-01',trialPhase:'Phase A',trialStage:'Stage B',trialPlace:'Bengaluru Test Site',trialDate:'2026-12-31'};
+const pdfObservations={
+  'fti-ongoing-flight-check':[{id:'ongoing-1',remarks:'Ongoing observation mapped correctly',photos:[{dataUrl:'data:image/png;base64,ONGOING'}]}],
+  'fti-post-flight-check':[{id:'post-1',remarks:'Post-flight observation mapped correctly',photos:[{dataUrl:'data:image/png;base64,POST'}]}]
+};
+const pdfSignature={image:'data:image/png;base64,SIGNATURE'};
+const pdfEsc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const rendererStart=js.indexOf('function renderLivePdf(){');
+const rendererEnd=js.indexOf('\\nlet ftiZoom=',rendererStart);
+assert(rendererStart>=0&&rendererEnd>rendererStart,'Live PDF renderer function must be available for runtime mapping verification.');
+const rendererSource=js.slice(rendererStart,rendererEnd);
+vm.runInNewContext(rendererSource+'\\nrenderLivePdf();',{
+  $:id=>id==='ftiPdfDocument'?pdfDoc:null,
+  active:pdfActive,
+  published:data,
+  answers:pdfAnswers,
+  basicInfo:pdfBasicInfo,
+  observations:pdfObservations,
+  signatureInfo:pdfSignature,
+  esc:pdfEsc
+});
+const pdfHtml=pdfDoc.innerHTML;
+assert.equal((pdfHtml.match(/class="fti-report-section/g)||[]).length,5,'PDF must render four configured sections plus Signature.');
+const pdfSectionHeadings=['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check','Signature'];
+let pdfPreviousHeading=-1;
+for(const heading of pdfSectionHeadings){const position=pdfHtml.indexOf('<h3>'+pdfEsc(heading)+'</h3>');assert(position>pdfPreviousHeading,'PDF section missing or out of order: '+heading);pdfPreviousHeading=position;}
+assert.equal((pdfHtml.match(/<tr><td>/g)||[]).length,63,'PDF must render every active pre-flight checkpoint exactly once.');
+for(const group of pdfActiveGroups)assert(pdfHtml.includes('<h4>'+pdfEsc(group)+'</h4>'),'PDF is missing active pre-flight group: '+group);
+assert(pdfHtml.includes('YETI Test UAV')&&pdfHtml.includes('YETI-01')&&pdfHtml.includes('Phase A')&&pdfHtml.includes('Stage B')&&pdfHtml.includes('Bengaluru Test Site')&&pdfHtml.includes('2026-12-31'),'All six basic-information fields must map into the PDF.');
+assert(pdfHtml.includes('PDF mapping verification remark')&&pdfHtml.includes('data:image/png;base64,TEST'),'Pre-flight status, remarks and photo evidence must map into the PDF.');
+assert(pdfHtml.includes('Ongoing observation mapped correctly')&&pdfHtml.includes('data:image/png;base64,ONGOING'),'Ongoing-flight remarks and photo evidence must map into the PDF.');
+assert(pdfHtml.includes('Post-flight observation mapped correctly')&&pdfHtml.includes('data:image/png;base64,POST'),'Post-flight remarks and photo evidence must map into the PDF.');
+assert(pdfHtml.includes('data:image/png;base64,SIGNATURE'),'Checker / Reviewer signature must map into the PDF.');
+assert(!pdfHtml.includes('Archived checkpoint must not appear')&&!pdfHtml.includes('UAV Total weight'),'Archived checkpoints must not leak into the PDF.');
+assert(pdfHtml.includes('<h1>'+pdfEsc(data.title)+'</h1>'),'PDF cover title must match the published 01C title.');
+console.log('01C live PDF renderer runtime check passed: all five sections, six basic fields, 16 active groups, 63 active checkpoints, observations, evidence and signature are mapped.');
