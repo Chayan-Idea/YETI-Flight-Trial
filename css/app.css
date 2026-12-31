@@ -540,3 +540,18 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #ftiPdfDocument .fti-report-observation-remarks{white-space:pre-wrap;overflow-wrap:anywhere;color:#263746;font-size:11px;line-height:1.5}
 #ftiPdfDocument .fti-report-observation .fti-report-evidence{margin-top:9px;display:flex;flex-wrap:wrap;gap:8px}
 #ftiPdfDocument .fti-report-observation .fti-report-evidence img{width:120px;height:88px;object-fit:contain;border:1px solid #d5e0e9;border-radius:4px;background:#fff}
+
+#ftiSectionsHost .fti-signature-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:18px}
+#ftiSectionsHost .fti-signature-input-grid>label,#ftiSectionsHost .fti-signature-upload{display:grid;gap:7px;color:#173b5e;font-size:13px;font-weight:700;min-width:0}
+#ftiSectionsHost .fti-signature-input-grid input:not([type=file]){box-sizing:border-box;width:100%;min-height:42px;border:1px solid #bdcbd8;border-radius:7px;background:#fff;padding:9px 11px;color:#172b40;font:inherit;font-weight:500}
+#ftiSectionsHost .fti-signature-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ftiSectionsHost .fti-signature-preview img{width:180px;height:72px;object-fit:contain;border:1px solid #d5e0e9;border-radius:5px;background:#fff}
+#ftiSectionsHost .fti-signature-preview button{border:1px solid #c5d3df;border-radius:6px;background:#fff;color:#34536d;padding:6px 10px;cursor:pointer}
+#ftiPdfDocument .fti-report-signature-section{break-inside:avoid}
+#ftiPdfDocument .fti-report-signature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;border:1px solid #d3dfe8;border-radius:7px;padding:14px;background:#fbfdff}
+#ftiPdfDocument .fti-report-signature-grid>div{display:grid;gap:6px;min-width:0}
+#ftiPdfDocument .fti-report-signature-grid span{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#647789}
+#ftiPdfDocument .fti-report-signature-grid b{font-size:11px;color:#1d3448;overflow-wrap:anywhere}
+#ftiPdfDocument .fti-report-signature-mark img{width:190px;height:70px;object-fit:contain;object-position:left center}
+#ftiPdfDocument .fti-report-signature-empty{font-weight:400;color:#718091!important}
+@media(max-width:640px){#ftiSectionsHost .fti-signature-input-grid{grid-template-columns:1fr}}
