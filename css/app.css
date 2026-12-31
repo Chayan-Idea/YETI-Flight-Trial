@@ -405,3 +405,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
  #ftiLivePdfPanel .fti-report-section{break-inside:auto}#ftiLivePdfPanel .fti-report-subsection h4,#ftiLivePdfPanel .fti-report-subsection thead{break-after:avoid}
  #ftiLivePdfPanel .fti-report-subsection tr{break-inside:avoid}
 }
+
+.fti-report-empty{margin:0;padding:16px 12px;border:1px dashed #b9cad9;border-top:0;background:#f8fafc;color:#68798b;font-style:italic;font-size:10px}
+.fti-report-preflight-detail>.fti-report-subsection:first-child{margin-top:0}

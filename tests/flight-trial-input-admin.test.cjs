@@ -26,3 +26,4 @@ assert(css.includes('.fti-report-document'));
 assert(css.includes('@media print'));
 assert(css.includes('.fti-pdf-expanded'));
 console.log('Flight Trial Input nested editor and live PDF preview checks passed.');
+assert(js.includes("title:'Pre-Flight Checks'"));assert(js.includes("title:'Ongoing Flight Checks'"));assert(js.includes("title:'Post Flight Check'"));assert(js.includes('Ongoing flight check items have not been configured yet.'));assert(js.includes('Post-flight check items have not been configured yet.'));assert(css.includes('.fti-report-empty'));
