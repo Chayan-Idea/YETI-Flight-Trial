@@ -164,3 +164,8 @@ assert(!js.includes('data-fti-signature="name"'));
 assert(!js.includes('data-fti-signature="designation"'));
 assert(!js.includes('data-fti-signature="date"'));
 assert(js.includes("signatureInfo.image?'1/1 recorded':'0/1 recorded'"));
+
+assert(!js.includes('fti-report-meta'));
+assert(!js.includes('fti-report-summary'));
+assert(!js.includes('Live inspection record'));
+assert(!js.includes('Generated from the published checklist structure'));
