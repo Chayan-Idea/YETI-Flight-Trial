@@ -486,3 +486,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #ftiSectionsHost .fti-admin-actions button[data-fti^="move-checkpoint-"]{min-height:32px;padding:5px 11px;border:1px solid #b8cddd;border-radius:7px;background:#fff;color:#17466d;font-size:12px;font-weight:700;cursor:pointer}
 #ftiSectionsHost .fti-admin-actions button[data-fti^="move-checkpoint-"]:disabled{opacity:.42;cursor:not-allowed}
 #ftiSectionsHost .fti-admin-actions button[data-fti^="move-checkpoint-"]:not(:disabled):hover{background:#dceaf7;border-color:#2b83b9}
+
+#ftiSectionsHost .fti-main-order-actions button[data-fti="add-group"]{min-height:34px;padding:6px 12px;border:1px solid #9ebbd0;border-radius:7px;background:#fff;color:#17466d;font-size:13px;font-weight:700;cursor:pointer}
+#ftiSectionsHost .fti-main-order-actions button[data-fti="add-group"]:hover{background:#dceaf7;border-color:#2b83b9}
