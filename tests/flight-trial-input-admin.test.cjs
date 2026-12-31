@@ -128,9 +128,9 @@ assert(css.includes('#ftiSectionsHost .fti-observation-card'));
 assert(css.includes('#ftiPdfDocument .fti-report-observation'));
 
 assert(js.includes('class="fti-main-section fti-signature-section"'));
-assert(js.includes('data-fti-signature="name"'));
-assert(js.includes('data-fti-signature="designation"'));
-assert(js.includes('data-fti-signature="date"'));
+assert(!js.includes('data-fti-signature="name"'));
+assert(!js.includes('data-fti-signature="designation"'));
+assert(!js.includes('data-fti-signature="date"'));
 assert(js.includes('data-fti-signature-pad'));
 assert(js.includes('data-fti-clear-signature'));
 assert(js.includes("localStorage.setItem(SIGNATURE_KEY,JSON.stringify(signatureInfo))"));
@@ -159,3 +159,8 @@ assert(js.includes('fti-main-toggle'));
 assert(js.includes("host.querySelectorAll('details.fti-main-section[open]')"));
 assert(css.includes('#ftiSectionsHost details.fti-main-section'));
 assert(css.includes('details.fti-main-section[open]>.fti-main-heading .fti-main-toggle'));
+
+assert(!js.includes('data-fti-signature="name"'));
+assert(!js.includes('data-fti-signature="designation"'));
+assert(!js.includes('data-fti-signature="date"'));
+assert(js.includes("signatureInfo.image?'1/1 recorded':'0/1 recorded'"));
