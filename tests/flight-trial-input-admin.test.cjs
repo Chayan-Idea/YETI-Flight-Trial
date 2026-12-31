@@ -185,3 +185,10 @@ assert(js.includes('alt="Captured checker or reviewer signature"'));
 assert(js.includes('Not signed'));
 assert(css.includes('max-height:112px'));
 assert(css.includes('object-fit:contain'));
+
+assert(js.includes('class="fti-report-cover-top"'));
+assert(js.includes('class="fti-report-logo"'));
+assert(js.includes('src="assets/ideaforge-logo.png"'));
+assert(js.includes('alt="ideaForge logo"'));
+assert(css.includes('#ftiPdfDocument .fti-report-logo'));
+assert(css.includes('justify-content:space-between'));
