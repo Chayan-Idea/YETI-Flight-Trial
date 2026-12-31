@@ -244,3 +244,11 @@ assert(js.includes("setPublishStatus('success','Published successfully'"));
 assert(js.includes('updatePublishedMeta(published)'));
 assert(css.includes('.fti-github-publish-status.is-success'));
 console.log('01D GitHub upload handoff, five-second publication polling and green revision status checks passed.');
+
+assert(js.includes("a.download='flight-trial-input.json'"));
+assert(js.includes("https://github.com/Chayan-Idea/YETI-Flight-Trial/upload/main/data"));
+assert(js.includes('GitHub Upload files tab'));
+assert(!js.includes('/edit/main/data/flight-trial-input.json'));
+assert(html.includes('Upload files page in the <code>data/</code> folder'));
+assert(html.includes('/upload/main/data'));
+console.log('01D exact-name JSON download and GitHub Upload files handoff checks passed.');
