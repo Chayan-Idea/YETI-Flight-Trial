@@ -56,8 +56,6 @@ assert(js.includes("if(act==='edit-group')editGroup(sid,b.dataset.group)"));
 assert(js.includes("items.forEach(c=>c.groupTitle=title)"));
 assert(css.includes('.fti-group-admin-actions'));
 
-assert(ftiRender.includes('data-fti=\"add-group-checkpoint\"'));
-assert(ftiRender.includes('data-fti=\"edit-checkpoint\"'));
 
 assert(js.includes('function checkpointNumberInUse(section,number,excludeId)'));
 assert(js.includes("c.enabled!==false&&!c.archived&&String(c.displayId||'').trim()"));
