@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
   "checklistId": "YETI_FLIGHT_TRIAL_INPUT",
-  "title": "Flight Trial Input",
-  "revision": 3,
+  "title": "Flight Trial Inspection & Observation Record",
+  "revision": 4,
   "publication": {
     "status": "published",
     "policy": "preview-and-publish",
-    "publishedAt": "2026-12-31T09:33:40.448Z",
-    "publishedBy": "YETI Admin"
+    "publishedAt": "2026-12-31T13:00:00+05:30",
+    "publishedBy": "YETI Admin · 01D restoration"
   },
   "lifecycle": {
     "deletionPolicy": "disable-archive",
@@ -38,8 +38,8 @@
           "remarksEnabled": true,
           "photoEvidenceEnabled": true,
           "mandatory": true,
-          "enabled": false,
-          "archived": true,
+          "enabled": true,
+          "archived": false,
           "order": 1,
           "sourceSectionId": "dac-section-01",
           "sourceSectionHeading": "UAV Specification",
@@ -1103,15 +1103,15 @@
           "remarksEnabled": true,
           "photoEvidenceEnabled": false,
           "mandatory": true,
-          "enabled": true,
-          "archived": false,
+          "enabled": false,
+          "archived": true,
           "order": 2
         }
       ]
     },
     {
       "id": "fti-ongoing-flight-check",
-      "title": "Ongoing Flight Check",
+      "title": "On-Flight Observations",
       "order": 3,
       "enabled": true,
       "subsections": [],
@@ -1119,7 +1119,7 @@
     },
     {
       "id": "fti-post-flight-check",
-      "title": "Post Flight Check",
+      "title": "Post Flight Observations",
       "order": 4,
       "enabled": true,
       "subsections": [],

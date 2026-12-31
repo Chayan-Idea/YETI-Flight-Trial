@@ -1,9 +1,9 @@
 const fs=require('fs'),assert=require('assert');
 const css=fs.readFileSync('css/app.css','utf8'),html=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('js/flight-trial-input.js','utf8'),data=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
 assert.equal(data.sections.length,4);
-assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check']);
+assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','On-Flight Observations','Post Flight Observations']);
 assert(data.sections.every(s=>(s.subsections||[]).length===0));
-assert.equal(data.sections[1].checkpoints.length,68);
+assert.equal(data.sections[1].checkpoints.length,68,'Archived checkpoints are retained for audit history.');
 assert.equal(data.sections[1].checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,63);
 assert(html.includes('id="ftiSectionsHost"'));
 assert.equal((html.match(/id="ftiSectionsHost"/g)||[]).length,1);
@@ -140,8 +140,8 @@ assert(js.includes('signatureInfo.image'));
 assert(css.includes('#ftiSectionsHost .fti-signature-canvas'));
 assert(css.includes('#ftiPdfDocument .fti-report-signature-grid'));
 
-assert(data.sections.find(s=>s.id==='fti-ongoing-flight-check').title==='Ongoing Flight Check');
-assert(data.sections.find(s=>s.id==='fti-post-flight-check').title==='Post Flight Check');
+assert(data.sections.find(s=>s.id==='fti-ongoing-flight-check').title==='On-Flight Observations');
+assert(data.sections.find(s=>s.id==='fti-post-flight-check').title==='Post Flight Observations');
 
 assert(js.includes('data-fti-signature-pad'));
 assert(js.includes('data-fti-clear-signature'));
@@ -201,12 +201,23 @@ assert(js.includes("signatureWasOpen=host.querySelector('details.fti-signature-s
 assert(js.includes("signatureWasOpen?' open':''"));
 
 assert(html.includes('Flight Trial Inspection &amp; Observation Record'));
-assert(html.includes('01D · FLIGHT TRIAL'));
-assert(html.includes('Inspection &amp; Observation Record'));
-assert(!html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
+assert(html.includes('01D · FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
+assert(html.includes('<h2 id="flightTrialInputHeading">Flight Trial Inspection &amp; Observation Record</h2>'));
+assert(html.includes('FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(html.includes('Flight Trial Inspection and Observation Record sections'));
 assert(js.includes("data.title||'Flight Trial Inspection & Observation Record'"));
-assert(data.title==='Flight Trial Input');
+assert(data.title==='Flight Trial Inspection & Observation Record');
+assert.equal(data.revision,4);
+assert.equal(data.sections[2].title,'On-Flight Observations');
+assert.equal(data.sections[3].title,'Post Flight Observations');
+const preflight=data.sections.find(s=>s.id==='fti-preflight-checks');
+const originalWeight=preflight.checkpoints.find(c=>c.id==='p001-r0001');
+const replacementWeight=preflight.checkpoints.find(c=>c.id==='fti-checkpoint-myb5nyqt-vytb');
+assert.equal(originalWeight.description,'UAV Total weight');
+assert(originalWeight.enabled!==false&&!originalWeight.archived,'Original UAV Total weight checkpoint must be active.');
+assert(replacementWeight.enabled===false&&replacementWeight.archived,'Later duplicate UAV Weight entry must remain archived.');
+assert.equal(preflight.checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,63,'Preserve all 63 active pre-flight checkpoints.');
+assert.equal(preflight.checkpoints.length,68,'Retain archived checkpoint history without displaying it.');
 assert(!html.includes('<strong>Flight Trial Input</strong>'));
 
 assert.match(css,/@page\s*\{\s*size:A4 portrait;\s*margin:12mm\s*\}/);
