@@ -675,3 +675,58 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 
 /* 01D GitHub JSON publication status */
 .fti-github-publish-status{flex:1 0 100%;margin:10px 0 2px;padding:12px 14px;border:1px solid #cbd9e5;border-radius:8px;background:#f5f9fd;color:#29435b}.fti-github-status-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.fti-github-status-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#d18b2c;box-shadow:0 0 0 3px #f6ead7}.fti-github-status-revision{margin-left:auto;color:#526a80;font-size:12px;font-weight:700}.fti-github-publish-status p{margin:7px 0 0;font-size:13px;color:#536b80}.fti-github-publish-status .fti-github-status-meta{font-size:12px;font-weight:700}.fti-github-publish-status a{display:inline-block;margin-top:8px;color:#1769aa;font-weight:700}.fti-github-publish-status.is-success{border-color:#9acdb0;background:#effaf3;color:#17623a}.fti-github-publish-status.is-success .fti-github-status-dot{background:#209653;box-shadow:0 0 0 3px #d9f2e3}.fti-github-publish-status.is-error{border-color:#e5b2a8;background:#fff6f3}.fti-github-publish-status.is-error .fti-github-status-dot{background:#c34b3b;box-shadow:0 0 0 3px #f8dfda}@media(max-width:650px){.fti-github-status-revision{margin-left:0;width:100%}}
+
+
+/* Flight Trial Inspection & Observation Record — compact publication dashboard */
+.flight-trial-input-admin-toolbar{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  gap:10px 14px;
+  margin:12px 0 16px;
+}
+.flight-trial-input-admin-toolbar[hidden]{display:none!important}
+.flight-trial-input-admin-toolbar>.fti-publish-guidance{grid-column:1/-1;min-width:0;flex-basis:auto}
+.flight-trial-input-admin-toolbar>.fti-github-publish-status{
+  grid-column:1;
+  min-width:0;
+  width:100%;
+  min-height:0;
+  height:auto;
+  margin:0;
+  padding:13px 16px;
+  flex:initial;
+  align-self:start;
+}
+.flight-trial-input-admin-toolbar .fti-github-status-line{min-height:24px}
+.flight-trial-input-admin-toolbar .fti-github-status-revision{margin-left:auto}
+.flight-trial-input-admin-toolbar .fti-admin-controls{
+  grid-column:2;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  align-content:flex-start;
+  gap:8px;
+  min-width:0;
+  align-self:start;
+}
+.flight-trial-input-admin-toolbar .fti-admin-controls button{
+  min-height:38px;
+  height:auto;
+  white-space:nowrap;
+  align-self:flex-start;
+}
+.flight-trial-input-admin-toolbar .fti-github-publish-status p{line-height:1.45}
+@media(max-width:760px){
+  .flight-trial-input-admin-toolbar{grid-template-columns:minmax(0,1fr);gap:9px}
+  .flight-trial-input-admin-toolbar>.fti-publish-guidance,
+  .flight-trial-input-admin-toolbar>.fti-github-publish-status,
+  .flight-trial-input-admin-toolbar .fti-admin-controls{grid-column:1}
+  .flight-trial-input-admin-toolbar .fti-admin-controls{justify-content:flex-start}
+  .flight-trial-input-admin-toolbar .fti-github-status-revision{margin-left:0;width:auto}
+}
+@media(max-width:480px){
+  .flight-trial-input-admin-toolbar .fti-admin-controls button{white-space:normal;flex:1 1 auto}
+  .flight-trial-input-admin-toolbar>.fti-github-publish-status{padding:11px 12px}
+}
