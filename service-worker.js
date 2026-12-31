@@ -1,4 +1,4 @@
-const CACHE='yeti-flight-trial-shell-v345';
+const CACHE='yeti-flight-trial-shell-v346';
 const SHELL=[
  './',
  './index.html',
@@ -14,10 +14,6 @@ const SHELL=[
  './css/yeti-aerospace-visuals.css',
  './css/flight-log-analyzer.css',
  './css/flight-trial-sop-reader.css',
- './js/daily-airworthiness-template.js',
- './js/daily-airworthiness-checklist-store.js',
- './data/daily-airworthiness-checklist.json',
- './js/daily-airworthiness-pdf-manifest.js',
  './js/loading-unloading-pdf-manifest.js',
  './js/loading-unloading-pdf-bootstrap.js',
  './js/loading-unloading-pdf-admin.js',
@@ -86,7 +82,7 @@ self.addEventListener('fetch',event=>{
  // Published SOP, checklist and publication data are always network-first.
  // This makes the GitHub Pages revision authoritative on every device after
  // refresh; cached data is only a fallback when the Pages origin is unreachable.
- if(pathname.endsWith('/data/flight-trial-sop.json')||pathname.endsWith('/data/sop-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-publication-status.json')||pathname.endsWith('/data/daily-airworthiness-checklist.json')||pathname.endsWith('/data/loading-unloading-publication-status.json')||pathname.endsWith('/data/flight-trial-input.json')){
+ if(pathname.endsWith('/data/flight-trial-sop.json')||pathname.endsWith('/data/sop-publication-status.json')||pathname.endsWith('/data/loading-unloading-publication-status.json')||pathname.endsWith('/data/flight-trial-input.json')){
   event.respondWith(fetch(new Request(req,{cache:'no-store'})).then(response=>{
    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(new URL(requestUrl.pathname,self.location.origin).href,copy));}
    return response;
