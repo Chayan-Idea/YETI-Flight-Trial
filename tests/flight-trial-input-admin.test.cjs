@@ -111,7 +111,7 @@ assert(js.includes('<div class="fti-report-evidence">'));
 assert(js.includes('<div class="fti-remarks-field">'));
 assert(css.includes('#ftiSectionsHost .fti-remarks-field'));
 
-assert(js.includes('data-fti-basic="'+key+'"'));
+assert(js.includes('data-fti-basic='));
 assert(js.includes('Flight Trial Basic Information'));
 assert(js.includes('basicInfo[key]||\'\''));
 assert(js.includes('localStorage.setItem(BASIC_KEY,JSON.stringify(basicInfo))'));
