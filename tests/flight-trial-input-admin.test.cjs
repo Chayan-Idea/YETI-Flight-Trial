@@ -142,3 +142,12 @@ assert(css.includes('#ftiPdfDocument .fti-report-signature-grid'));
 
 assert(data.sections.find(s=>s.id==='fti-ongoing-flight-check').title==='On-Flight Observations');
 assert(data.sections.find(s=>s.id==='fti-post-flight-check').title==='Post Flight Observations');
+
+assert(js.includes('data-fti-signature-pad'));
+assert(js.includes('data-fti-clear-signature'));
+assert(js.includes('function initSignaturePad()'));
+assert(js.includes("canvas.toDataURL('image/png')"));
+assert(js.includes("canvas.setPointerCapture(e.pointerId)"));
+assert(!js.includes('data-fti-signature-photo'));
+assert(css.includes('#ftiSectionsHost .fti-signature-canvas'));
+assert(css.includes('touch-action:none'));
