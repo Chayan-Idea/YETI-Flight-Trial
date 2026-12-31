@@ -373,3 +373,35 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 .fti-user-fields select,.fti-user-fields input{min-height:48px;width:100%;padding:10px 13px;border:1px solid #cbd7e1;border-radius:8px;background:#f8fbfd;color:#21374c;font:inherit}
 .fti-user-fields input::placeholder{color:#8795a2}.fti-admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0 74px}
 @media(max-width:650px){.fti-user-fields{grid-template-columns:1fr;margin-left:0}.fti-admin-actions{margin-left:0}.fti-summary-actions{flex-basis:100%}.fti-record-count{margin-left:0}.fti-main-heading{align-items:flex-start}}
+
+/* 01D live PDF-style engineering report */
+.fti-live-pdf-panel{margin:22px 0 8px;border:1px solid #c7d6e4;border-radius:12px;background:#eaf0f6;overflow:hidden}
+.fti-live-pdf-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;background:#f7faff;border-bottom:1px solid #d1dce7}
+.fti-live-pdf-header h3{margin:3px 0;color:#123b70;font-size:19px}.fti-live-pdf-header p{margin:3px 0 0;color:#637487;font-size:13px}
+.fti-pdf-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fti-pdf-toolbar button{min-width:42px;min-height:40px;padding:8px 12px;border:1px solid #b9cadd;border-radius:7px;background:#fff;color:#174f7d;font-weight:750;cursor:pointer}.fti-pdf-toolbar button:hover{background:#e7f1fa}.fti-pdf-toolbar #ftiPdfZoomLevel{min-width:52px;text-align:center;color:#174f7d;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}.fti-pdf-toolbar .fti-pdf-print{background:#1769aa;color:#fff;border-color:#1769aa}
+.fti-live-pdf-viewport{height:min(850px,78vh);min-height:480px;overflow:auto;padding:24px;overscroll-behavior:contain;background:#dfe6ee}
+.fti-live-pdf-stage{width:100%;transform-origin:top center;transition:transform .15s ease}
+.fti-report-document{width:min(100%,794px);min-height:1123px;margin:0 auto;padding:46px 48px;background:#fff;color:#1c2d3e;box-shadow:0 5px 22px #1c35501c;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.45}
+.fti-report-cover{padding:0 0 22px;border-bottom:3px solid #1769aa}.fti-report-brand{color:#123b70;font-weight:900;letter-spacing:.09em;font-size:12px}.fti-report-kicker{margin-top:34px;color:#39769f;font-size:10px;font-weight:800;letter-spacing:.14em}.fti-report-cover h1{margin:8px 0;color:#123b70;font-size:29px;line-height:1.15}.fti-report-cover>p{margin:0;color:#65778a;font-size:13px}
+.fti-report-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px}.fti-report-meta>div{padding:10px;background:#f1f6fb;border:1px solid #d8e3ed;border-radius:5px}.fti-report-meta span,.fti-report-summary span{display:block;color:#637487;font-size:9px;text-transform:uppercase;letter-spacing:.07em}.fti-report-meta b{display:block;margin-top:4px;color:#173b5d;font-size:10px}
+.fti-report-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 22px}.fti-report-summary>div{padding:10px;border:1px solid #d7e2ec;border-radius:5px;background:#f7faff}.fti-report-summary b{display:block;margin-top:4px;color:#123b70;font-size:17px}
+.fti-report-section{margin:18px 0;break-inside:auto}.fti-report-section>h3{margin:0 0 9px;padding:9px 11px;background:#e8f1fa;border-left:4px solid #287db3;color:#123b70;font-size:14px;break-after:avoid}.fti-report-subsection{margin:12px 0;break-inside:auto}.fti-report-subsection h4{margin:0;padding:7px 9px;background:#f2f6fa;border:1px solid #d7e1ea;border-bottom:0;color:#264d70;font-size:11px;break-after:avoid}
+.fti-report-subsection table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px}.fti-report-subsection th{padding:7px 6px;background:#dceaf7;color:#173b5d;text-align:left;border:1px solid #b9cad9;font-size:9px}.fti-report-subsection td{padding:7px 6px;vertical-align:top;border:1px solid #d3dde6;overflow-wrap:anywhere}.fti-report-subsection tbody tr:nth-child(even){background:#f8fafc}.fti-report-no{width:9%}.fti-report-status{width:18%}
+.fti-status-chip{display:inline-block;padding:3px 6px;border-radius:4px;font-size:8px;font-weight:800;text-transform:uppercase}.fti-status-chip.pass{background:#e0f2e7;color:#17623a}.fti-status-chip.fail{background:#fde7e7;color:#a3232b}.fti-status-chip.na{background:#e9edf2;color:#536273}.fti-status-chip.pending{background:#edf2f7;color:#657487}
+.fti-report-footer{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:9px;border-top:1px solid #ccd8e3;color:#718092;font-size:8px}
+.fti-pdf-footnote{margin:0;padding:9px 14px;color:#5e7083;font-size:11px;background:#f6f9fc}
+.fti-live-pdf-panel.fti-pdf-expanded{position:fixed!important;inset:0!important;z-index:100000!important;margin:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;display:flex!important;flex-direction:column!important;background:#e8edf3}
+.fti-pdf-expanded .fti-live-pdf-header{flex:0 0 auto}.fti-pdf-expanded .fti-live-pdf-viewport{flex:1 1 auto;height:auto;min-height:0}.fti-pdf-expanded .fti-pdf-footnote{flex:0 0 auto}
+@media(max-width:650px){.fti-live-pdf-viewport{padding:10px;min-height:400px}.fti-report-document{padding:25px 20px;min-height:900px}.fti-report-cover h1{font-size:23px}.fti-report-meta{grid-template-columns:1fr}.fti-report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.fti-pdf-toolbar{width:100%}.fti-pdf-toolbar button{min-height:44px}.fti-pdf-toolbar .fti-pdf-print{flex:1}}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ body *{visibility:hidden!important}
+ #ftiLivePdfPanel,#ftiLivePdfPanel *{visibility:visible!important}
+ #ftiLivePdfPanel{position:absolute!important;inset:0!important;width:100%!important;margin:0!important;border:0!important;border-radius:0!important;background:#fff!important;overflow:visible!important}
+ #ftiLivePdfPanel .fti-live-pdf-header,#ftiLivePdfPanel .fti-pdf-footnote{display:none!important}
+ #ftiLivePdfPanel .fti-live-pdf-viewport{height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;background:#fff!important}
+ #ftiLivePdfPanel .fti-live-pdf-stage{width:100%!important;transform:none!important}
+ #ftiLivePdfPanel .fti-report-document{width:100%!important;min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;font-size:9pt!important}
+ #ftiLivePdfPanel .fti-report-section{break-inside:auto}#ftiLivePdfPanel .fti-report-subsection h4,#ftiLivePdfPanel .fti-report-subsection thead{break-after:avoid}
+ #ftiLivePdfPanel .fti-report-subsection tr{break-inside:avoid}
+}
