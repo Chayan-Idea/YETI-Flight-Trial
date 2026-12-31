@@ -15,11 +15,13 @@ const renderRows=items=>(items||[]).filter(c=>c.enabled!==false&&!c.archived).sl
 const renderTable=items=>items&&items.some(c=>c.enabled!==false&&!c.archived)?'<table><thead><tr><th class="fti-report-no">No.</th><th>Checkpoint</th><th class="fti-report-status">Status</th><th>Remarks / observations</th></tr></thead><tbody>'+renderRows(items)+'</tbody></table>':'<p class="fti-report-empty">No active checkpoints configured.</p>';
 const body=sections.map(section=>{
 const subs=(section.subsections||[]).filter(x=>x.enabled!==false&&!x.archived).slice().sort((a,b)=>(a.order||0)-(b.order||0));
-const direct=section.checkpoints||[];
-const directMarkup=direct.length?'<section class="fti-report-subsection"><h4>'+esc(section.checkpointGroupTitle||'Checkpoints')+'</h4>'+renderTable(direct)+'</section>':'';
+const direct=(section.checkpoints||[]).filter(c=>c.enabled!==false&&!c.archived).slice().sort((a,b)=>(a.order||0)-(b.order||0));
+const groups=[];direct.forEach(item=>{const title=item.groupTitle||'';let group=groups.find(g=>g.title===title);if(!group){group={title,items:[]};groups.push(group)}group.items.push(item)});
+const directMarkup=groups.map(group=>(group.title?'<h4>'+esc(group.title)+'</h4>':'')+renderTable(group.items)).join('');
 const subMarkup=subs.map(sub=>'<section class="fti-report-subsection"><h4>'+esc(sub.title||sub.name||'Untitled subsection')+'</h4>'+renderTable(sub.checkpoints||[])+'</section>').join('');
-const nestedMarkup=subMarkup||(!directMarkup?'<p class="fti-report-empty">No active subsections or checkpoints configured.</p>':'');
-return '<section class="fti-report-section"><h3>'+esc(section.title||section.name||'Untitled section')+'</h3>'+directMarkup+nestedMarkup+'</section>';
+const legacyMarkup=!direct.length?subMarkup:'';
+const nestedMarkup=directMarkup||legacyMarkup||'<p class="fti-report-empty">No active checkpoints configured.</p>';
+return '<section class="fti-report-section"><h3>'+esc(section.title||section.name||'Untitled section')+'</h3>'+nestedMarkup+'</section>';
 }).join('')||'<p class="fti-report-empty">No active sections configured in the published checklist JSON.</p>';
 doc.innerHTML='<header class="fti-report-cover"><div class="fti-report-brand">ideaForge · YETI FLIGHT TRIAL</div><div class="fti-report-kicker">ENGINEERING CHECKLIST RECORD</div><h1>'+esc(data.title||'Flight Trial Input Report')+'</h1><p>Live inspection record · Generated from the published checklist structure</p><div class="fti-report-meta"><div><span>Document</span><b>'+esc(data.checklistId||'01D — Flight Trial Input')+'</b></div><div><span>Revision</span><b>JSON Rev. '+esc(data.revision||'—')+'</b></div><div><span>Generated</span><b>'+esc(new Date().toLocaleString())+'</b></div></div></header><section class="fti-report-summary"><div><span>Recorded</span><b>'+recorded+' / '+total+'</b></div><div><span>Pass</span><b>'+passed+'</b></div><div><span>Fail</span><b>'+failed+'</b></div><div><span>Not Available</span><b>'+notAvailable+'</b></div></section>'+body+'<footer class="fti-report-footer"><span>YETI Flight Trial · '+esc(data.checklistId||'01D')+'</span><span>Generated from live checklist inputs · Page content is subject to review</span></footer>';
 }
