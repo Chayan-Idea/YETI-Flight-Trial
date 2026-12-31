@@ -241,8 +241,8 @@ jobs:
             if curl --fail --silent --show-error --location "$SITE_URL" -o /tmp/yeti-live-index.html 2>/dev/null \
               && grep -q '01A' /tmp/yeti-live-index.html \
               && grep -q '01B' /tmp/yeti-live-index.html \
-              && grep -q '01D' /tmp/yeti-live-index.html \
-              && ! grep -q '01C' /tmp/yeti-live-index.html \
+              && grep -q '01C' /tmp/yeti-live-index.html \
+              && ! grep -q '01D' /tmp/yeti-live-index.html \
               && ! grep -q 'dailyTabBtn' /tmp/yeti-live-index.html \
               && ! grep -q 'dailyChecklistTabPanel' /tmp/yeti-live-index.html \
               && grep -q 'flight-trial-sop-editor.js?v=26' /tmp/yeti-live-index.html \
