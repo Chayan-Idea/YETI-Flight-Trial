@@ -1,4 +1,4 @@
-/* Admin-only Loading-Unloading PDF JSON publisher. Independent from Daily Airworthiness. */
+/* Admin-only Loading-Unloading PDF JSON publisher. */
 (()=>{
  'use strict';
  const panel=document.getElementById('loadingUnloadingPdfAdmin');if(!panel)return;
