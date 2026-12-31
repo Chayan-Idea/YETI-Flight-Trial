@@ -26,4 +26,16 @@ assert(css.includes('.fti-report-document'));
 assert(css.includes('@media print'));
 assert(css.includes('.fti-pdf-expanded'));
 console.log('Flight Trial Input nested editor and live PDF preview checks passed.');
-assert(js.includes("title:'Pre-Flight Checks'"));assert(js.includes("title:'Ongoing Flight Checks'"));assert(js.includes("title:'Post Flight Check'"));assert(js.includes('Ongoing flight check items have not been configured yet.'));assert(js.includes('Post-flight check items have not been configured yet.'));assert(css.includes('.fti-report-empty'));
+
+
+assert(js.includes("section.title||section.name||'Untitled section'"));
+assert(js.includes("sub.title||sub.name||'Untitled subsection'"));
+assert(js.includes("(section.subsections||[])"));
+assert(js.includes("section.checkpoints||[]"));
+assert(js.includes("s.enabled!==false&&!s.archived"));
+assert(js.includes("x.enabled!==false&&!x.archived"));
+assert(js.includes("c.enabled!==false&&!c.archived"));
+assert(!js.includes("title:'Pre-Flight Checks'"));
+assert(!js.includes("title:'Ongoing Flight Checks'"));
+assert(!js.includes("title:'Post Flight Check'"));
+console.log('Flight Trial Input PDF JSON hierarchy source-of-truth checks passed.');
