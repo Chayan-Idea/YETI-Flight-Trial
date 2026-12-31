@@ -151,3 +151,11 @@ assert(js.includes("canvas.setPointerCapture(e.pointerId)"));
 assert(!js.includes('data-fti-signature-photo'));
 assert(css.includes('#ftiSectionsHost .fti-signature-canvas'));
 assert(css.includes('touch-action:none'));
+
+assert(js.includes('details class="fti-main-section"'));
+assert(js.includes('data-fti-main-section='));
+assert(js.includes('openSections.has(section.id)'));
+assert(js.includes('fti-main-toggle'));
+assert(js.includes("host.querySelectorAll('details.fti-main-section[open]')"));
+assert(css.includes('#ftiSectionsHost details.fti-main-section'));
+assert(css.includes('details.fti-main-section[open]>.fti-main-heading .fti-main-toggle'));
