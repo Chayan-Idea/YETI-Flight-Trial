@@ -233,3 +233,14 @@ assert(css.includes('#ftiPdfViewport{touch-action:none'));
 assert(css.includes('transform:none!important'));
 assert(!js.includes("stage.style.transform='scale('+ftiZoom+')'"));
 
+
+assert(html.includes('id="ftiGithubPublishStatus"'));
+assert(html.includes('https://github.com/Chayan-Idea/YETI-Flight-Trial/edit/main/data/flight-trial-input.json'));
+assert(js.includes("window.open(githubUrl,'_blank','noopener')"));
+assert(js.includes('setInterval(pollGithubPublication,5000)'));
+assert(js.includes("localStorage.setItem('yeti-flight-trial-input-pending-revision'"));
+assert(js.includes("latest.publication?.status==='published'"));
+assert(js.includes("setPublishStatus('success','Published successfully'"));
+assert(js.includes('updatePublishedMeta(published)'));
+assert(css.includes('.fti-github-publish-status.is-success'));
+console.log('01D GitHub upload handoff, five-second publication polling and green revision status checks passed.');
