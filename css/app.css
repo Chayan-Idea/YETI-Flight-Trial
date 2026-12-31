@@ -503,3 +503,6 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 #ftiPdfDocument .fti-report-evidence{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;break-inside:avoid}
 #ftiPdfDocument .fti-report-evidence img{width:78px;height:58px;object-fit:contain;border:1px solid #cbd6df;border-radius:3px;background:#fff;break-inside:avoid}
 @media print{#ftiPdfDocument .fti-report-evidence img{width:72px;height:54px}}
+
+#ftiSectionsHost .fti-remarks-field{display:grid;gap:7px;min-width:0}
+#ftiSectionsHost .fti-remarks-field>label{display:grid;gap:5px}
