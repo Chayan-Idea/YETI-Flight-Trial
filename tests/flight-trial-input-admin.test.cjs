@@ -23,3 +23,14 @@ assert(css.includes('.fti-report-table col.fti-col-checkpoint{width:30%}'));
 assert(css.includes('.fti-report-table col.fti-col-status{width:16%}'));
 assert(css.includes('.fti-report-table col.fti-col-remarks{width:42%}'));
 assert(css.includes('.fti-report-table th:nth-child(1),.fti-report-table th:nth-child(3),.fti-report-table td:nth-child(1),.fti-report-table td:nth-child(3){text-align:center}'));
+
+const ftiData=JSON.parse(fs.readFileSync('data/flight-trial-input.json','utf8'));
+const preFlight=ftiData.sections.find(s=>s.title==='Pre Flight Checks');
+const preFlightGroups=[...new Set(preFlight.checkpoints.map(c=>c.groupTitle).filter(Boolean))];
+assert.equal(preFlightGroups.length,16);
+assert(js.includes('class="fti-checkpoint-group"'));
+assert(js.includes('class="fti-group-title"'));
+assert(js.includes('class="fti-group-count"'));
+assert(js.includes('class="fti-report-subsection"><h4>'));
+assert(css.includes('.fti-checkpoint-group>summary'));
+assert(css.includes('.fti-checkpoint-group[open] .fti-group-toggle:before'));
