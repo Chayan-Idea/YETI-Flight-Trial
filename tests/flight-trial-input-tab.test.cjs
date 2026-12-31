@@ -21,3 +21,7 @@ const css=fs.readFileSync('css/app.css','utf8');
 assert(css.includes('.submodule-layout.sidebar-expanded{grid-template-columns:minmax(170px,42vw) minmax(0,1fr)}'),'Expanded sidebar must remain usable on narrow screens.');
 
 assert(nav.includes('Flight Trial Inspection &amp; Observation Record'));
+const workspace=html.slice(html.indexOf('id="flightTrialInputPanel"'),html.indexOf('</section>',html.indexOf('id="flightTrialInputPanel"')));
+assert(workspace.includes('01D · FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
+assert(workspace.includes('<h2 id="flightTrialInputHeading">Flight Trial Inspection &amp; Observation Record</h2>'));
+assert(workspace.includes('Dedicated workspace for flight trial inspections, observations and supporting evidence.'));
