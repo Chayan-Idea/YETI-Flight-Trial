@@ -127,7 +127,7 @@ assert(js.includes('fti-report-observation-remarks'));
 assert(css.includes('#ftiSectionsHost .fti-observation-card'));
 assert(css.includes('#ftiPdfDocument .fti-report-observation'));
 
-assert(js.includes('class="fti-signature-section"'));
+assert(js.includes('class="fti-main-section fti-signature-section"'));
 assert(js.includes('data-fti-signature="name"'));
 assert(js.includes('data-fti-signature="designation"'));
 assert(js.includes('data-fti-signature="date"'));
