@@ -114,3 +114,15 @@ assert(js.includes("['UAV Name','uavName']"));
 assert(js.includes("['Trial Date','trialDate']"));
 assert(css.includes('#ftiSectionsHost .fti-basic-info-grid'));
 assert(css.includes('#ftiPdfDocument .fti-report-basic-grid'));
+
+assert(js.includes("isObservation=['fti-ongoing-flight-check','fti-post-flight-check'].includes(section.id)"));
+assert(js.includes("isObservation?'':'<button type=\"button\" data-fti=\"add-group\""));
+assert(js.includes('data-fti-add-observation='));
+assert(js.includes('data-fti-observation-remarks='));
+assert(js.includes('data-fti-observation-photo='));
+assert(js.includes('data-fti-remove-observation-photo='));
+assert(js.includes("localStorage.setItem(OBS_KEY,JSON.stringify(observations))"));
+assert(js.includes('fti-report-observation-section'));
+assert(js.includes('fti-report-observation-remarks'));
+assert(css.includes('#ftiSectionsHost .fti-observation-card'));
+assert(css.includes('#ftiPdfDocument .fti-report-observation'));
