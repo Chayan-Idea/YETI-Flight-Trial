@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "checklistId": "YETI_FLIGHT_TRIAL_INPUT",
-  "title": "Flight Trial Input",
-  "revision": 5,
+  "title": "Flight Trial Inspection & Observation Record",
+  "revision": 6,
   "publication": {
     "status": "published",
     "policy": "preview-and-publish",
