@@ -115,7 +115,11 @@ assert(js.includes('data-fti-basic='));
 assert(js.includes('Flight Trial Basic Information'));
 assert(js.includes('basicInfo[key]||\'\''));
 assert(js.includes('localStorage.setItem(BASIC_KEY,JSON.stringify(basicInfo))'));
-assert(js.includes('class="fti-report-basic-info"'));
+assert(js.includes("section.id==='fti-flight-trial-basic-information'"));
+assert(js.includes('class="fti-report-section fti-report-basic-section"'));
+assert(!js.includes('class="fti-report-basic-info"'));
+assert(js.includes("return '<section class=\\"fti-report-section fti-report-basic-section\\"><h3>'+esc(section.title||section.name||'Flight Trial Basic Information')"));
+
 assert(js.includes("['UAV Name','uavName']"));
 assert(js.includes("['Trial Date','trialDate']"));
 assert(css.includes('#ftiSectionsHost .fti-basic-info-grid'));
