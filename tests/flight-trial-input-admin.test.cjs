@@ -112,6 +112,10 @@ assert(!js.includes('class="fti-report-basic-info"'));
 
 assert(js.includes("['UAV Name','uavName']"));
 assert(js.includes("['Trial Date','trialDate']"));
+assert(js.includes("['trialRunNumber','Trial Run Number','number']"));
+assert(js.includes("['trialRunTime','Trial Run Time','time']"));
+assert(js.includes("['Trial Run Number','trialRunNumber']"));
+assert(js.includes("['Trial Run Time','trialRunTime']"));
 assert(css.includes('#ftiSectionsHost .fti-basic-info-grid'));
 assert(css.includes('#ftiPdfDocument .fti-report-basic-grid'));
 
@@ -268,7 +272,7 @@ assert.equal(pdfActiveCheckpoints.length,63,'PDF should include all 63 active pr
 assert.equal(pdfActiveGroups.length,16,'PDF should include all 16 active pre-flight group headings.');
 const pdfFirstCheckpoint=pdfActiveCheckpoints[0];
 const pdfAnswers={[pdfFirstCheckpoint.id]:{status:'Pass',remarks:'PDF mapping verification remark',photos:[{dataUrl:'data:image/png;base64,TEST'}]},'p001-r0001':{status:'Fail',remarks:'Archived checkpoint must not appear'}};
-const pdfBasicInfo={uavName:'YETI Test UAV',uavId:'YETI-01',trialPhase:'Phase A',trialStage:'Stage B',trialPlace:'Bengaluru Test Site',trialDate:'2026-12-31'};
+const pdfBasicInfo={uavName:'YETI Test UAV',uavId:'YETI-01',trialPhase:'Phase A',trialStage:'Stage B',trialPlace:'Bengaluru Test Site',trialDate:'2026-12-31',trialRunNumber:'4',trialRunTime:'01:35'};
 const pdfObservations={
   'fti-ongoing-flight-check':[{id:'ongoing-1',remarks:'Ongoing observation mapped correctly',photos:[{dataUrl:'data:image/png;base64,ONGOING'}]}],
   'fti-post-flight-check':[{id:'post-1',remarks:'Post-flight observation mapped correctly',photos:[{dataUrl:'data:image/png;base64,POST'}]}]
@@ -296,7 +300,7 @@ let pdfPreviousHeading=-1;
 for(const heading of pdfSectionHeadings){const position=pdfHtml.indexOf('<h3>'+pdfEsc(heading)+'</h3>');assert(position>pdfPreviousHeading,'PDF section missing or out of order: '+heading);pdfPreviousHeading=position;}
 assert.equal((pdfHtml.match(/<tr><td>/g)||[]).length,63,'PDF must render every active pre-flight checkpoint exactly once.');
 for(const group of pdfActiveGroups)assert(pdfHtml.includes('<h4>'+pdfEsc(group)+'</h4>'),'PDF is missing active pre-flight group: '+group);
-assert(pdfHtml.includes('YETI Test UAV')&&pdfHtml.includes('YETI-01')&&pdfHtml.includes('Phase A')&&pdfHtml.includes('Stage B')&&pdfHtml.includes('Bengaluru Test Site')&&pdfHtml.includes('2026-12-31'),'All six basic-information fields must map into the PDF.');
+assert(pdfHtml.includes('YETI Test UAV')&&pdfHtml.includes('YETI-01')&&pdfHtml.includes('Phase A')&&pdfHtml.includes('Stage B')&&pdfHtml.includes('Bengaluru Test Site')&&pdfHtml.includes('2026-12-31')&&pdfHtml.includes('Trial Run Number')&&pdfHtml.includes('4')&&pdfHtml.includes('Trial Run Time')&&pdfHtml.includes('01:35'),'All eight basic-information fields, including trial run details, must map into the PDF.');
 assert(pdfHtml.includes('PDF mapping verification remark')&&pdfHtml.includes('data:image/png;base64,TEST'),'Pre-flight status, remarks and photo evidence must map into the PDF.');
 assert(pdfHtml.includes('Ongoing observation mapped correctly')&&pdfHtml.includes('data:image/png;base64,ONGOING'),'Ongoing-flight remarks and photo evidence must map into the PDF.');
 assert(pdfHtml.includes('Post-flight observation mapped correctly')&&pdfHtml.includes('data:image/png;base64,POST'),'Post-flight remarks and photo evidence must map into the PDF.');
