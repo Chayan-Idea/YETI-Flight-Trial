@@ -522,3 +522,21 @@ body.pdf-viewer-open{overflow:hidden!important;overscroll-behavior:none}
 
 #ftiPdfDocument .fti-report-basic-section .fti-report-basic-grid{margin-top:12px}
 #ftiPdfDocument .fti-report-basic-section{break-inside:avoid}
+
+#ftiSectionsHost .fti-observations-list{display:grid;gap:14px;padding:16px 18px 4px}
+#ftiSectionsHost .fti-observation-card{border:1px solid #cbd8e3;border-radius:9px;background:#fbfdff;padding:14px 16px;display:grid;gap:12px}
+#ftiSectionsHost .fti-observation-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#173f62}
+#ftiSectionsHost .fti-observation-card-heading strong{font-size:15px}
+#ftiSectionsHost .fti-observation-remove{border:1px solid #c5d3df;border-radius:6px;background:#fff;color:#34536d;padding:6px 10px;cursor:pointer}
+#ftiSectionsHost .fti-observation-remarks{display:grid;gap:7px;color:#173b5e;font-size:13px;font-weight:700}
+#ftiSectionsHost .fti-observation-remarks textarea{width:100%;min-height:82px;box-sizing:border-box;resize:vertical;border:1px solid #bdcbd8;border-radius:7px;background:#fff;padding:10px 12px;color:#172b40;font:500 14px inherit}
+#ftiSectionsHost .fti-observation-evidence{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ftiSectionsHost .fti-observation-evidence .fti-photo-thumbnails{display:flex;gap:8px;flex-wrap:wrap}
+#ftiSectionsHost .fti-observation-add-row{padding:12px 18px 18px}
+#ftiSectionsHost .fti-observation-add-row button{border:1px solid #9fb8cc;border-radius:7px;background:#e8f2fb;color:#17466d;font-weight:700;padding:10px 15px;cursor:pointer}
+#ftiPdfDocument .fti-report-observation-section{display:grid;gap:12px}
+#ftiPdfDocument .fti-report-observation{border:1px solid #d3dfe8;border-radius:7px;padding:12px 14px;background:#fbfdff;break-inside:avoid}
+#ftiPdfDocument .fti-report-observation h4{margin:0 0 8px;color:#17466d;font-size:13px}
+#ftiPdfDocument .fti-report-observation-remarks{white-space:pre-wrap;overflow-wrap:anywhere;color:#263746;font-size:11px;line-height:1.5}
+#ftiPdfDocument .fti-report-observation .fti-report-evidence{margin-top:9px;display:flex;flex-wrap:wrap;gap:8px}
+#ftiPdfDocument .fti-report-observation .fti-report-evidence img{width:120px;height:88px;object-fit:contain;border:1px solid #d5e0e9;border-radius:4px;background:#fff}
