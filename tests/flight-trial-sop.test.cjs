@@ -91,7 +91,7 @@ assert.match(sw,/yeti-flight-trial-shell-v\d+/,'Service-worker shell cache is ve
 assert.match(sw,/pdfjs-dist@4\.10\.38/,'Pinned PDF.js runtime is cached for repeat and offline reader loads');
 assert.match(sw,/unpkg\.com/,'Fallback PDF.js CDN is supported by the service worker');
 assert.match(sw,/Published SOP, checklist and publication data are always network-first/,'published SOP, checklist and publication data use network-first fetching');
-assert.match(sw,/data\\/flight-trial-input\\.json/,'published 01D JSON is fetched from the network on refresh');
+assert(sw.includes("pathname.endsWith('/data/flight-trial-input.json')"),'published 01D JSON is fetched from the network on refresh');
 assert.match(sw,/pathname\.endsWith\('\.pdf'\)/,'PDF files are not served from stale shell cache');
 assert.match(sw,/flight-trial-sop-editor\.js/,'SOP script remains in the application shell');
 console.log('Flight Trial SOP PDF publication and shared-reader checks passed.');
