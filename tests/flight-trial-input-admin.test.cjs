@@ -78,3 +78,10 @@ assert(js.includes('data-fti="move-group-up"'));
 assert(js.includes('data-fti="move-group-down"'));
 assert(js.includes("if(act==='move-group-up')moveGroup(sid,b.dataset.group,-1)"));
 assert(css.includes('.fti-main-order-actions'));
+
+assert(js.includes('function moveCheckpoint(sid,itemId,delta)'));
+assert(js.includes('data-fti="move-checkpoint-up"'));
+assert(js.includes('data-fti="move-checkpoint-down"'));
+assert(js.includes("if(act==='move-checkpoint-up')moveCheckpoint(sid,id,-1)"));
+assert(js.includes("if(act==='move-checkpoint-down')moveCheckpoint(sid,id,1)"));
+assert(css.includes('button[data-fti^="move-checkpoint-"]'));
