@@ -103,3 +103,10 @@ assert(js.includes('class="fti-report-evidence"'));
 assert(js.includes('data-fti-remove-photo'));
 assert(css.includes('#ftiPdfDocument .fti-report-evidence'));
 assert(css.includes('#ftiSectionsHost .fti-photo-add'));
+
+assert(js.includes('data-fti-photo data-item='));
+assert(js.includes('a.photos||[]'));
+assert(js.includes('class="fti-report-remarks-text"'));
+assert(js.includes('<div class="fti-report-evidence">'));
+assert(!js.includes('<label><span class="sr-only">Inspection remarks</span><input data-fti-answer="remarks" data-item="'+esc(item.id)+'" value="'+esc(a.remarks||'')+'" placeholder="Inspection remarks / observations"><span class="fti-photo-evidence-control"><label'));
+assert(css.includes('#ftiSectionsHost .fti-remarks-field'));
