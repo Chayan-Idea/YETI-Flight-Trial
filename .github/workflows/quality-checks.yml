@@ -243,7 +243,8 @@ jobs:
               && grep -q '01B' /tmp/yeti-live-index.html \
               && grep -q '01D' /tmp/yeti-live-index.html \
               && ! grep -q '01C' /tmp/yeti-live-index.html \
-              && ! grep -q 'Loading-Unloading' /tmp/yeti-live-index.html \
+              && ! grep -q 'dailyTabBtn' /tmp/yeti-live-index.html \
+              && ! grep -q 'dailyChecklistTabPanel' /tmp/yeti-live-index.html \
               && grep -q 'flight-trial-sop-editor.js?v=26' /tmp/yeti-live-index.html \
               && grep -q 'yeti-work-domain.js?v=1' /tmp/yeti-live-index.html \
               && grep -q 'main-navigation.js?v=8' /tmp/yeti-live-index.html \
