@@ -219,3 +219,14 @@ assert(js.includes('function refreshFtiRecord()'));
 assert(js.includes("[ANS_KEY,BASIC_KEY,OBS_KEY,SIGNATURE_KEY].forEach(key=>localStorage.removeItem(key))"));
 assert(js.includes('The published checklist structure and other tabs will not be changed.'));
 assert(js.includes("$('ftiRefreshRecordBtn').addEventListener('click',refreshFtiRecord)"));
+
+assert(js.includes('function bindFtiPdfTouchZoom()'));
+assert(js.includes("ftiPdfStage.style.zoom=String(ftiZoom)"));
+assert(js.includes("ftiPdfViewport.addEventListener('pointerdown'"));
+assert(js.includes("ftiPdfViewport.addEventListener('pointermove'"));
+assert(js.includes("gesture={type:'pinch'"));
+assert(js.includes('gesture.focalX*ftiZoom'));
+assert(js.includes("ftiPdfViewport.addEventListener('pointercancel',finish)"));
+assert(css.includes('#ftiPdfViewport{touch-action:none'));
+assert(css.includes('transform:none!important'));
+assert(!js.includes("stage.style.transform='scale('+ftiZoom+')'"));
