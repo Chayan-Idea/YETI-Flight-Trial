@@ -3,7 +3,7 @@ const css=fs.readFileSync('css/app.css','utf8'),html=fs.readFileSync('index.html
 assert.equal(data.sections.length,4);
 assert.deepEqual(data.sections.map(s=>s.title),['Flight Trial Basic Information','Pre Flight Checks','Ongoing Flight Check','Post Flight Check']);
 assert(data.sections.every(s=>(s.subsections||[]).length===0));
-assert.equal(data.sections[1].checkpoints.length,63);
+assert.equal(data.sections[1].checkpoints.length,68);
 assert.equal(data.sections[1].checkpoints.filter(c=>c.enabled!==false&&!c.archived).length,63);
 assert(html.includes('id="ftiSectionsHost"'));
 assert.equal((html.match(/id="ftiSectionsHost"/g)||[]).length,1);
