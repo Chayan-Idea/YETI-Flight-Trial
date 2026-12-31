@@ -64,3 +64,8 @@ assert(!mainHeader.includes('data-fti=\"archive-section\"'));
 assert(ftiRender.includes('data-fti=\"edit-group\"'));
 assert(ftiRender.includes('data-fti=\"add-group-checkpoint\"'));
 assert(ftiRender.includes('data-fti=\"edit-checkpoint\"'));
+
+assert(js.includes('function checkpointNumberInUse(section,number,excludeId)'));
+assert(js.includes("c.enabled!==false&&!c.archived&&String(c.displayId||'').trim()"));
+assert(js.includes("active checkpoint in this section"));
+assert(js.includes("if(c.enabled!==false&&!c.archived){const number=String(c.displayId).trim();"));
