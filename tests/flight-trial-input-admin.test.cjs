@@ -85,3 +85,7 @@ assert(js.includes('data-fti="move-checkpoint-down"'));
 assert(js.includes("if(act==='move-checkpoint-up')moveCheckpoint(sid,id,-1)"));
 assert(js.includes("if(act==='move-checkpoint-down')moveCheckpoint(sid,id,1)"));
 assert(css.includes('button[data-fti^="move-checkpoint-"]'));
+
+assert(js.includes("const openGroups=new Set([...host.querySelectorAll('details.fti-checkpoint-group[open]')].map(d=>d.dataset.section+'::'+d.dataset.group))"));
+assert(js.includes("openGroups.has(section.id+'::'+g.title)?' open':'"));
+assert(js.includes("data-section=\"'+esc(section.id)+'\" data-group=\"'+esc(g.title)+'\""));
