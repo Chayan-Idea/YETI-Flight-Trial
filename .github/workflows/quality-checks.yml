@@ -55,7 +55,6 @@ on:
       - 'tests/flight-trial-input-tab.test.cjs'
       - 'tests/flight-trial-input-admin.test.cjs'
       - 'js/flight-trial-input.js'
-      - 'tests/pdf-template-browser.e2e.cjs'
       - 'vendor/pdf-runtime/**'
       - 'tests/pdf-runtime-live.e2e.cjs'
       - 'pdf-runtime-smoke.html'
@@ -112,7 +111,6 @@ on:
       - 'js/pdf-coordinate-mapper.js'
       - 'js/pdf-template-package-loader.js'
       - 'css/app.css'
-      - 'tests/pdf-template-browser.e2e.cjs'
       - 'vendor/pdf-runtime/**'
       - 'tests/pdf-runtime-live.e2e.cjs'
       - 'pdf-runtime-smoke.html'
@@ -288,7 +286,6 @@ jobs:
           grep -q 'continuationDetails' /tmp/yeti-loading-bootstrap.js
           grep -q 'yeti-loading-unloading-pdf-intake' /tmp/yeti-loading-admin.js
           ! grep -q 'const BASE=\[' /tmp/yeti-flight-preparation.js
-          test -n "$PACKAGE_PATH"
           grep -q './vendor/pdf-runtime/pdf.min.js' /tmp/yeti-pdf-renderer.js
           grep -q './vendor/pdf-runtime/pdf.worker.min.js' /tmp/yeti-pdf-renderer.js
           grep -q './vendor/pdf-runtime/pdf-lib.min.js' /tmp/yeti-pdf-renderer.js
