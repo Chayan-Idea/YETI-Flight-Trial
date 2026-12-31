@@ -204,7 +204,6 @@ jobs:
         run: node tests/flight-data-review.test.cjs
       - name: Run Loading-Unloading checklist render regression checks
         run: node tests/loading-unloading-checklist-render.test.cjs
-      - name: Run dynamic Daily Airworthiness package and 64-checkpoint integration test
       - name: Run PDF extraction and fail-closed review checks
         run: |
           python -m pip install --disable-pip-version-check pymupdf pytesseract Pillow
