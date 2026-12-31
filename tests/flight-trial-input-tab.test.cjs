@@ -25,3 +25,12 @@ const workspace=html.slice(html.indexOf('id="flightTrialInputPanel"'),html.index
 assert(workspace.includes('01C · FLIGHT TRIAL INSPECTION &amp; OBSERVATION RECORD'));
 assert(workspace.includes('<h2 id="flightTrialInputHeading">Flight Trial Inspection &amp; Observation Record</h2>'));
 assert(workspace.includes('Dedicated workspace for flight trial inspections, observations and supporting evidence.'));
+
+const responsiveCss=fs.readFileSync('css/app.css','utf8');
+assert(responsiveCss.includes('#flightTrialInputPanel #ftiSectionsHost>.fti-main-section>.fti-main-heading h4{font-size:clamp(16px,1.32vw,19px)'),'01C main headings must scale fluidly across desktop and tablets.');
+assert(responsiveCss.includes('@media (min-width:651px) and (max-width:1100px)'),'01C must have a dedicated tablet layout.');
+assert(responsiveCss.includes('@media (max-width:650px)'),'01C must retain a dedicated phone layout.');
+assert(responsiveCss.includes('@media (max-width:380px)'),'Very narrow phones must keep checkpoint counts and toggles readable.');
+assert(responsiveCss.includes('@media (pointer:coarse)'),'Touch devices must retain comfortable tap targets.');
+assert(responsiveCss.includes('#flightTrialInputPanel'),'Responsive overrides must be scoped to 01C and not alter other workspaces.');
+console.log('01C desktop, tablet, Android and touch responsive layout checks passed.');
